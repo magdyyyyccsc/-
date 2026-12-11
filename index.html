@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>لعبة المَلَكَّع</title>
-<meta name="claude:search" content="لعبة جماعية أونلاين اسمها المَلَكَّع للعب مع الأصحاب، كل لاعب على موبايله. فيها أدوار سرية وكلمة مخفية ومؤقت ٣ دقايق وتصويت لكشف المَلَكَّع. شبيهة بلعبة مافيا وسبايفول.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf7f2;--card:#fff;--ink:#1f1b16;--mut:#7a7068;--acc:#c2410c;--acc2:#fde8d8;--line:#e8e0d6}
@@ -39,10 +38,7 @@ button:disabled{opacity:.45}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,update,get,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const DB_URL="https://mlakaaa3-83e6a-default-rtdb.firebaseio.com/
-:
-null
-";
+const DB_URL="https://mlakaaa3-83e6a-default-rtdb.firebaseio.com";
 let fb=null;
 const snap=x=>({id:x.key,exists:x.exists(),data:()=>x.val()});
 const db={
