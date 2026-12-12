@@ -116,7 +116,7 @@ async function enter(c,create){
     if(create)await rdoc().set({host:uid,phase:"lobby",round:0,rid:0,scores:{},guessed:false});
     else{const s=await rdoc().get();if(!s.exists){code="";$("#err").textContent="الأوضة دي مش موجودة";return}const q=await db.collection("rooms/"+c+"/players").get();if(q.docs.length>=MAX){code="";$("#err").textContent="الأوضة مليانة (٨ لاعبين)";return}}
     await pdoc(uid).set({name,av,vote:null,voteRound:0});
-  }catch(e){code="";$("#err").textContent="حصلت مشكلة، جرّب تاني";return}
+  }catch(e){code="";$("#err").textContent="حصلت مشكلة: "+((e&&(e.code||e.message))||e);console.error(e);return}
   subs=[rdoc().onSnapshot(s=>{if(!s.exists){gone("الأوضة اتقفلت");return}room=s.data();show()}),
     db.collection("rooms/"+code+"/players").onSnapshot(q=>{players={};q.docs.forEach(d=>players[d.id]=d.data());if(!players[uid]){gone("اتطردت من الأوضة");return}show();hostCheck()})];
 }
