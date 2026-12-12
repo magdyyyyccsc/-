@@ -254,7 +254,7 @@ const PAIRS={"أكل":[["بيتزا","فطير"],["شاورما","كباب"],["�
 "رياضة":[["كورة","سلة"],["تنس","بنج بونج"],["سباحة","غطس"],["جري","مشي"],["ملاكمة","مصارعة"],["شطرنج","طاولة"]],
 "مصر":[["الهرم","أبو الهول"],["الأقصر","أسوان"],["الإسكندرية","بورسعيد"],["شرم الشيخ","الغردقة"],["خان الخليلي","الحسين"],["النيل","الترعة"]],
 "حاجات بنستخدمها":[["موبايل","تابلت"],["شاحن","باور بانك"],["نضارة","عدسات"],["ساعة","منبه"],["شمسية","كاب"],["سماعة","ميكروفون"]]};
-const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30},draw:{rounds:6,secs:120,mode:"2v2"},iqna:{rounds:6,secs:60}};
+const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30},draw:{rounds:6,secs:120,mode:"2v2"},iqna:{rounds:6,secs:60},malghoom:{rounds:5}};
 const MAX=8;
 const INK="#1b1b1b";
 const SKINS=["#fbd5b5","#f0b98a","#d99a63","#b0703f","#7d4a2a","#55321d","#fde7d3","#3d2314"];
@@ -356,6 +356,7 @@ function init(){
   fb=getDatabase(initializeApp({databaseURL:DB_URL}));
   name=LS("mk_name")||"";av=loadAv();
   $("#app").onclick=e=>{const b=e.target.closest("[data-act]");if(b){sfx.tap(b.dataset.act);act(b.dataset.act,b.dataset.i)}};
+  $("#app").onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="mqa"){e.preventDefault();act("mqs")}};
   sbInit();show();
 }
 function show(){
@@ -391,7 +392,7 @@ function act(a,i){
   else if(a==="mk")enter(String(Math.floor(1000+Math.random()*9000)),true);
   else if(a==="jn")enter($("#c").value.trim(),false);
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
-  else if(a==="go")room.game==="iqna"?iqStart():(room.game==="draw"&&S("mode")==="ffa")?drStart():(room.game==="feud"||room.game==="draw")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
+  else if(a==="go")room.game==="malghoom"?mqStart():room.game==="iqna"?iqStart():(room.game==="draw"&&S("mode")==="ffa")?drStart():(room.game==="feud"||room.game==="draw")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
   else if(a==="cat")startRound(i);
   else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
@@ -415,6 +416,11 @@ function act(a,i){
   else if(a==="iqv"){if(IQ().st==="vote"&&uid!==IQ().d)rdoc().update({["fs/vt/"+uid]:i})}
   else if(a==="iqr")iqResolve();
   else if(a==="iqn")iqNext();
+  else if(a==="mqs")mqSubmit();
+  else if(a==="mqf")mqForce();
+  else if(a==="mqv"){if(MQ().st==="vote"&&i!==uid&&players[i])rdoc().update({["fs/vt/"+uid]:i})}
+  else if(a==="mqr")mqResolve();
+  else if(a==="mqn")mqNext();
   else if(a==="dvote"){if(DR().st==="vote")rdoc().update({["fs/vt/"+uid]:+i})}
   else if(a==="dvgo")drFLvl();
   else if(a==="dfj")drFJudge(+i);
@@ -430,7 +436,7 @@ function act(a,i){
   else if(a==="fnext"){if(uid===feRef())feNext()}
   else if(a==="got")toVote(true);
   else if(a==="tm")timeUp();
-  else if(a==="nx")(room.game==="feud"||room.game==="draw"||room.game==="iqna"||room.round>=RN())?newGame():toCat();
+  else if(a==="nx")(room.game==="feud"||room.game==="draw"||room.game==="iqna"||room.game==="malghoom"||room.round>=RN())?newGame():toCat();
   else if(a==="vote")pdoc(uid).update({vote:i,voteRound:room.rid});
   else if(a==="leave")leave();
   else if(a==="hp"){hp=!hp;render()}
@@ -467,7 +473,7 @@ async function leave(){
 const GAMES=[
 {id:"malakka",name:"المَلَكَّع",icon:"🕵️",cat:"k",ok:1,min:4,max:8,desc:"واحد بيعرف الكلمة والباقي بيشكّوا فيه"},
 {id:"barra",name:"برا السالفة",icon:"🗣️",cat:"k",ok:1,min:3,max:8,desc:"الكل عارف الموضوع إلا واحد.. لاقوه قبل ما يتلقّط"},
-{id:"malghoom",name:"سؤال ملغوم",icon:"❓",cat:"k",min:3,max:8,desc:"الكل اتسأل نفس السؤال إلا واحد سؤاله مختلف"},
+{id:"malghoom",name:"سؤال ملغوم",icon:"❓",cat:"k",ok:1,min:3,max:8,desc:"الكل اتسأل نفس السؤال إلا واحد سؤاله مختلف"},
 {id:"feud",name:"فاميلي فيود",icon:"👨‍👩‍👧‍👦",cat:"w",ok:1,min:3,max:8,desc:"فريقين وحكم.. خمّنوا الإجابات اللي الناس قالتها",feud:1},
 {id:"iqna",name:"اقنعني",icon:"🎭",cat:"k",ok:1,min:3,max:8,desc:"معلومة حقيقية.. تقولها زي ما هي ولا تكدب فيها؟ وصحابك يصدّقوك أو يكشفوك"},
 {id:"kithba",name:"كذبة بيضاء",icon:"🤥",cat:"k",min:3,max:8,desc:"اكتب إجابة مزيّفة مقنعة وخلّي صحابك يصدّقوها"},
@@ -500,6 +506,7 @@ const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
+  if(g==="malghoom")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+`<p class="mut">كل واحد بيجاوب بالكتابة على سؤاله، وواحد بس سؤاله مختلف 💣</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · الإجابات بالكتابة</p></div>`;
   if(g==="iqna")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت الكلام والأسئلة","secs",[30,60,90],v=>v+" ث")+`<p class="mut">كل دور واحد بيتكلم بالترتيب</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} أدوار · ${S("secs")} ثانية للكلام</p></div>`;
   if(g==="draw"){const ff=m==="ffa";return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+(isHost()?optRow("المود","mode",["2v2","ffa"],v=>v==="2v2"?"⚔️ 2v2 فريقين":"🎯 كله ضد بعض","two")+stepper()+optRow("وقت الرسمة","secs",[60,120,180],v=>v/60+" د"):`<p class="mut">${ff?"🎯 كله ضد بعض":"⚔️ 2v2"} · ${RN()} أدوار · ${S("secs")/60} دقيقة للرسمة</p>`)+`<p class="mut">${ff?"الرسّام بيتغير بالترتيب · اللي يعرف يدوس الجرس 🔔":"رسّام من كل فريق بالتبادل"} · النقط 10 / 20 / 30</p></div>`}
   if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت كل لاعب في الإجابة","secs",[30,45,60,75,90],v=>v+" ث","five")+`<p class="mut">آخر جولة النقط فيها 2x 🔥</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")} ثانية لكل لاعب · آخر جولة 2x</p></div>`;
@@ -590,6 +597,8 @@ function render(){
     h=codeCard()+plist(ids)+catalog(true)+(isHost()?hostStart(ids):'<p class="mut">صوّتوا على اللعبة، والهوست هو اللي بيبدأ</p>');
   }else if(p==="lobby"){
     h=codeCard()+plist(ids)+settings()+(isHost()?`<button data-act="go" ${ids.length<GM().min?"disabled":""}>ابدأ اللعبة</button><p class="mut">${ids.length<GM().min?"محتاجين "+GM().min+" لاعبين على الأقل":"جاهزين"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
+  }else if(room.game==="malghoom"&&p==="mq"){
+    h=mqView();
   }else if(room.game==="iqna"&&p==="aq"){
     h=iqView();
   }else if(room.game==="draw"&&p==="teams"){
@@ -625,7 +634,7 @@ function render(){
     const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
     if(room.game==="feud"||(room.game==="draw"&&S("mode")!=="ffa")){const sc=room.scores||{},w=sc.a===sc.b?"تعادل 🤝":sc.a>sc.b?"🔵 الفريق الأزرق كسب! 🏆":"🔴 الفريق الأحمر كسب! 🏆";
       h=`<div class="card"><div class="role">${w}</div><div class="sc2"><div class="a">🔵 ${sc.a||0}</div><div class="b">🔴 ${sc.b||0}</div></div></div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>');
-    }else if(room.game==="draw"||room.game==="iqna"){h=drRank()}else
+    }else if(room.game==="draw"||room.game==="iqna"||room.game==="malghoom"){h=drRank()}else
     h=`${room.game==="barra"?barraRes(r):`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
     <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>`}
     <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
@@ -633,13 +642,13 @@ function render(){
   }
   const bar=`<div class="bar"><button class="ic r" data-act="ask" title="اطلع">🚪</button><b>أوضة ${code}</b>${isHost()?'<button class="ic l" data-act="hp" title="تحكّم">👑</button>':""}</div>`;
   const modal=ask?`<div class="modal"><div class="card"><div class="h">تطلع من الأوضة؟</div><p class="mut">${isHost()?"إنت الهوست، التحكم هيروح للاعب تاني. ":""}تقدر ترجع بالكود تاني.</p><button data-act="leave">اطلع</button><button class="alt" data-act="stay">ابقى</button></div></div>`:"";
-  if(drKeep(p)){drSync();return}const sp=$(".hpop"),sy=sp?sp.scrollTop:0;a.innerHTML=bar+(hp&&isHost()?hostPop():"")+catbar(p)+h+modal;if(hp){const q=$(".hpop");if(q)q.scrollTop=sy}
+  if(drKeep(p)){drSync();return}if(mqKeep(p))return;const sp=$(".hpop"),sy=sp?sp.scrollTop:0;a.innerHTML=bar+(hp&&isHost()?hostPop():"")+catbar(p)+h+modal;if(hp){const q=$(".hpop");if(q)q.scrollTop=sy}
   clearInterval(timerId);
   if(p==="play"&&room.game!=="barra"){
     const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));sfxTick(l,"c"+room.rid,room.paused);$("#timer").classList.toggle("lo",l<=10&&!room.paused);$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
   }
-  feTimerSetup();drSetup();iqSetup();
+  feTimerSetup();drSetup();iqSetup();mqSetup();
 }
 
 /* ===== Family Feud ===== */
@@ -1030,6 +1039,59 @@ function iqSetup(){clearInterval(iqTi);if(!(room&&room.game==="iqna"&&room.phase
     if(e){e.textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");e.parentNode.classList.toggle("lo",l<=10)}
     if(l<=0){clearInterval(iqTi);if(uid===IQ().d||(isHost()&&!players[IQ().d]))iqOpen()}};
   tick();iqTi=setInterval(tick,500)}
+/* ===== سؤال ملغوم ===== */
+const MQ_S=["وإنت مسافر","وإنت تعبان","في رمضان","في العيد","وإنت جعان جدًا","في أيام الامتحانات","في الفرح","وإنت لوحدك في البيت","وسط صحابك","في الشغل","قبل النوم","أول ما تصحى","في الإجازة","في المواصلات","وإنت زهقان","وإنت متعصب","وإنت فرحان","في الصيف","في الشتا","في يوم ميلادك"];
+const MQ_T=["إيه أكتر أكلة بتاكلها {s}؟","إيه أول حاجة بتعملها {s}؟","إيه أكتر أغنية بتسمعها {s}؟","مين أول واحد بتكلمه {s}؟","إيه أكتر حاجة بتضايقك {s}؟","إيه الحاجة اللي مبتنساهاش {s}؟","إيه أكتر حاجة بتضحكك {s}؟","إيه أكتر حاجة بتخاف منها {s}؟","إيه أكتر حاجة بتشتريها {s}؟","إيه أكتر مشروب بتشربه {s}؟","إيه أكتر حاجة بتفكر فيها {s}؟","إيه أكتر هدوم بتلبسها {s}؟","إيه أكتر تطبيق بتفتحه {s}؟","إيه أكتر حاجة بتتمناها {s}؟","إيه أكتر كلمة بتقولها {s}؟","إيه أسوأ حاجة ممكن تحصل {s}؟","إيه أحلى حاجة ممكن تحصل {s}؟","إيه أكتر حاجة بتكدب فيها {s}؟","إيه أكتر حاجة بتحتاجها {s}؟","إيه أكتر حاجة بتاخدها معاك {s}؟","إيه أكتر حاجة بتتخانق عليها {s}؟","مين أكتر واحد بتحب تبقى معاه {s}؟","مين أكتر واحد بيعصبك {s}؟","إيه أكتر فيلم أو مسلسل بتفتكره {s}؟","إيه أكتر حاجة بتأخرك {s}؟","إيه أول حاجة بتدور عليها {s}؟","إيه أكتر حاجة بتندم عليها {s}؟","إيه أكتر حاجة بتفرحك {s}؟","إيه أكتر لعبة بتلعبها {s}؟","إيه أكتر حاجة بتصرف عليها فلوسك {s}؟","إيه أكتر حاجة بتغيّر مزاجك {s}؟","إيه أكتر حاجة بتريّحك {s}؟","إيه أكتر حاجة بتقولها لنفسك {s}؟","إيه أكتر حاجة بتتفرج عليها {s}؟","إيه أكتر حاجة بتخليك تسكت {s}؟","إيه أغرب حاجة ممكن تعملها {s}؟"];
+const MQ=()=>room.fs||{};
+const mqQ=id=>MQ_T[Math.floor(id/MQ_S.length)].replace("{s}",MQ_S[id%MQ_S.length]);
+let mqLock="";
+function mqRound(n,f){
+  const ids=Object.keys(players),L=MQ_S.length,all=MQ_T.map((x,i)=>i);
+  let hist=[];try{hist=JSON.parse(LS("mk_mq")||"[]")}catch(e){}
+  const used=f.used||[];let ts=f.ts||[];if(ts.length>=all.length)ts=[];
+  const free=t=>MQ_S.map((x,s)=>t*L+s).filter(q=>!used.includes(q)&&!hist.includes(q));
+  let c=all.filter(t=>!ts.includes(t)&&free(t).length>=2);
+  if(!c.length){hist=[];c=all.filter(t=>!ts.includes(t)&&free(t).length>=2)}
+  if(!c.length)c=all.filter(t=>free(t).length>=2);
+  if(!c.length)c=all;
+  const t=rd(c);let pool=free(t);if(pool.length<2)pool=MQ_S.map((x,s)=>t*L+s);
+  const a=rd(pool),b=rd(pool.filter(q=>q!==a));
+  LS("mk_mq",JSON.stringify([...hist,a,b].slice(-1000)));
+  let ip=f.ip||[],cand=ids.filter(i=>!ip.includes(i));if(!cand.length){ip=[];cand=ids}
+  const imp=rd(cand);
+  return{st:"ans",qa:a,qb:b,imp,ip:[...ip,imp],used:[...used,a,b],ts:[...ts,t]}}
+async function mqStart(){const ids=Object.keys(players),sc={};ids.forEach(i=>sc[i]=0);mqLock="";await rdoc().update({phase:"mq",game:"malghoom",round:1,scores:sc,result:null,fs:mqRound(1,{})})}
+function mqSubmit(){const f=MQ(),i=$("#mqa");if(!i||f.st!=="ans"||(f.ans||{})[uid]!=null)return;const v=i.value.trim().slice(0,60);if(!v){i.focus();return}rdoc().update({["fs/ans/"+uid]:v})}
+function mqForce(){const f=MQ();if(!isHost()||f.st!=="ans")return;if(Object.keys(f.ans||{}).filter(i=>players[i]).length<2)return;rdoc().update({"fs/st":"vote","fs/vt":null})}
+function mqResolve(){const f=MQ();if(!isHost()||f.st!=="vote")return;const k=room.round+":r";if(mqLock===k)return;
+  const ids=Object.keys(players),vt=f.vt||{},imp=f.imp,cit=ids.filter(i=>i!==imp),sc={...(room.scores||{})},g={};
+  if(!cit.some(i=>vt[i]))return;mqLock=k;
+  const add=(i,n)=>{if(n>0&&players[i]){sc[i]=(sc[i]||0)+n;g[i]=(g[i]||0)+n}};
+  const v=cit.filter(i=>vt[i]===imp),caught=v.length>cit.length/2;
+  v.forEach(i=>add(i,1));
+  if(!caught)add(imp,cit.length-v.length);
+  rdoc().update({scores:sc,"fs/st":"res","fs/gain":g,"fs/caught":caught?1:0})}
+async function mqNext(){const f=MQ();if(!isHost()||f.st!=="res")return;if(room.round>=RN())return rdoc().update({phase:"result",result:{fe:1}});const n=room.round+1;await rdoc().update({round:n,fs:mqRound(n,f)})}
+function mqCheck(){const f=MQ();if(!isHost()||!room||room.game!=="malghoom"||room.phase!=="mq"||f.st==="res")return;
+  const ids=Object.keys(players),a=f.ans||{},vt=f.vt||{};
+  if(!players[f.imp]){const k=room.round+":x";if(mqLock!==k){mqLock=k;rdoc().update({"fs/st":"res","fs/gain":{},"fs/caught":1,"fs/gone":1})}return}
+  if(f.st==="ans"&&ids.every(i=>a[i]!=null)){const k=room.round+":v";if(mqLock!==k){mqLock=k;rdoc().update({"fs/st":"vote","fs/vt":null})}}
+  else if(f.st==="vote"&&ids.every(i=>vt[i]))mqResolve()}
+function mqSetup(){mqCheck()}
+function mqKeep(p){const i=$("#mqa"),f=MQ();
+  if(!(room.game==="malghoom"&&p==="mq"&&f.st==="ans"&&i&&i.dataset.k===room.round+":ans"&&!hp&&!ask&&!document.querySelector(".hpop,.modal")))return false;
+  const ids=Object.keys(players),e=$("#mqc");if(e)e.textContent=ids.filter(x=>(f.ans||{})[x]!=null).length+" من "+ids.length+" جاوبوا";mqCheck();return true}
+function mqView(){
+  const f=MQ(),st=f.st,ids=Object.keys(players),sc=room.scores||{},imp=f.imp,ans=f.ans||{},vt=f.vt||{},host=isHost();
+  const sb=`<div class="dsb">${ids.map(i=>`<div class="dch">${avatar(players[i].av,26)}<span>${pn(i)}</span><b>${sc[i]||0}</b></div>`).join("")}</div>`;
+  if(st==="ans"){const q=mqQ(uid===imp?f.qb:f.qa),mine=ans[uid],n=ids.filter(i=>ans[i]!=null).length;
+    return sb+`<div class="card"><div class="role">✍️ سؤالك إنت</div><div class="iqf">${esc(q)}</div>`+(mine!=null?`<p class="mut">إجابتك: <b>${esc(mine)}</b> ✅</p><p class="mut">مستنيين الباقي...</p>`:`<input id="mqa" data-k="${room.round}:ans" maxlength="60" autocomplete="off" placeholder="اكتب إجابتك هنا"><button data-act="mqs">ابعت الإجابة ✅</button><p class="mut">واحد فيكم سؤاله غير سؤال الباقي.. متفضحش نفسك 😈</p>`)+`<p class="mut" id="mqc">${n} من ${ids.length} جاوبوا</p></div>`+(host?'<button class="alt" data-act="mqf">كمّل بالموجود ▶️</button>':"")}
+  if(st==="vote"){const mine=vt[uid],n=ids.filter(i=>vt[i]).length;
+    return sb+`<div class="card"><div class="role">السؤال اللي أغلبكم اتسأله 🤔</div><div class="iqf">${esc(mqQ(f.qa))}</div><p class="mut">واحد منكم اتسأل سؤال تاني قريب منه.. إجابته هي اللي مش راكبة</p></div><div class="card">${ids.map(i=>`<div class="iqv">${avatar(players[i].av,28)}<span><b>${pn(i)}</b>: ${ans[i]!=null?esc(ans[i]):"—"}</span></div>`).join("")}</div><div class="card"><div class="role">مين الملغوم؟ 💣</div><div class="vg">${ids.filter(i=>i!==uid).map(i=>`<button class="vc ${mine===i?"on":""}" data-act="mqv" data-i="${i}">${avatar(players[i].av,56)}<span class="nmv">${pn(i)}</span><span class="vv">${ids.filter(v=>vt[v]===i).map(v=>`<i>${avatar(players[v].av,20)}</i>`).join("")}</span></button>`).join("")}</div><p class="mut">${n} من ${ids.length} صوّتوا</p>${host&&ids.some(i=>i!==imp&&vt[i])?'<button class="alt" data-act="mqr">اكشف النتيجة الحالية ▶️</button>':""}</div>`}
+  const g=f.gain||{},last=room.round>=RN();
+  const nb=host?`<button data-act="mqn">${last?"النتيجة النهائية 🏆":"الجولة الجاية ←"}</button>`:'<p class="mut">مستنيين الجولة الجاية...</p>';
+  if(f.gone)return sb+`<div class="card"><div class="role">الملغوم خرج من الأوضة 🚪</div><p class="mut">الجولة اتلغت من غير نقط</p></div>`+nb;
+  return sb+`<div class="card"><div class="iqr">${f.caught?"🕵️ اتكشف!":"😈 فلت منكم!"}<small>الملغوم كان ${pn(imp)}${f.caught?" ومأخدش نقط":""}</small></div><p class="mut">السؤال الأصلي:</p><div class="iqf">${esc(mqQ(f.qa))}</div><p class="mut">سؤال الملغوم:</p><div class="iqf">${esc(mqQ(f.qb))}</div></div><div class="card">${ids.map(i=>`<div class="iqv">${avatar(players[i].av,28)}<span><b>${pn(i)}</b>${i===imp?" 💣":""}: ${ans[i]!=null?esc(ans[i]):"—"}<small class="mut" style="display:block">${vt[i]&&players[vt[i]]?"صوّت على "+pn(vt[i]):""}</small></span><b>${g[i]?"+"+g[i]:"0"}</b></div>`).join("")}</div>`+nb}
 let fxK="",fxT=0;
 function enterFx(k){if(k===fxK)return;fxK=k;const a=$("#app");a.classList.add("enter");clearTimeout(fxT);fxT=setTimeout(()=>a.classList.remove("enter"),800)}
 /* ===== Sound ===== */
@@ -1130,7 +1192,7 @@ function sfxWatch(){
   if(p.n>0&&c.n>p.n)P("join");else if(c.n>0&&c.n<p.n)P("leave");
   if(c.ph!==p.ph){
     const r=room.result||{};
-    if(c.ph==="play"||c.ph==="fe"||c.ph==="dr"||c.ph==="aq")P("start");
+    if(c.ph==="play"||c.ph==="fe"||c.ph==="dr"||c.ph==="aq"||c.ph==="mq")P("start");
     else if(c.ph==="vote")P("voteopen");
     else if(c.ph==="guess")P("alert");
     else if(c.ph==="cat"||c.ph==="cont"||c.ph==="teams")P("turn");
@@ -1141,6 +1203,7 @@ function sfxWatch(){
   if(c.ph==="play"){if(c.rid!==p.rid)P("start");if(c.tg&&c.tg!==p.tg)P("bottle");else if(c.tn!==p.tn&&c.ak===uid)P("yourturn")}
   if(c.ph==="dr"&&c.st!==p.st){const d=room.fs||{};if(c.st==="pick"||c.st==="vote")P(d.d===uid?"yourturn":"turn");else if(c.st==="draw")P("go");else if(c.st==="judge")P("versus");else if(c.st==="ring")P("buzz");else if(c.st==="res")P(d.res==="win"?"x2":"wrong")}
   if(c.ph==="aq"&&c.st!==p.st){const d=room.fs||{};if(c.st==="pick")P(d.d===uid?"yourturn":"turn");else if(c.st==="talk")P("go");else if(c.st==="vote")P("voteopen");else if(c.st==="res")P("reveal",3)}
+  if(c.ph==="mq"&&c.st!==p.st){if(c.st==="ans")P("go");else if(c.st==="vote")P("voteopen");else if(c.st==="res")P("reveal",3)}
   if(c.ph==="vote"&&c.ov>p.ov)P("pop");
   if(c.ph==="fe"){
     if(c.rv.length>p.rv.length){const nw=c.rv.filter(k=>!p.rv.includes(k)).map(Number);P("reveal",Math.min(...nw))}
