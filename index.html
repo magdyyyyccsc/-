@@ -217,6 +217,10 @@ h1 .ac{background:linear-gradient(90deg,#8f7bff,#ff7a45,#8f7bff);background-size
 .ringb{text-align:center;font-weight:900;font-size:24px;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}.ringb span{display:inline-block;font-size:44px;animation:drbell .6s 2;transform-origin:50% 10%}
 .wm{text-align:center;color:#ff6a6a;font-weight:800;animation:drslide .4s both}.lvb.sel{outline:4px solid #fff}.lvb .vv{justify-content:flex-start}
 @keyframes drbell{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}@keyframes drshake{50%{transform:translateX(3px)}}
+
+.iqf{font-weight:800;font-size:19px;line-height:1.7;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:16px;padding:16px;margin:10px 0;animation:drslide .5s both}
+.iqv{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);animation:drslide .4s both}.iqv:last-child{border:0}.iqv span{flex:1}.iqv b{color:#ffd23f}
+.iqr{text-align:center;font-weight:900;font-size:24px;animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}.iqr small{display:block;font-size:14px;color:var(--mut);font-weight:600}
 </style>
 </head>
 <body>
@@ -250,7 +254,7 @@ const PAIRS={"أكل":[["بيتزا","فطير"],["شاورما","كباب"],["�
 "رياضة":[["كورة","سلة"],["تنس","بنج بونج"],["سباحة","غطس"],["جري","مشي"],["ملاكمة","مصارعة"],["شطرنج","طاولة"]],
 "مصر":[["الهرم","أبو الهول"],["الأقصر","أسوان"],["الإسكندرية","بورسعيد"],["شرم الشيخ","الغردقة"],["خان الخليلي","الحسين"],["النيل","الترعة"]],
 "حاجات بنستخدمها":[["موبايل","تابلت"],["شاحن","باور بانك"],["نضارة","عدسات"],["ساعة","منبه"],["شمسية","كاب"],["سماعة","ميكروفون"]]};
-const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30},draw:{rounds:6,secs:120,mode:"2v2"}};
+const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30},draw:{rounds:6,secs:120,mode:"2v2"},iqna:{rounds:6,secs:60}};
 const MAX=8;
 const INK="#1b1b1b";
 const SKINS=["#fbd5b5","#f0b98a","#d99a63","#b0703f","#7d4a2a","#55321d","#fde7d3","#3d2314"];
@@ -387,7 +391,7 @@ function act(a,i){
   else if(a==="mk")enter(String(Math.floor(1000+Math.random()*9000)),true);
   else if(a==="jn")enter($("#c").value.trim(),false);
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
-  else if(a==="go")(room.game==="draw"&&S("mode")==="ffa")?drStart():(room.game==="feud"||room.game==="draw")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
+  else if(a==="go")room.game==="iqna"?iqStart():(room.game==="draw"&&S("mode")==="ffa")?drStart():(room.game==="feud"||room.game==="draw")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
   else if(a==="cat")startRound(i);
   else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
@@ -406,6 +410,11 @@ function act(a,i){
   else if(a==="fchoose")feChoose(i);
   else if(a==="dgo"){if(isHost())drStart()}
   else if(a==="bell")drBell();
+  else if(a==="iqc")iqChoose(i);
+  else if(a==="iqo")iqOpen();
+  else if(a==="iqv"){if(IQ().st==="vote"&&uid!==IQ().d)rdoc().update({["fs/vt/"+uid]:i})}
+  else if(a==="iqr")iqResolve();
+  else if(a==="iqn")iqNext();
   else if(a==="dvote"){if(DR().st==="vote")rdoc().update({["fs/vt/"+uid]:+i})}
   else if(a==="dvgo")drFLvl();
   else if(a==="dfj")drFJudge(+i);
@@ -421,7 +430,7 @@ function act(a,i){
   else if(a==="fnext"){if(uid===feRef())feNext()}
   else if(a==="got")toVote(true);
   else if(a==="tm")timeUp();
-  else if(a==="nx")(room.game==="feud"||room.game==="draw"||room.round>=RN())?newGame():toCat();
+  else if(a==="nx")(room.game==="feud"||room.game==="draw"||room.game==="iqna"||room.round>=RN())?newGame():toCat();
   else if(a==="vote")pdoc(uid).update({vote:i,voteRound:room.rid});
   else if(a==="leave")leave();
   else if(a==="hp"){hp=!hp;render()}
@@ -460,6 +469,7 @@ const GAMES=[
 {id:"barra",name:"برا السالفة",icon:"🗣️",cat:"k",ok:1,min:3,max:8,desc:"الكل عارف الموضوع إلا واحد.. لاقوه قبل ما يتلقّط"},
 {id:"malghoom",name:"سؤال ملغوم",icon:"❓",cat:"k",min:3,max:8,desc:"الكل اتسأل نفس السؤال إلا واحد سؤاله مختلف"},
 {id:"feud",name:"فاميلي فيود",icon:"👨‍👩‍👧‍👦",cat:"w",ok:1,min:3,max:8,desc:"فريقين وحكم.. خمّنوا الإجابات اللي الناس قالتها",feud:1},
+{id:"iqna",name:"اقنعني",icon:"🎭",cat:"k",ok:1,min:3,max:8,desc:"معلومة حقيقية.. تقولها زي ما هي ولا تكدب فيها؟ وصحابك يصدّقوك أو يكشفوك"},
 {id:"kithba",name:"كذبة بيضاء",icon:"🤥",cat:"k",min:3,max:8,desc:"اكتب إجابة مزيّفة مقنعة وخلّي صحابك يصدّقوها"},
 {id:"draw",name:"ارسمها",icon:"🎨",cat:"f",ok:1,min:3,max:8,desc:"ارسم الكلمة لايف وصحابك يخمّنوها.. فريقين أو كله ضد بعض"},
 {id:"hnj",name:"إنسان حيوان",icon:"📝",cat:"f",min:2,max:8,desc:"حرف واحد والكل بيكتب أسرع ما يقدر"},
@@ -490,6 +500,7 @@ const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
+  if(g==="iqna")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت الكلام والأسئلة","secs",[30,60,90],v=>v+" ث")+`<p class="mut">كل دور واحد بيتكلم بالترتيب</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} أدوار · ${S("secs")} ثانية للكلام</p></div>`;
   if(g==="draw"){const ff=m==="ffa";return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+(isHost()?optRow("المود","mode",["2v2","ffa"],v=>v==="2v2"?"⚔️ 2v2 فريقين":"🎯 كله ضد بعض","two")+stepper()+optRow("وقت الرسمة","secs",[60,120,180],v=>v/60+" د"):`<p class="mut">${ff?"🎯 كله ضد بعض":"⚔️ 2v2"} · ${RN()} أدوار · ${S("secs")/60} دقيقة للرسمة</p>`)+`<p class="mut">${ff?"الرسّام بيتغير بالترتيب · اللي يعرف يدوس الجرس 🔔":"رسّام من كل فريق بالتبادل"} · النقط 10 / 20 / 30</p></div>`}
   if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت كل لاعب في الإجابة","secs",[30,45,60,75,90],v=>v+" ث","five")+`<p class="mut">آخر جولة النقط فيها 2x 🔥</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")} ثانية لكل لاعب · آخر جولة 2x</p></div>`;
   if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات${g==="barra"?"":" · "+S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
@@ -579,6 +590,8 @@ function render(){
     h=codeCard()+plist(ids)+catalog(true)+(isHost()?hostStart(ids):'<p class="mut">صوّتوا على اللعبة، والهوست هو اللي بيبدأ</p>');
   }else if(p==="lobby"){
     h=codeCard()+plist(ids)+settings()+(isHost()?`<button data-act="go" ${ids.length<GM().min?"disabled":""}>ابدأ اللعبة</button><p class="mut">${ids.length<GM().min?"محتاجين "+GM().min+" لاعبين على الأقل":"جاهزين"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
+  }else if(room.game==="iqna"&&p==="aq"){
+    h=iqView();
   }else if(room.game==="draw"&&p==="teams"){
     h=drTeamView();
   }else if(room.game==="draw"&&p==="dr"){
@@ -612,7 +625,7 @@ function render(){
     const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
     if(room.game==="feud"||(room.game==="draw"&&S("mode")!=="ffa")){const sc=room.scores||{},w=sc.a===sc.b?"تعادل 🤝":sc.a>sc.b?"🔵 الفريق الأزرق كسب! 🏆":"🔴 الفريق الأحمر كسب! 🏆";
       h=`<div class="card"><div class="role">${w}</div><div class="sc2"><div class="a">🔵 ${sc.a||0}</div><div class="b">🔴 ${sc.b||0}</div></div></div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>');
-    }else if(room.game==="draw"){h=drRank()}else
+    }else if(room.game==="draw"||room.game==="iqna"){h=drRank()}else
     h=`${room.game==="barra"?barraRes(r):`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
     <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>`}
     <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
@@ -626,7 +639,7 @@ function render(){
     const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));sfxTick(l,"c"+room.rid,room.paused);$("#timer").classList.toggle("lo",l<=10&&!room.paused);$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
   }
-  feTimerSetup();drSetup();
+  feTimerSetup();drSetup();iqSetup();
 }
 
 /* ===== Family Feud ===== */
@@ -970,6 +983,44 @@ function hostScores(){const p=room.phase;if(["pick","lobby","teams"].includes(p)
   const row=(k,l)=>`<div class="row"><span>${l} <b>${live[k]||0}</b></span><span><button class="alt sm" data-act="adj" data-i="${k}:${-step}">−</button> <button class="alt sm" data-act="adj" data-i="${k}:${step}">+</button></span></div>`;
   return `<div class="h" style="margin-top:8px">🎯 تعديل النقط</div>`+(team?row("a","🔵 الأزرق")+row("b","🔴 الأحمر"):Object.keys(players).map(i=>row(i,nm(i))).join(""))}
 function drAdj(i){if(!isHost())return;const[k,d]=i.split(":"),team=hsTeam()&&room.phase!=="result"&&room.fs,cur=team?((room.fs.sc||{})[k]||0):((room.scores||{})[k]||0);rdoc().update({[(team?"fs/sc/":"scores/")+k]:cur+(+d)})}
+/* ===== اقنعني ===== */
+const IQ_F=["الأخطبوط عنده ٣ قلوب.","العسل مبيبوظش أبدًا لو اتخزن صح.","الموزة من الناحية العلمية بتتصنف توتة، لكن الفراولة لأ.","الفلامنجو بيتولد لونه رمادي، ولونه الوردي بييجي من أكله.","برج إيفل بيطول حوالي ١٥ سم في الصيف بسبب تمدد الحديد بالحرارة.","اليوم على كوكب الزهرة أطول من سنته.","الدولفين بينام بنص مخه بس.","الفراشات بتتذوق الطعم برجليها.","سنام الجمل مليان دهون مش مية.","أصغر عظمة في جسم الإنسان جوه الودن.","الشمس فيها حوالي ٩٩٪ من كتلة المجموعة الشمسية كلها.","الفهد أسرع حيوان على اليابسة وبيوصل لحوالي ١٠٠ كم في الساعة.","الطفل بيتولد بعظام أكتر من الكبير (حوالي ٣٠٠ مقابل ٢٠٦).","مفيش صوت في الفضاء لأن مفيش هوا ينقله.","القطط مبتحسش بطعم الحلو.","لسان الزرافة طوله حوالي ٤٥ سم ولونه غامق.","بصمات صوابع الكوالا شبه بصمات البشر لدرجة إنها بتتلخبط معاها.","قلب الجمبري موجود في راسه.","البرق أسخن من سطح الشمس بعدة مرات.","أول موبايل اتباع تجاريًا كان في أمريكا سنة ١٩٨٤.","الهرم الأكبر فضل أطول مبنى في العالم حوالي ٣٨٠٠ سنة.","قوس قزح في الحقيقة دايرة كاملة، بس من الأرض بنشوف نصها."];
+const IQ=()=>room.fs||{};
+function iqTurn(n,f){const ord=f.ord||Object.keys(players);let d="";for(let k=0;k<ord.length;k++){const c=ord[(n-1+k)%ord.length];if(players[c]){d=c;break}}
+  const used=f.used||[],all=IQ_F.map((x,i)=>i),pool=all.filter(i=>!used.includes(i)),i=rd(pool.length?pool:all);
+  return{ord,used:[...used,i],st:"pick",d,fi:i}}
+async function iqStart(){const ids=Object.keys(players),sc={};ids.forEach(i=>sc[i]=0);await rdoc().update({phase:"aq",game:"iqna",round:1,scores:sc,fs:iqTurn(1,{ord:ids})})}
+function iqChoose(c){const f=IQ();if(uid!==f.d||f.st!=="pick"||(c!=="t"&&c!=="l"))return;rdoc().update({"fs/st":"talk","fs/ch":c,"fs/vt":null})}
+function iqOpen(){const f=IQ();if(f.st!=="talk"||!(uid===f.d||isHost()))return;rdoc().update({"fs/st":"vote"})}
+function iqResolve(){const f=IQ();if(f.st!=="vote"||!(uid===f.d||isHost()))return;const vt=f.vt||{},vs=Object.keys(vt).filter(i=>players[i]&&i!==f.d);if(!vs.length)return;
+  const b=vs.filter(i=>vt[i]==="b"),db=vs.filter(i=>vt[i]==="d"),sc={...(room.scores||{})},g={};const add=(i,n)=>{if(!players[i])return;sc[i]=(sc[i]||0)+n;g[i]=(g[i]||0)+n};
+  let ex=0;
+  if(f.ch==="t"){add(f.d,1);b.forEach(i=>add(i,1))}
+  else{db.forEach(i=>add(i,1));ex=db.length>vs.length/2?1:0;if(!ex)add(f.d,b.length)}
+  rdoc().update({scores:sc,"fs/st":"res","fs/gain":g,"fs/ex":ex})}
+async function iqNext(){const f=IQ();if(f.st!=="res"||!(uid===f.d||isHost()))return;if(room.round>=RN())return rdoc().update({phase:"result",result:{fe:1}});const n=room.round+1;await rdoc().update({round:n,fs:iqTurn(n,f)})}
+function iqView(){
+  const f=IQ(),st=f.st,isD=uid===f.d,canJ=isD||(!players[f.d]&&isHost()),sc=room.scores||{},ids=Object.keys(players),fact=IQ_F[f.fi]||"";
+  const sb=`<div class="dsb">${ids.map(i=>`<div class="dch ${i===f.d?"dd":""}">${avatar(players[i].av,26)}<span>${pn(i)}</span><b>${sc[i]||0}</b></div>`).join("")}</div>`;
+  const who=`<div class="drwho n"><span class="pe">🎭</span>${players[f.d]?avatar(players[f.d].av,34):""}<span>${pn(f.d)} ${st==="res"?"كان بيتكلم":"هو اللي بيتكلم"}</span></div>`;
+  if(st==="pick")return sb+who+(isD?`<div class="card"><div class="role">معلومتك السرية 🤫</div><div class="iqf">${esc(fact)}</div><p class="mut">هتقولها زي ما هي، ولا هتكدب فيها وتقول حاجة تانية؟ (الباقي مش هيعرفوا اختيارك)</p><div class="drj"><button class="dok" data-act="iqc" data-i="t">✅ هقولها زي ما هي</button><button class="dno" data-act="iqc" data-i="l">🤥 هكدب فيها</button></div></div>`:`<div class="card"><div class="role">${pn(f.d)} بيقرا معلومة سرية 👀</div><p class="mut">جهّزوا نفسكم تصدّقوه ولا تكشفوه</p></div>`);
+  if(st==="talk")return sb+who+`<div class="drt" id="iqt">⏱️ <b>${Math.floor(S("secs")/60)}:00</b></div>`+(isD?`<div class="card"><div class="role">${f.ch==="t"?"قول المعلومة زي ما هي ✅":"اكدب! قول حاجة غير الحقيقة 🤥"}</div><p class="mut">المعلومة الحقيقية:</p><div class="iqf">${esc(fact)}</div><p class="mut">اتكلم بصوتك قدام صحابك وجاوب على أسئلتهم</p></div>`:`<div class="card"><div class="role">اسمعوه واسألوه 🕵️</div><p class="mut">بعدين هتختاروا: تصدّقوه ولا تكدّبوه</p></div>`)+(canJ?'<button data-act="iqo">افتحوا التصويت ▶️</button>':"");
+  if(st==="vote"){const vt=f.vt||{},mine=vt[uid],vs=ids.filter(i=>i!==f.d);
+    return sb+who+`<div class="card"><div class="role">${isD?"الناس بتصوّت عليك...":"صدّقتوه ولا كدّبتوه؟"}</div>${isD?"":`<div class="drj"><button class="dok ${mine==="b"?"sel":""}" data-act="iqv" data-i="b">🤝 صدّقه</button><button class="dno ${mine==="d"?"sel":""}" data-act="iqv" data-i="d">🕵️ كدّبه</button></div>`}<p class="mut">${vs.filter(i=>vt[i]).length} من ${vs.length} صوّتوا</p>${canJ&&vs.some(i=>vt[i])?'<button class="alt" data-act="iqr">اكشف النتيجة الحالية ▶️</button>':""}</div>`}
+  const vt=f.vt||{},g=f.gain||{},t=f.ch==="t";
+  return sb+who+`<div class="card"><div class="iqr">${t?"✅ قال الحقيقة!":"🤥 كان بيكدب!"}<small>${t?"":"الحقيقة كانت: "}${esc(fact)}</small></div>${!t?`<p class="mut">${f.ex?"اتكشف من الأغلبية 🕵️":"محدش كشفه بالأغلبية 😈"}</p>`:""}
+  <div style="margin-top:10px">${ids.filter(i=>i===f.d||vt[i]).map(i=>`<div class="iqv">${avatar(players[i].av,28)}<span>${pn(i)} ${i===f.d?"🎭":vt[i]==="b"?"🤝 صدّق":"🕵️ كدّب"}</span><b>${g[i]?"+"+g[i]:"0"}</b></div>`).join("")}</div></div>`+((canJ)?`<button data-act="iqn">${room.round>=RN()?"النتيجة النهائية 🏆":"الدور الجاي ←"}</button>`:'<p class="mut">مستنيين الدور الجاي...</p>');
+}
+let iqTi=null,iqK="",iqT0=0;
+function iqCheck(){const f=IQ();if(f.st!=="vote"||!(uid===f.d||(!players[f.d]&&isHost())))return;const vt=f.vt||{},vs=Object.keys(players).filter(i=>i!==f.d);if(vs.length&&vs.every(i=>vt[i]))iqResolve()}
+function iqSetup(){clearInterval(iqTi);if(!(room&&room.game==="iqna"&&room.phase==="aq"))return;iqCheck();
+  if(IQ().st!=="talk"){iqK="";return}
+  const k=room.round+":talk";if(k!==iqK){iqK=k;iqT0=Date.now()}
+  const tick=()=>{if(!room||room.game!=="iqna"||IQ().st!=="talk"){clearInterval(iqTi);return}
+    const l=Math.max(0,S("secs")-Math.floor((Date.now()-iqT0)/1000)),e=$("#iqt b");sfxTick(l,"q"+k,false,10);
+    if(e){e.textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");e.parentNode.classList.toggle("lo",l<=10)}
+    if(l<=0){clearInterval(iqTi);if(uid===IQ().d||(isHost()&&!players[IQ().d]))iqOpen()}};
+  tick();iqTi=setInterval(tick,500)}
 let fxK="",fxT=0;
 function enterFx(k){if(k===fxK)return;fxK=k;const a=$("#app");a.classList.add("enter");clearTimeout(fxT);fxT=setTimeout(()=>a.classList.remove("enter"),800)}
 /* ===== Sound ===== */
@@ -1034,7 +1085,7 @@ const sfx=(()=>{
     bottle:()=>{W(0,.85,350,2400,.08);[0,.08,.17,.28,.42,.6,.82].forEach(t=>V(96,t,{d:.05,g:.04,p:[[1,1]]}));V(88,.92,{d:.35,g:.1})}
   };
   const QUIET=new Set(["freveal","fbuzz","tg","fx","fduelx","cat","fpickq","fchoose","go","fgo","nx","fnext","got","tm","pickg","skip","end"]);
-  const SEL=new Set(["vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv","dvote","dfj"]);
+  const SEL=new Set(["vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv","dvote","dfj","iqc","iqv"]);
   const sync=()=>{if(master)master.gain.setTargetAtTime(lvl(),ctx.currentTime,.02)};
   return{
     play(n,a){if(muted||!vol)return;if(!mk())return;if(ctx.state==="suspended")ctx.resume();const t=performance.now();if(last[n]&&t-last[n]<70)return;last[n]=t;try{SND[n](a)}catch(e){}},
@@ -1070,7 +1121,7 @@ function sfxWatch(){
   if(p.n>0&&c.n>p.n)P("join");else if(c.n>0&&c.n<p.n)P("leave");
   if(c.ph!==p.ph){
     const r=room.result||{};
-    if(c.ph==="play"||c.ph==="fe"||c.ph==="dr")P("start");
+    if(c.ph==="play"||c.ph==="fe"||c.ph==="dr"||c.ph==="aq")P("start");
     else if(c.ph==="vote")P("voteopen");
     else if(c.ph==="guess")P("alert");
     else if(c.ph==="cat"||c.ph==="cont"||c.ph==="teams")P("turn");
@@ -1080,6 +1131,7 @@ function sfxWatch(){
   }
   if(c.ph==="play"){if(c.rid!==p.rid)P("start");if(c.tg&&c.tg!==p.tg)P("bottle");else if(c.tn!==p.tn&&c.ak===uid)P("yourturn")}
   if(c.ph==="dr"&&c.st!==p.st){const d=room.fs||{};if(c.st==="pick"||c.st==="vote")P(d.d===uid?"yourturn":"turn");else if(c.st==="draw")P("go");else if(c.st==="judge")P("versus");else if(c.st==="ring")P("buzz");else if(c.st==="res")P(d.res==="win"?"x2":"wrong")}
+  if(c.ph==="aq"&&c.st!==p.st){const d=room.fs||{};if(c.st==="pick")P(d.d===uid?"yourturn":"turn");else if(c.st==="talk")P("go");else if(c.st==="vote")P("voteopen");else if(c.st==="res")P("reveal",3)}
   if(c.ph==="vote"&&c.ov>p.ov)P("pop");
   if(c.ph==="fe"){
     if(c.rv.length>p.rv.length){const nw=c.rv.filter(k=>!p.rv.includes(k)).map(Number);P("reveal",Math.min(...nw))}
