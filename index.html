@@ -224,7 +224,21 @@ h1 .ac{background:linear-gradient(90deg,#8f7bff,#ff7a45,#8f7bff);background-size
 .iqr{text-align:center;font-weight:900;font-size:24px;animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}.iqr small{display:block;font-size:14px;color:var(--mut);font-weight:600}
 
 /* ===== Jeopardy board ===== */
-body.jw main{max-width:1100px}
+body.jw main{max-width:none;padding:6px 10px;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+body.jw .sub{display:none}
+body.jw #app{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+body.jw .bar{margin:0}
+body.jw .drwho{margin:0;padding:4px 12px;font-size:16px;box-shadow:0 3px 0 #000}
+body.jw .jbd{flex:1 1 0;min-height:0;margin:0;gap:8px;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+@media(min-aspect-ratio:1/1){body.jw .jbd{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}}
+body.jw .jcard{min-height:0;height:100%}
+body.jw .jp,body.jw .jp0{min-height:0;font-size:clamp(14px,min(3.4vw,4.6vh),36px)}
+body.jw .jimg{min-height:0;font-size:clamp(34px,min(9vw,12vh),120px)}
+body.jw .jname{font-size:clamp(12px,min(3vw,3.4vh),26px)}
+body.jw .jtms{gap:8px}
+body.jw .jtm{flex-direction:row;justify-content:space-between;padding:6px 10px}
+body.jw .jtb{width:auto;flex:1;padding:6px;font-size:clamp(13px,2.6vh,22px)}
+body.jw .jtv{display:none}
 .jbd{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 @media(min-width:900px){.jbd{grid-template-columns:repeat(3,1fr);gap:14px}}
 .jcard{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:6px;background:#0b0a12;border:2px solid #2a2640;border-radius:20px;padding:6px}
@@ -250,6 +264,10 @@ body.jw main{max-width:1100px}
 .jct .jci{font-size:32px}.jct b{font-size:13px;line-height:1.25;text-align:center}
 .jct em{position:absolute;top:4px;left:4px;font-style:normal;font-size:11px;font-weight:900;background:#000;border-radius:8px;padding:0 6px}
 .jct.jsl{filter:saturate(.4) brightness(.55);box-shadow:none}.jct.jsl.a{border-color:#4aa3ff}.jct.jsl.b{border-color:#ff6a6a}
+.jtmr{display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid #000;border-radius:18px;box-shadow:0 4px 0 #000;padding:8px;margin:10px 0;color:#fff;transition:background .3s}
+.jtmr b{font-size:44px;font-variant-numeric:tabular-nums;line-height:1.1}
+.jtmr small{font-weight:800;font-size:14px}
+.jtmr.a{background:linear-gradient(135deg,#2f6fe0,#4aa3ff)}.jtmr.b{background:linear-gradient(135deg,#d63a3a,#ff6a6a)}.jtmr.y{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1b1b1b}
 </style>
 </head>
 <body>
@@ -451,7 +469,8 @@ function act(a,i){
   else if(a==="mqr")mqResolve();
   else if(a==="mqn")mqNext();
   else if(a==="jgo")jToCats();
-  else if(a==="jpick"){const f=JE();if(f.st==="pick"&&feTeam(uid)===f.t&&!(f.dn||{})[i])rdoc().update({"fs/st":"ans","fs/k":+i,"fs/at":f.t,"fs/sp":0,"fs/jv":null})}
+  else if(a==="jpick"){const f=JE();if(f.st==="pick"&&feTeam(uid)===f.t&&!(f.dn||{})[i])rdoc().update({"fs/st":"ans","fs/k":+i,"fs/at":f.t,"fs/sp":0,"fs/jv":null,"fs/rv":null,"fs/qt":Date.now()})}
+  else if(a==="jrv"){const f=JE(),o=f.at==="a"?"b":"a";if(f.st==="ans"&&!f.rv&&(feTeam(uid)===o||(!feMembers(o).length&&isHost())))rdoc().update({"fs/rv":1})}
   else if(a==="jjv"){const f=JE(),o=f.at==="a"?"b":"a";if(f.st==="ans"&&(feTeam(uid)===o||(!feMembers(o).length&&isHost())))rdoc().update({["fs/jv/"+uid]:+i})}
   else if(a==="jnx")jNext();
   else if(a==="jcat")jPick(+i);
@@ -691,7 +710,7 @@ function render(){
     const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));sfxTick(l,"c"+room.rid,room.paused);$("#timer").classList.toggle("lo",l<=10&&!room.paused);$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
   }
-  feTimerSetup();drSetup();iqSetup();mqSetup();jSetup();
+  feTimerSetup();drSetup();iqSetup();mqSetup();jSetup();jTimerSetup();
 }
 
 /* ===== Family Feud ===== */
@@ -1151,6 +1170,17 @@ const JEO=[
 ["التكنولوجيا",["إيه الشركة صاحبة الآيفون؟|أبل","إيه موقع الفيديوهات الأحمر الشهير؟|يوتيوب","إيه اللي بنكتب بيه على الكمبيوتر؟|الكيبورد","إيه برنامج المحادثة الأخضر الشهير؟|واتساب"],["مين مؤسس مايكروسوفت؟|بيل جيتس","إيه محرك البحث الأشهر؟|جوجل","إيه نظام التشغيل بتاع مايكروسوفت؟|ويندوز","إيه الشركة صاحبة فيسبوك؟|ميتا"],["مين الرئيس التنفيذي لشركة تسلا؟|إيلون ماسك","أنهي سنة نزل أول آيفون؟|2007","إيه لغة البرمجة اللي اسمها اسم ثعبان؟|بايثون","أنهي سنة اتأسست جوجل؟|1998"]]];
 const JE=()=>room.fs||{};
 let jLock="";
+let jTi=null;
+function jTimerSetup(){clearInterval(jTi);const f=JE();
+  if(!(room&&room.game==="jeo"&&room.phase==="jp"&&f.st==="ans"&&f.qt))return;
+  const N=x=>x==="a"?"🔵 الأزرق":"🔴 الأحمر";let last=-1;
+  const tick=()=>{const g=JE();if(!room||room.game!=="jeo"||room.phase!=="jp"||g.st!=="ans"||!g.qt){clearInterval(jTi);return}
+    const s=Math.max(0,Math.floor((Date.now()-g.qt)/1000)),o=g.at==="a"?"b":"a",e=$("#jtm"),t=$("#jtn");if(!e)return;
+    const stage=g.sp?(s>=60?2:0):(s>=90?2:s>=60?1:0),c=stage===2?"y":stage===1?o:g.at;
+    e.firstChild.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");e.className="jtmr "+c;
+    if(t)t.textContent=stage===2?"⏰ الوقت خلص":stage===1?"🏴‍☠️ فرصة السرقة لـ "+N(o):N(g.at)+(g.sp?" بيجاوب (سرقة)":" بيجاوب");
+    if(last>=0&&stage>last)sfx.play("alert");last=stage};
+  tick();jTi=setInterval(tick,500)}
 const JEI=["🎮","⚽","💡","🏛️","🌍","🍔","🎬","🔬","🐾","🇪🇬","🎵","💻"];
 const JEC=[["#7c5cff","#3b2bbf"],["#2eb872","#0e7a45"],["#ffb703","#e07a00"],["#c08457","#7a4a23"],["#2f80ed","#1b4fa8"],["#ff6a2b","#c93f0a"],["#e63946","#8f1d2a"],["#12a38f","#087665"],["#8bd450","#4a8f1a"],["#d4a017","#8a6500"],["#ff5fa2","#b82a6a"],["#4aa3ff","#2a5fb8"]];
 function jBoard(sel){
@@ -1177,7 +1207,7 @@ function jCatView(){
   return `<div class="drwho ${t}"><span class="pe">🧩</span><span>${can?"دور فريقكم! اختاروا كاتيجوري":"دور "+tn(t)+" يختار كاتيجوري"}</span></div><div class="card"><div class="role">اختاروا ٦ كاتيجوريات (${sel.length}/6)</div><p class="mut">الفريقين بيختاروا بالدور، كاتيجوري كاتيجوري</p><div class="jcg">${JEO.map((x,c)=>tile(c)).join("")}</div>${can?'<button class="alt" data-act="jrnd">🎲 اختار لنا عشوائي</button>':""}</div>`}
 function jResolve(win){const f=JE(),pts=[200,400,600][f.cells[f.k].l],sc={a:(f.sc||{}).a||0,b:(f.sc||{}).b||0},o=f.at==="a"?"b":"a";
   if(win){sc[f.at]+=pts;return rdoc().update({"fs/sc":sc,"fs/st":"res","fs/res":"win","fs/w":f.at,"fs/pts":pts})}
-  if(!f.sp)return rdoc().update({"fs/at":o,"fs/sp":1,"fs/jv":null});
+  if(!f.sp)return rdoc().update({"fs/at":o,"fs/sp":1,"fs/jv":null,"fs/rv":null,"fs/qt":Date.now()});
   return rdoc().update({"fs/st":"res","fs/res":"burn"})}
 function jSetup(){const f=JE();if(!(room&&room.game==="jeo"&&room.phase==="jp"&&isHost()&&f.st==="ans"))return;
   const o=f.at==="a"?"b":"a",J=feMembers(o).length?feMembers(o):[uid],jv=f.jv||{},key=Object.keys(f.dn||{}).length+":"+f.k+":"+f.sp;
@@ -1200,9 +1230,11 @@ function jView(){
   const cell=cells[f.k],qa=JEO[cell.c][cell.l+1][cell.i].split("|"),pts=P[cell.l],at=f.at,o=at==="a"?"b":"a";
   const head2=`<div class="catbar">${esc(JEO[cell.c][0])} · ${pts} نقطة</div>`;
   if(st==="ans"){const isJ=me===o||(!feMembers(o).length&&isHost()),isA=me===at,mine=(f.jv||{})[uid];
-    return head+head2+(f.sp?`<div class="wm">🏴‍☠️ فرصة سرقة لـ ${tn(at)}</div>`:"")+`<div class="fq">${esc(qa[0])}</div><div class="card">`+(isJ?`<p class="mut">الإجابة الصح (إنتم الحكام):</p><div class="iqf">${esc(qa[1])}</div><div class="drj"><button class="dok ${mine===1?"sel":""}" data-act="jjv" data-i="1">✅ جاوبوا صح</button><button class="dno ${mine===0?"sel":""}" data-act="jjv" data-i="0">❌ غلط</button></div><p class="mut">لو واحد منكم قال صح تتحسب</p>`:isA?`<div class="role">جاوبوا بصوتكم 🗣️</div><p class="mut">الفريق التاني هيحكم عليكم</p>`:`<div class="role">${tn(at)} بيجاوب...</div>`)+`</div>`}
+    const tmr=`<div class="jtmr ${at}" id="jtm"><b>0:00</b><small id="jtn">${tn(at)} بيجاوب</small></div>`;
+    const judge=f.rv?`<p class="mut">الإجابة الصح (إنتم الحكام):</p><div class="iqf">${esc(qa[1])}</div><div class="drj"><button class="dok ${mine===1?"sel":""}" data-act="jjv" data-i="1">✅ جاوبوا صح</button><button class="dno ${mine===0?"sel":""}" data-act="jjv" data-i="0">❌ غلط</button></div><p class="mut">لو واحد منكم قال صح تتحسب</p>`:`<div class="role">🕵️ ${tn(at)} بيجاوب</div><p class="mut">اسمعوا إجابتهم، وبعدين اضغطوا لإظهار الإجابة الصح</p><button data-act="jrv">👁️ إظهار الإجابة</button>`;
+    return head+head2+(f.sp?`<div class="wm">🏴‍☠️ فرصة سرقة لـ ${tn(at)}</div>`:"")+tmr+`<div class="fq">${esc(qa[0])}</div><div class="card">`+(isJ?judge:isA?`<div class="role">جاوبوا بصوتكم 🗣️</div><p class="mut">الفريق التاني هيحكم عليكم</p>`:`<div class="role">${tn(at)} بيجاوب...</div>`)+`</div>`}
   const w=f.res==="win",last=Object.keys(dn).length+1>=cells.length;
-  return head+head2+`<div class="fq">${esc(qa[0])}</div><div class="card"><div class="iqr">${w?"✅ "+tn(f.w)+" خد "+f.pts+" نقطة":"🔥 السؤال اتحرق"}<small>الإجابة: ${esc(qa[1])}</small></div></div>`+(isHost()||me===t?`<button data-act="jnx">${last?"النتيجة النهائية 🏆":"كمّل ←"}</button>`:'<p class="mut">مستنيين...</p>')}
+  return head+head2+`<div class="fq">${esc(qa[0])}</div><div class="card"><div class="iqr">${w?"✅ "+tn(f.w)+" خد "+f.pts+" نقطة":"🔥 السؤال اتحرق"}<small>الإجابة: ${esc(qa[1])}</small></div></div>`+(isHost()||me===t?`<button data-act="jnx">${last?"النتيجة النهائية 🏆":"السؤال التالي ←"}</button>`:'<p class="mut">مستنيين...</p>')}
 let fxK="",fxT=0;
 function enterFx(k){if(k===fxK)return;fxK=k;const a=$("#app");a.classList.add("enter");clearTimeout(fxT);fxT=setTimeout(()=>a.classList.remove("enter"),800)}
 /* ===== Sound ===== */
@@ -1279,7 +1311,7 @@ const sfx=(()=>{
   };
 })();
 ["pointerdown","keydown","touchend"].forEach(e=>addEventListener(e,()=>sfx.unlock(),{passive:true}));
-function syncSB(){document.body.classList.toggle("hc",!!(code&&room&&isHost()));document.body.classList.toggle("jw",!!(code&&room&&room.game==="jeo"&&room.phase==="jp"))}
+function syncSB(){document.body.classList.toggle("hc",!!(code&&room&&isHost()));document.body.classList.toggle("jw",!!(code&&room&&room.game==="jeo"&&room.phase==="jp"&&(room.fs||{}).st==="pick"))}
 function sbInit(){
   const b=$("#sb"),p=$("#sp"),r=$("#vol"),m=$("#mt"),l=$("#vl");
   const ui=()=>{b.textContent=sfx.muted||!sfx.vol?"🔇":sfx.vol<35?"🔈":sfx.vol<70?"🔉":"🔊";r.value=sfx.vol;l.textContent=sfx.vol+"%";m.textContent=sfx.muted?"🔊 شغّل الصوت":"🔇 كتم الصوت"};
