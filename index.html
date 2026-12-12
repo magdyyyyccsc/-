@@ -100,6 +100,31 @@ button.alt{background:var(--acc2);color:var(--ink)}
 .seat[data-act]{cursor:pointer}.seat[data-act]>svg{outline:2px dashed var(--acc);outline-offset:2px}
 .askb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:18px;padding:16px 12px;margin-bottom:14px}.askb b{color:var(--acc)}
 .catbar{text-align:center;font-weight:800;color:var(--acc);background:var(--acc2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin:0 0 10px}
+
+.fd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ft{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--card)}
+.ft.a{border-color:#4aa3ff}.ft.b{border-color:#ff6a6a}
+.ft h3{margin:0 0 6px;text-align:center;font-size:16px}
+.ft .m{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 0}
+.ft .m.cur{color:var(--acc)}
+.ref{border:2px dashed #ffd23f;border-radius:16px;padding:10px;text-align:center;margin:10px 0}
+.fb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.fc{perspective:700px;height:58px;padding:0;margin:0;background:none;border:0;box-shadow:none}
+.fc>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s}
+.fc.o>div{transform:rotateX(180deg)}
+.fc .f,.fc .k{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:2px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #000}
+.fc .f{background:linear-gradient(135deg,#2a4fd6,#1b2f8a);color:#fff;justify-content:center;font-size:20px}
+.fc .k{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1b1b1b;transform:rotateX(180deg)}
+.fc .k i{font-style:normal;background:#000;color:#ffd23f;border-radius:8px;padding:2px 8px}
+.fc.ref .f{background:linear-gradient(135deg,#3a3a5a,#25253d);font-size:13px;flex-direction:column;gap:0}
+.fq{text-align:center;font-weight:900;font-size:20px;background:var(--acc2);border:3px solid var(--acc);border-radius:16px;padding:14px;margin:10px 0}
+.xs{display:flex;justify-content:center;gap:6px;font-size:22px;min-height:28px}
+.sc2{display:flex;justify-content:space-around;font-weight:900;font-size:18px;margin:6px 0}
+.sc2 .a{color:#4aa3ff}.sc2 .b{color:#ff6a6a}
+.pot{text-align:center;color:var(--mut);font-weight:700}
+.duel{display:flex;justify-content:space-around;align-items:center;margin:10px 0}
+.duel .pn{flex-direction:column;font-weight:800}
+.buzz{height:90px;font-size:26px;font-weight:900;background:#e4312b;border-radius:50%;width:90px;margin:12px auto;display:block}
 </style>
 </head>
 <body>
@@ -108,6 +133,7 @@ button.alt{background:var(--acc2);color:var(--ink)}
 <p class="sub" id="sub">لعبة جماعية، كل واحد من موبايله</p>
 <div id="app"><div class="card mut">ثانية واحدة...</div></div>
 </main>
+<script src="feud-questions.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,update,get,remove,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -129,7 +155,7 @@ const PAIRS={"أكل":[["بيتزا","فطير"],["شاورما","كباب"],["�
 "رياضة":[["كورة","سلة"],["تنس","بنج بونج"],["سباحة","غطس"],["جري","مشي"],["ملاكمة","مصارعة"],["شطرنج","طاولة"]],
 "مصر":[["الهرم","أبو الهول"],["الأقصر","أسوان"],["الإسكندرية","بورسعيد"],["شرم الشيخ","الغردقة"],["خان الخليلي","الحسين"],["النيل","الترعة"]],
 "حاجات بنستخدمها":[["موبايل","تابلت"],["شاحن","باور بانك"],["نضارة","عدسات"],["ساعة","منبه"],["شمسية","كاب"],["سماعة","ميكروفون"]]};
-const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1}};
+const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5}};
 const MAX=8;
 const INK="#1b1b1b";
 const SKINS=["#fbd5b5","#f0b98a","#d99a63","#b0703f","#7d4a2a","#55321d","#fde7d3","#3d2314"];
@@ -266,7 +292,7 @@ function act(a,i){
   else if(a==="mk")enter(String(Math.floor(1000+Math.random()*9000)),true);
   else if(a==="jn")enter($("#c").value.trim(),false);
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
-  else if(a==="go")toCat();
+  else if(a==="go")room.game==="feud"?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
   else if(a==="cat")startRound(i);
   else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
@@ -274,16 +300,25 @@ function act(a,i){
   else if(a==="rn")rdoc().update({rounds:Math.min(10,Math.max(1,RN()+(+i)))});
   else if(a==="guess")pdoc(uid).update({guess:i,guessRound:room.rid});
   else if(a==="set"){const[k,v]=i.split(":");if(["rounds","secs","mode","nout"].includes(k))rdoc().update({[k]:isNaN(+v)?v:+v})}
+  else if(a==="fteam")feTeamSet(i);
+  else if(a==="fgo")feStartGame();
+  else if(a==="fqcat"){feQCat=i;render()}
+  else if(a==="fpickq"){if(uid===feRef())feSetQ(i)}
+  else if(a==="freveal"){if(uid===feRef())feReveal(+i)}
+  else if(a==="fduelx"||a==="fx"){if(uid===feRef())feWrong()}
+  else if(a==="fbuzz")feBuzz();
+  else if(a==="fchoose")feChoose(i);
+  else if(a==="fnext"){if(uid===feRef())feNext()}
   else if(a==="got")toVote(true);
   else if(a==="tm")timeUp();
-  else if(a==="nx")room.round>=RN()?newGame():toCat();
+  else if(a==="nx")(room.game==="feud"||room.round>=RN())?newGame():toCat();
   else if(a==="vote")pdoc(uid).update({vote:i,voteRound:room.rid});
   else if(a==="leave")leave();
   else if(a==="hp"){hp=!hp;render()}
   else if(a==="ask"){ask=true;render()}
   else if(a==="stay"){ask=false;render()}
   else if(a==="gvote")pdoc(uid).update({gv:i});
-  else if(a==="pickg")rdoc().update({phase:"lobby",game:i,round:0,rounds:null,secs:null,mode:null,nout:null});
+  else if(a==="pickg")rdoc().update({phase:"lobby",game:i,round:0,rounds:null,secs:null,mode:null,nout:null,fs:null});
   else if(a==="kick")pdoc(i).remove();
   else if(a==="pause")rdoc().update(room.paused?{paused:false,endAt:Date.now()+room.remain}:{paused:true,remain:Math.max(0,room.endAt-Date.now())});
   else if(a==="skip")startRound(room.cat,true);
@@ -314,6 +349,7 @@ const GAMES=[
 {id:"malakka",name:"المَلَكَّع",icon:"🕵️",cat:"k",ok:1,min:4,max:8,desc:"واحد بيعرف الكلمة والباقي بيشكّوا فيه"},
 {id:"barra",name:"برا السالفة",icon:"🗣️",cat:"k",ok:1,min:3,max:8,desc:"الكل عارف الموضوع إلا واحد.. لاقوه قبل ما يتلقّط"},
 {id:"malghoom",name:"سؤال ملغوم",icon:"❓",cat:"k",min:3,max:8,desc:"الكل اتسأل نفس السؤال إلا واحد سؤاله مختلف"},
+{id:"feud",name:"فاميلي فيود",icon:"👨‍👩‍👧‍👦",cat:"w",ok:1,min:3,max:8,desc:"فريقين وحكم.. خمّنوا الإجابات اللي الناس قالتها",feud:1},
 {id:"kithba",name:"كذبة بيضاء",icon:"🤥",cat:"k",min:3,max:8,desc:"اكتب إجابة مزيّفة مقنعة وخلّي صحابك يصدّقوها"},
 {id:"hnj",name:"إنسان حيوان",icon:"📝",cat:"f",min:2,max:8,desc:"حرف واحد والكل بيكتب أسرع ما يقدر"},
 {id:"top10",name:"توب 10",icon:"🔟",cat:"w",min:2,max:8,desc:"فكّر في الإجابة اللي محدش هيقولها"}];
@@ -331,7 +367,7 @@ function hostPop(){
   const p=room.phase;
   return `<div class="bd" data-act="hp"></div><div class="card hpop"><div class="h">👑 تحكّم الهوست</div>
   ${p==="play"&&room.game!=="barra"?`<button class="alt" data-act="pause">${room.paused?"كمّل الوقت ▶️":"وقّف الوقت ⏸"}</button>`:""}
-  ${["play","vote","result"].includes(p)?'<button class="alt" data-act="skip">تخطّى الجولة ⏭</button>':""}
+  ${["play","vote","result"].includes(p)&&room.game!=="feud"?'<button class="alt" data-act="skip">تخطّى الجولة ⏭</button>':""}
   ${p!=="pick"?'<button class="alt" data-act="end">إنهاء اللعبة واختيار لعبة تانية 🏁</button>':""}
   ${Object.keys(players).filter(i=>i!==uid).map(i=>`<div class="row"><span>${nm(i)}</span><button class="alt sm" data-act="kick" data-i="${i}">اطرد ✕</button></div>`).join("")}</div>`;
 }
@@ -342,6 +378,7 @@ const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
+  if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+`</div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات</p></div>`;
   if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات${g==="barra"?"":" · "+S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
   return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
 }
@@ -408,7 +445,15 @@ async function barraScore(ids){
   await rdoc().update({phase:"result",scores:sc,result:{caught:all,g}});
 }
 const stepper=()=>`<span class="lb">عدد الجولات</span><div class="stp"><button class="alt" data-act="rn" data-i="-1">▼</button><b>${RN()}</b><button class="alt" data-act="rn" data-i="1">▲</button></div>`;
+function feWatch(){
+  if(room.game!=="feud"||room.phase!=="fe")return;
+  const f=FE(),n=Object.keys(f.rev||{}).length,x=((f.x||{}).a||0)+((f.x||{}).b||0),key=room.round+":"+(f.qi);
+  const prev=feSeen[key];
+  if(prev&&uid!==feRef()){if(n>prev.n)feSound(true);else if(x>prev.x)feSound(false)}
+  feSeen[key]={n,x};
+}
 function render(){
+  feWatch();
   $("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
   $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+RN():""):"";
   let h="";
@@ -416,6 +461,10 @@ function render(){
     h=codeCard()+plist(ids)+catalog(true)+(isHost()?hostStart(ids):'<p class="mut">صوّتوا على اللعبة، والهوست هو اللي بيبدأ</p>');
   }else if(p==="lobby"){
     h=codeCard()+plist(ids)+settings()+(isHost()?`<button data-act="go" ${ids.length<GM().min?"disabled":""}>ابدأ اللعبة</button><p class="mut">${ids.length<GM().min?"محتاجين "+GM().min+" لاعبين على الأقل":"جاهزين"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
+  }else if(room.game==="feud"&&p==="teams"){
+    h=feTeamView();
+  }else if(room.game==="feud"&&p==="fe"){
+    h=fePlay();
   }else if(p==="cat"){
     h=catView();
   }else if(room.game==="barra"&&p==="play"){
@@ -439,6 +488,9 @@ function render(){
   }else if(p==="result"){
     const r=room.result||{},last=room.round>=RN();
     const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
+    if(room.game==="feud"){const sc=room.scores||{},w=sc.a===sc.b?"تعادل 🤝":sc.a>sc.b?"🔵 الفريق الأزرق كسب! 🏆":"🔴 الفريق الأحمر كسب! 🏆";
+      h=`<div class="card"><div class="role">${w}</div><div class="sc2"><div class="a">🔵 ${sc.a||0}</div><div class="b">🔴 ${sc.b||0}</div></div></div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>');
+    }else
     h=`${room.game==="barra"?barraRes(r):`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
     <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>`}
     <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
@@ -453,6 +505,177 @@ function render(){
     tick();timerId=setInterval(tick,500);
   }
 }
+
+/* ===== Family Feud ===== */
+const FEUD_Q=window.FEUD_Q||[];
+const FE=()=>room.fs||{};
+const feTeam=id=>players[id]&&players[id].team||null;
+const feMembers=t=>Object.keys(players).filter(i=>feTeam(i)===t).sort((x,y)=>(players[x].tj||0)-(players[y].tj||0));
+const feRef=()=>Object.keys(players).find(i=>feTeam(i)==="r")||null;
+const feRoleOK=()=>feMembers("a").length>=1&&feMembers("b").length>=1&&!!feRef();
+function feSound(ok){try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),t=c.currentTime;
+  const tone=(f,s,d,ty,v)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g);g.connect(c.destination);o.start(t+s);o.stop(t+s+d)};
+  if(ok){tone(880,0,.18,"sine",.35);tone(1320,.14,.45,"sine",.35)}else{tone(150,0,.5,"sawtooth",.3)}}catch(e){}}
+let feSeen={};
+function feTeamView(){
+  const me=feTeam(uid),ref=feRef(),isH=isHost();
+  const col=(t,n,c)=>`<div class="ft ${c}"><h3>${n}</h3>${feMembers(t).map(i=>`<div class="m">${avatar(players[i].av,28)}${pn(i)}</div>`).join("")||'<p class="mut">فاضي</p>'}<button class="${me===t?"":"alt"} sm" style="width:100%;margin-top:6px" data-act="fteam" data-i="${t}">${me===t?"إنت هنا ✓":"ادخل الفريق"}</button></div>`;
+  const rf=`<div class="ref"><b>⚖️ الحكم</b><div style="margin-top:6px">${ref?`<span class="pn">${avatar(players[ref].av,34)}${pn(ref)}</span>`:'<span class="mut">مفيش حكم</span>'}</div>${me==="r"?'<button class="alt sm" style="width:100%;margin-top:8px" data-act="fteam" data-i="r">شيل الحكم</button>':ref?'<p class="mut">فيه حكم بالفعل</p>':'<button class="alt sm" style="width:100%;margin-top:8px" data-act="fteam" data-i="r">أنا الحكم</button>'}</div>`;
+  const un=Object.keys(players).filter(i=>!feTeam(i));
+  return `<div class="card"><div class="role">اختاروا فريقكم</div><div class="fd">${col("a","🔵 الفريق الأزرق","a")}${col("b","🔴 الفريق الأحمر","b")}</div>${rf}${un.length?`<p class="mut">لسه مختاروش: ${un.map(pn).join("، ")}</p>`:""}${me?'<button class="alt sm" data-act="fteam" data-i="x">ارجع من غير فريق</button>':""}</div>`+
+  (isH?`<button data-act="fgo" ${feRoleOK()?"":"disabled"}>ابدأ اللعبة</button><p class="mut">${feRoleOK()?"جاهزين":"محتاجين لاعب على الأقل في كل فريق + حكم"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
+}
+function feBoard(f,ref){
+  const A=f.ans||[],rev=f.rev||{};
+  return `<div class="fb">${A.map((a,k)=>{const o=!!rev[k];return `<button class="fc ${o?"o":""} ${ref&&!o?"ref":""}" ${ref&&!o?`data-act="freveal" data-i="${k}"`:""}><div><span class="f">${ref&&!o?`<span>${k+1}</span><span style="font-size:12px;font-weight:600">${esc(a[0])} · ${a[1]}</span>`:k+1}</span><span class="k"><span>${esc(a[0])}</span><i>${a[1]}</i></span></div></button>`}).join("")}</div>`;
+}
+function feHead(f){
+  const x=t=>`<span class="xs">${[0,1,2].map(k=>(f.x&&f.x[t]||0)>k?"❌":"▫️").join("")}</span>`;
+  return `<div class="sc2"><div class="a">🔵 ${(f.sc||{}).a||0}</div><div class="pot">💰 ${f.pot||0}</div><div class="b">🔴 ${(f.sc||{}).b||0}</div></div><div class="sc2"><div>${x("a")}</div><div></div><div>${x("b")}</div></div>`;
+}
+function fePlay(){
+  const f=FE(),ref=feRef(),isR=uid===ref,me=feTeam(uid),st=f.st;
+  const tn=t=>t==="a"?"🔵 الأزرق":"🔴 الأحمر";
+  const q=`<div class="fq">${esc(f.q||"...")}</div>`;
+  let info="",ctl="";
+  const cur=f.cur;
+  if(st==="pickq"){
+    return feHead(f)+`<div class="card"><div class="role">${isR?"اختار سؤال الجولة":"الحكم بيختار السؤال..."}</div>${isR?feQPicker(f):""}</div>`;
+  }
+  if(st==="duel"){
+    const d=f.duel||{},pa=players[d.a]&&pn(d.a),pb=players[d.b]&&pn(d.b);
+    info=`<div class="duel"><div class="pn">${players[d.a]?avatar(players[d.a].av,56):""}<span>${pa||"؟"}</span></div><b>⚔️</b><div class="pn">${players[d.b]?avatar(players[d.b].av,56):""}<span>${pb||"؟"}</span></div></div>`;
+    if(!d.first)info+=(uid===d.a||uid===d.b)?`<button class="buzz" data-act="fbuzz">دوس!</button><p class="mut">اللي يدوس الأول يجاوب</p>`:'<p class="mut">مستنيين حد يدوس الزرار...</p>';
+    else info+=`<p class="role">${pn(d.first)} بيجاوب 🎤</p>`+(isR?`<p class="mut">دوس على الإجابة الصح في اللوحة، أو غلط:</p><button class="alt" data-act="fduelx">❌ غلط</button>`:"");
+    if(d.res)info+=`<p class="mut">${d.res}</p>`;
+    return feHead(f)+q+feBoard(f,isR)+`<div class="card">${info}</div>`+(isR?feRefBar(f):"");
+  }
+  if(st==="choose"){
+    const w=f.win,mineT=feTeam(w);
+    info=`<div class="card"><div class="role">${tn(feTeam(w))} كسب المواجهة 🎉</div>${me===feTeam(w)&&uid===w?`<p class="mut">اختار:</p><button data-act="fchoose" data-i="play">نلعب 🎮</button><button class="alt" data-act="fchoose" data-i="pass">نديها للفريق التاني ↪️</button>`:`<p class="mut">${pn(w)} بيختار يلعب ولا يدّيها...</p>`}</div>`;
+    return feHead(f)+q+feBoard(f,isR)+info+(isR?feRefBar(f):"");
+  }
+  if(st==="turn"||st==="steal"){
+    const t=f.pt,mem=feMembers(t),who=st==="steal"?f.sp:f.pp;
+    const myTurn=uid===who;
+    info=`<div class="card"><div class="role">${st==="steal"?"🏴‍☠️ فرصة السرقة! ":""}${tn(t)}</div><div class="duel"><div class="pn">${players[who]?avatar(players[who].av,56):""}<span>${pn(who)}${myTurn?" (إنت)":""}</span></div></div><p class="mut">${isR?"دوس على الإجابة الصح في اللوحة، أو غلط:":myTurn?"جاوب بصوتك!":"الفريق بيجاوب بصوت عالي..."}</p>${isR?'<button class="alt" data-act="fx">❌ غلط</button>':""}</div>`;
+    return feHead(f)+q+feBoard(f,isR)+info+(isR?feRefBar(f):"");
+  }
+  if(st==="end"){
+    const r=f.msg||"";
+    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1]))},false)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(isR?'<button data-act="fnext">'+(f.round>=RN()?"النتيجة النهائية":"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
+  }
+  return "";
+}
+function feRefBar(f){return `<p class="mut">الأسئلة: ${(f.used||[]).length} اتلعبت</p>`}
+let feQCat=null;
+function feQPicker(f){
+  const cats=[...new Set(FEUD_Q.map(x=>x[0]))];
+  if(!feQCat||!cats.includes(feQCat))feQCat=cats[0];
+  const used=new Set(f.used||[]);
+  const list=FEUD_Q.map((x,i)=>[x,i]).filter(([x,i])=>x[0]===feQCat&&!used.has(i));
+  return `<div class="chips">${cats.map(c=>`<button class="${c===feQCat?"on":""}" data-act="fqcat" data-i="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <div style="max-height:320px;overflow-y:auto">${list.map(([x,i])=>`<button class="pick" style="text-align:right" data-act="fpickq" data-i="${i}">${esc(x[1])}</button>`).join("")||'<p class="mut">خلصت أسئلة التصنيف ده</p>'}</div>
+  <button class="alt" data-act="fpickq" data-i="rnd">🎲 سؤال عشوائي</button>`;
+}
+async function feStartGame(){
+  const A=feMembers("a"),B=feMembers("b");
+  const f={st:"pickq",round:1,sc:{a:0,b:0},pot:0,x:{a:0,b:0},ia:0,ib:0,used:[],rev:{},ans:[],q:""};
+  await rdoc().update({phase:"fe",game:"feud",round:1,fs:f});
+}
+async function feSetQ(i){
+  const f=FE(),used=f.used||[];
+  let idx=i==="rnd"?null:+i;
+  if(idx==null){const cands=FEUD_Q.map((_,k)=>k).filter(k=>!used.includes(k));idx=cands.length?rd(cands):Math.floor(Math.random()*FEUD_Q.length)}
+  const Qd=FEUD_Q[idx],A=feMembers("a"),B=feMembers("b");
+  const ia=f.ia||0,ib=f.ib||0;
+  const ans=Qd[2].map((a,k)=>[a,[40,25,15,8,5,4,2,1][k]]);
+  await rdoc().update({fs:{...f,st:"duel",q:Qd[1],qi:idx,ans,rev:{},pot:0,x:{a:0,b:0},used:[...used,idx],
+    duel:{a:A[ia%A.length],b:B[ib%B.length],first:null,r:{}},win:null,pt:null,pp:null,sp:null,msg:"",pi:{a:0,b:0}}});
+}
+function feNextPlayer(t){const f=FE(),m=feMembers(t),k=(f.pi||{})[t]||0;return m[k%Math.max(1,m.length)]}
+async function feReveal(k){
+  const f=FE();if(f.rev&&f.rev[k])return;
+  const pts=f.ans[k][1],rev={...(f.rev||{}),[k]:1},all=Object.keys(rev).length>=f.ans.length;
+  feSound(true);
+  const st=f.st;
+  if(st==="duel"){
+    const d=f.duel||{};if(!d.first)return;
+    const rank=k,r={...(d.r||{}),[d.first]:{ok:1,k}};
+    const other=d.first===d.a?d.b:d.a;
+    if(d.r&&d.r[other]!==undefined&&d.r[other].ok===0){
+      // the other already failed: this one wins
+      return rdoc().update({fs:{...f,rev,pot:(f.pot||0)+pts,st:"choose",win:d.first,duel:{...d,r}}});
+    }
+    if(d.r&&d.r[other]&&d.r[other].ok===1){
+      // both correct: lower index (higher rank) wins
+      const w=d.r[other].k<k?other:d.first;
+      return rdoc().update({fs:{...f,rev,pot:(f.pot||0)+pts,st:"choose",win:w,duel:{...d,r}}});
+    }
+    // first answerer correct -> other must answer now
+    if(k===0)return rdoc().update({fs:{...f,rev,pot:(f.pot||0)+pts,st:"choose",win:d.first,duel:{...d,r}}});
+    return rdoc().update({fs:{...f,rev,pot:(f.pot||0)+pts,duel:{...d,r,first:other}}});
+  }
+  if(st==="turn"){
+    const t=f.pt,pi={...(f.pi||{}),[t]:((f.pi||{})[t]||0)+1};
+    const nf={...f,rev,pot:(f.pot||0)+pts,pi};
+    if(all)return feEnd(nf,t,"الفريق كشف كل الإجابات! 🎉");
+    return rdoc().update({fs:{...nf,pp:feNextPlayerFrom(nf,t)}});
+  }
+  if(st==="steal"){
+    const t=f.pt,o=t==="a"?"b":"a";
+    return feEnd({...f,rev,pot:(f.pot||0)+pts},o,"سرقة ناجحة! "+(o==="a"?"🔵":"🔴")+" أخد النقط 🏴‍☠️");
+  }
+}
+function feNextPlayerFrom(f,t){const m=feMembers(t),k=(f.pi||{})[t]||0;return m[k%Math.max(1,m.length)]}
+async function feEnd(f,winTeam,msg){
+  const sc={...f.sc};sc[winTeam]=(sc[winTeam]||0)+(f.pot||0);
+  const m=msg;
+  // rotate duel players for next round
+  await rdoc().update({fs:{...f,st:"end",sc,msg:m+" (+"+(f.pot||0)+")",ia:(f.ia||0)+1,ib:(f.ib||0)+1,winTeam}});
+}
+async function feWrong(){
+  const f=FE();feSound(false);
+  if(f.st==="duel"){
+    const d=f.duel||{};if(!d.first)return;
+    const other=d.first===d.a?d.b:d.a,r={...(d.r||{}),[d.first]:{ok:0}};
+    if(d.r&&d.r[other]&&d.r[other].ok===0)
+      return rdoc().update({fs:{...f,duel:{a:d.a,b:d.b,first:null,r:{},res:"الاتنين غلط ❌ ❌ — يعيدوا المواجهة"}}});
+    if(d.r&&d.r[other]&&d.r[other].ok===1)
+      return rdoc().update({fs:{...f,st:"choose",win:other,duel:{...d,r}}});
+    return rdoc().update({fs:{...f,duel:{...d,r,first:other}}});
+  }
+  if(f.st==="turn"){
+    const t=f.pt,x={...(f.x||{}),[t]:((f.x||{})[t]||0)+1},pi={...(f.pi||{}),[t]:((f.pi||{})[t]||0)+1};
+    const nf={...f,x,pi};
+    if(x[t]>=3){const o=t==="a"?"b":"a";return rdoc().update({fs:{...nf,st:"steal",sp:feNextPlayerFrom({...nf,pi:f.pi},o)}})}
+    return rdoc().update({fs:{...nf,pp:feNextPlayerFrom(nf,t)}});
+  }
+  if(f.st==="steal"){
+    const t=f.pt;return feEnd(f,t,"السرقة فشلت! "+(t==="a"?"🔵":"🔴")+" يحتفظ بالنقط 🛡️");
+  }
+}
+async function feBuzz(){
+  const f=FE(),d=f.duel||{};if(d.first)return;
+  await rdoc().update({"fs/duel/first":uid});
+}
+async function feChoose(i){
+  const f=FE(),w=f.win,wt=feTeam(w),t=i==="play"?wt:(wt==="a"?"b":"a");
+  await rdoc().update({fs:{...f,st:"turn",pt:t,pi:{...(f.pi||{}),[t]:0},pp:feMembers(t)[0],x:{a:0,b:0}}});
+}
+async function feNext(){
+  const f=FE();
+  if(f.round>=RN()){return rdoc().update({phase:"result",result:{fe:1},scores:{...(room.scores||{}),a:(f.sc||{}).a||0,b:(f.sc||{}).b||0}})}
+  await rdoc().update({round:f.round+1,fs:{...f,round:f.round+1,st:"pickq",rev:{},ans:[],q:"",pot:0,x:{a:0,b:0}}});
+}
+async function feTeamSet(t){
+  const me=feTeam(uid);
+  if(t==="x"){return pdoc(uid).update({team:null})}
+  if(t==="r"){const r=feRef();if(r&&r!==uid)return;if(me==="r")return pdoc(uid).update({team:null});return pdoc(uid).update({team:"r",tj:Date.now()})}
+  if(me===t)return;
+  return pdoc(uid).update({team:t,tj:Date.now()});
+}
+
 async function startRound(cat,skip){
   const ids=Object.keys(players),g=GM();
   if(ids.length<g.min){await rdoc().update({phase:"lobby",round:0,result:null,paused:false});return}
@@ -469,7 +692,7 @@ async function startRound(cat,skip){
   }else Object.assign(b,{word:rd(CATS[ct]),mal:sh[0],shaib:sh[1]});
   await rdoc().update(b);
 }
-async function newGame(){const s={};Object.keys(players).forEach(i=>{s[i]=0;pdoc(i).update({gv:null})});await rdoc().update({phase:"pick",game:null,round:0,scores:s,result:null,paused:false})}
+async function newGame(){const s={};Object.keys(players).forEach(i=>{s[i]=0;pdoc(i).update({gv:null})});Object.keys(players).forEach(i=>pdoc(i).update({team:null}));await rdoc().update({phase:"pick",game:null,round:0,scores:s,result:null,paused:false,fs:null})}
 async function toVote(g){if(room.phase!=="play")return;await rdoc().update({phase:"vote",guessed:g})}
 async function timeUp(){
   if(room.phase!=="play")return;
