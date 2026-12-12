@@ -5,6 +5,7 @@
 <title>لعبة المَلَكَّع</title>
 <meta name="claude:search" content="لعبة جماعية أونلاين اسمها المَلَكَّع للعب مع الأصحاب، كل لاعب على موبايله. فيها أدوار سرية وكلمة مخفية ومؤقت ٣ دقايق وتصويت لكشف المَلَكَّع. شبيهة بلعبة مافيا وسبايفول.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fbfaf7;--card:#fff;--ink:#27221c;--mut:#8a8178;--acc:#d9822b;--acc2:#fdf0e0;--line:#ece7de;color-scheme:light}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -62,11 +63,29 @@ input{border-radius:12px;padding:13px;font-size:16px}
 .prev{padding:6px 0}.prev svg{display:block;margin:0 auto 10px}
 .prev svg,.opts svg,.seat:not(.mid) svg,.pn svg{background:var(--acc2);border-radius:50%}
 .opts svg{display:block;margin:0 auto}
+
+:root{--bg:#16141f;--card:#221f30;--ink:#f6f1e7;--mut:#a49fb8;--acc:#ff7a45;--acc2:#332d4d;--line:#3a3552;color-scheme:dark}
+body{background:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.6px) 0 0/20px 20px,#16141f;background-attachment:fixed;font-family:Cairo,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+h1{font-size:34px;font-weight:900;line-height:1.25;margin:10px 0 4px;text-align:right}h1 .ac{color:#8f7bff}.sub{text-align:right}
+.card{box-shadow:none;border:2px solid var(--line)}
+button{border:2px solid #000;box-shadow:0 3px 0 #000;font-weight:700}button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+button.alt{background:var(--acc2);color:var(--ink)}
+.rug{background:#2b2640;border-color:#463f66}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.two button{margin:0;padding:15px}
+.wn{font-size:22px;margin:22px 0 10px;font-weight:900}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}.chips button{width:auto;white-space:nowrap;margin:0;padding:8px 16px;border-radius:999px;background:transparent;color:var(--mut);border-color:transparent;box-shadow:none}.chips button.on{background:var(--acc);color:#fff;border-color:#000;box-shadow:0 2px 0 #000}
+.ban{position:relative;overflow:hidden;border:3px solid #000;border-radius:24px;box-shadow:0 5px 0 #000;padding:20px 18px;margin:16px 0 12px;color:#fff;background:repeating-conic-gradient(from 0deg at 15% 50%,rgba(255,255,255,.13) 0 9deg,transparent 9deg 18deg),linear-gradient(135deg,var(--c1),var(--c2))}
+.ban h2{margin:0;font-size:26px;font-weight:900}.ban p{margin:2px 0 0;font-size:14px;opacity:.92}.ban .bi{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:54px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.gc{position:relative;display:flex;align-items:center;gap:12px;text-align:right;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px;margin:0 0 10px;box-shadow:none}
+.gc:disabled{opacity:.6}
+.gi{flex:none;width:62px;height:62px;border:3px solid #000;border-radius:16px;display:grid;place-items:center;font-size:32px;box-shadow:0 3px 0 #000}
+.gt{display:flex;flex-direction:column;gap:2px;min-width:0}.gt b{font-size:18px}.gt small{font-weight:500;color:var(--mut);font-size:13px;line-height:1.4}.gt em{font-style:normal;color:var(--mut);font-size:12px}
+.tag{position:absolute;top:8px;left:10px;background:#ffd23f;color:#1b1b1b;font-size:11px;font-weight:900;border-radius:8px;padding:1px 9px}
 </style>
 </head>
 <body>
 <main>
-<h1>🎮 ألعاب الشلة</h1>
+<h1>كل سهرة، <span class="ac">لها لعبة</span></h1>
 <p class="sub" id="sub">لعبة جماعية، كل واحد من موبايله</p>
 <div id="app"><div class="card mut">ثانية واحدة...</div></div>
 </main>
@@ -136,7 +155,7 @@ function avatar(a,s){
 const SHAIB=s=>`<svg viewBox="0 0 120 135" width="${s}" height="${s*1.12}"><path d="M14 140Q14 86 60 84Q106 86 106 140Z" fill="#eef2f6" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M60 92V140" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="52" r="27" fill="#e3b48a" stroke="${INK}" stroke-width="2.6"/><path d="M33 54Q35 96 60 100Q85 96 87 54Q78 76 60 76Q42 76 33 54Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 40Q30 15 60 13Q90 15 88 40Q76 30 60 30Q44 30 32 40Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M42 43Q49 39 56 43M64 43Q71 39 78 43" fill="none" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="51" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="70" cy="51" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="50.8" cy="51.6" r="2.2" fill="${INK}"/><circle cx="69.2" cy="51.6" r="2.2" fill="${INK}"/><path d="M48 63Q54 57 60 62Q66 57 72 63Q66 67 60 64Q54 67 48 63Z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 function scene(ids){const n=ids.length;
 return `<div class="table"><div class="rug"></div><div class="seat mid">${SHAIB(84)}<div class="nmv">👴 الشايب<br>${pn(room.shaib)}</div></div>${ids.map((id,k)=>{const a=2*Math.PI*k/n-Math.PI/2;return `<div class="seat" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}</div></div>`}).join("")}</div>`}
-let uid,code="",room=null,players={},name="",av={...DEF},tab=0,dn="",view="home",note="",timerId=null,subs=[],hp=false,ask=false;
+let uid,code="",room=null,players={},name="",av={...DEF},tab=0,dn="",gcat="all",jo=false,view="home",note="",timerId=null,subs=[],hp=false,ask=false;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pn=id=>players[id]?esc(players[id].name):"؟";
@@ -156,11 +175,11 @@ function init(){
 function show(){
   clearInterval(timerId);
   if(code&&room)return render();
-  $("#sub").textContent="";
+  $("#sub").textContent="ادخلوا من موبايلاتكم بالكود واختاروا لعبتكم";$("h1").hidden=false;
   if(!name||view==="prof")return profView();
   const top=`<div class="card top"><span class="av">${avatar(av,44)}</span><b>${esc(name)}</b><button class="alt sm" data-act="prof">تعديل</button></div>`;
   const n=note;note="";
-  $("#app").innerHTML=top+(n?`<p class="note">${n}</p>`:"")+`<div class="card hero"><div class="ico">🎲</div><div class="h">العب مع صحابك</div><p class="mut">اعمل أوضة وابعت الكود، وبعدين اختار اللعبة</p><button data-act="mk">اعمل أوضة جديدة</button></div><div class="card"><div class="h">عندك كود أوضة؟</div><input id="c" inputmode="numeric" maxlength="4" placeholder="كود الأوضة (٤ أرقام)"><button class="alt" data-act="jn">ادخل الأوضة</button><p class="mut" id="err"></p></div>`;
+  $("#app").innerHTML=top+(n?`<p class="note">${n}</p>`:"")+`<div class="two"><button data-act="mk">جلسة جديدة</button><button class="alt" data-act="cj">عندي كود</button></div>${jo?`<div class="card"><input id="c" inputmode="numeric" maxlength="4" placeholder="كود الأوضة (٤ أرقام)"><button data-act="jn">ادخل الأوضة</button></div>`:""}<p class="mut" id="err"></p>`+catalog(false);
 }
 const swatch=(k,arr,cur)=>`<div class="sw">${arr.map((c,j)=>`<button class="${j===cur?"on":""}" style="background:${c}" data-act="opt" data-i="${k}:${j}" aria-label="${j+1}"></button>`).join("")}</div>`;
 const styleOpts=(k,n,cur)=>`<div class="opts">${Array.from({length:n},(_,j)=>`<button class="pick ${j===cur?"on":""}" data-act="opt" data-i="${k}:${j}">${avatar({...av,[k]:j},48)}</button>`).join("")}</div>`;
@@ -180,6 +199,9 @@ function act(a,i){
   else if(a==="prof"){view="prof";dn=name;tab=0;show()}
   else if(a==="game"){view="join";show()}
   else if(a==="home"){view="home";show()}
+  else if(a==="gcat"){gcat=i;code&&room?render():show()}
+  else if(a==="cj"){jo=!jo;show()}
+  else if(a==="mkg")enter(String(Math.floor(1000+Math.random()*9000)),true,i);
   else if(a==="mk")enter(String(Math.floor(1000+Math.random()*9000)),true);
   else if(a==="jn")enter($("#c").value.trim(),false);
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
@@ -198,11 +220,11 @@ function act(a,i){
   else if(a==="skip")startRound(true);
   else if(a==="end")newGame();
 }
-async function enter(c,create){
+async function enter(c,create,gid){
   if(!/^\d{4}$/.test(c)){$("#err").textContent="الكود لازم ٤ أرقام";return}
   code=c;
   try{
-    if(create)await rdoc().set({host:uid,phase:"pick",game:null,round:0,rid:0,scores:{},guessed:false});
+    if(create)await rdoc().set({host:uid,phase:gid?"lobby":"pick",game:gid||null,round:0,rid:0,scores:{},guessed:false});
     else{const s=await rdoc().get();if(!s.exists){code="";$("#err").textContent="الأوضة دي مش موجودة";return}const q=await db.collection("rooms/"+c+"/players").get();if(q.docs.length>=MAX){code="";$("#err").textContent="الأوضة مليانة (٨ لاعبين)";return}}
     await pdoc(uid).set({name,av,vote:null,voteRound:0});
   }catch(e){code="";$("#err").textContent="حصلت مشكلة: "+((e&&(e.code||e.message))||e);console.error(e);return}
@@ -219,7 +241,18 @@ async function leave(){
   }catch(e){}
   gone("");
 }
-const GAMES=[{id:"malakka",name:"المَلَكَّع",icon:"🕵️",desc:"٤ لـ ٨ لاعبين · أسئلة آه ولأ"}];
+const GAMES=[
+{id:"malakka",name:"المَلَكَّع",icon:"🕵️",cat:"k",ok:1,min:4,max:8,desc:"واحد بيعرف الكلمة والباقي بيشكّوا فيه"},
+{id:"barra",name:"برا السالفة",icon:"🗣️",cat:"k",min:3,max:8,desc:"الكل عارف الموضوع إلا واحد.. لاقوه قبل ما يتلقّط"},
+{id:"malghoom",name:"سؤال ملغوم",icon:"❓",cat:"k",min:3,max:8,desc:"الكل اتسأل نفس السؤال إلا واحد سؤاله مختلف"},
+{id:"kithba",name:"كذبة بيضاء",icon:"🤥",cat:"k",min:3,max:8,desc:"اكتب إجابة مزيّفة مقنعة وخلّي صحابك يصدّقوها"},
+{id:"hnj",name:"إنسان حيوان",icon:"📝",cat:"f",min:2,max:8,desc:"حرف واحد والكل بيكتب أسرع ما يقدر"},
+{id:"top10",name:"توب 10",icon:"🔟",cat:"w",min:2,max:8,desc:"فكّر في الإجابة اللي محدش هيقولها"}];
+const CATS2=[{id:"k",n:"خداع وكشف",s:"مين بيكدب؟ ومين بيقول الصدق؟",e:"🎭",c1:"#5b3df0",c2:"#7c5cff"},{id:"f",n:"على السريع",s:"البديهة قبل المعلومة",e:"⏱️",c1:"#ff6a2b",c2:"#c93f0a"},{id:"w",n:"مين أعلم؟",s:"معلوماتك بتتكلم ورصيدك على المحك",e:"🔨",c1:"#12a38f",c2:"#087665"}];
+function catalog(pick){
+  const chips=`<div class="chips">${[["all","الكل"],...CATS2.map(c=>[c.id,c.n])].map(([id,n])=>`<button class="${gcat===id?"on":""}" data-act="gcat" data-i="${id}">${n}</button>`).join("")}</div>`;
+  return `<div class="h wn">وش نلعب؟</div>${chips}`+CATS2.filter(c=>gcat==="all"||gcat===c.id).map(c=>`<div class="ban" style="--c1:${c.c1};--c2:${c.c2}"><span class="bi">${c.e}</span><h2>${c.n}</h2><p>${c.s}</p></div>`+GAMES.filter(g=>g.cat===c.id).map(g=>`<button class="gc" ${g.ok?"":"disabled"} data-act="${pick?"pickg":"mkg"}" data-i="${g.id}"><span class="gi" style="background:linear-gradient(135deg,${c.c1},${c.c2})">${g.icon}</span><span class="gt"><b>${g.name}</b><small>${g.desc}</small><em>من ${g.min} لـ ${g.max} لاعبين</em></span>${g.ok?"":'<span class="tag">قريبًا</span>'}</button>`).join("")).join("");
+}
 const codeCard=()=>`<div class="card c"><p class="mut">كود الأوضة، ابعته لصحابك</p><div class="big">${code}</div><button class="alt" data-act="copy">نسخ الكود 📋</button></div>`;
 const plist=ids=>`<div class="card"><div class="h">اللاعبين (${ids.length}/${MAX})</div><div class="pl">${ids.map(i=>`<div class="pc">${avatar(players[i].av,46)}<span>${pn(i)}${i===room.host?" 👑":""}</span></div>`).join("")}</div></div>`;
 function hostPop(){
@@ -231,11 +264,11 @@ function hostPop(){
   ${Object.keys(players).filter(i=>i!==uid).map(i=>`<div class="row"><span>${nm(i)}</span><button class="alt sm" data-act="kick" data-i="${i}">اطرد ✕</button></div>`).join("")}</div>`;
 }
 function render(){
-  const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
+  $("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
   $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+ROUNDS:""):"";
   let h="";
   if(p==="pick"){
-    h=codeCard()+plist(ids)+(isHost()?`<div class="card"><div class="h">اختار اللعبة</div>${GAMES.map(x=>`<button class="gm" data-act="pickg" data-i="${x.id}"><span>${x.icon}</span><div><b>${x.name}</b><small>${x.desc}</small></div></button>`).join("")}</div>`:'<p class="mut">الهوست بيختار اللعبة...</p>');
+    h=codeCard()+plist(ids)+(isHost()?catalog(true):'<p class="mut">الهوست بيختار اللعبة...</p>');
   }else if(p==="lobby"){
     h=codeCard()+plist(ids)+(isHost()?`<button data-act="go" ${ids.length<MIN?"disabled":""}>ابدأ اللعبة</button><p class="mut">${ids.length<MIN?"محتاجين "+MIN+" لاعبين على الأقل":"جاهزين"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
   }else if(p==="play"){
