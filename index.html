@@ -98,7 +98,8 @@ button.alt{background:var(--acc2);color:var(--ink)}
 @keyframes bi{to{transform:rotate(360deg)}}
 .seat.ak>svg{filter:drop-shadow(0 0 5px var(--acc))}.seat.tgt .nmv{color:#ffd23f}
 .seat[data-act]{cursor:pointer}.seat[data-act]>svg{outline:2px dashed var(--acc);outline-offset:2px}
-.catbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:7;text-align:center;font-weight:800;color:var(--acc);background:var(--acc2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin:0 0 10px}
+.askb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:18px;padding:16px 12px;margin-bottom:14px}.askb b{color:var(--acc)}
+.catbar{text-align:center;font-weight:800;color:var(--acc);background:var(--acc2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -329,7 +330,7 @@ function hostStart(ids){const cnt={};ids.forEach(i=>{const g=players[i].gv;if(g)
 function hostPop(){
   const p=room.phase;
   return `<div class="bd" data-act="hp"></div><div class="card hpop"><div class="h">👑 تحكّم الهوست</div>
-  ${p==="play"?`<button class="alt" data-act="pause">${room.paused?"كمّل الوقت ▶️":"وقّف الوقت ⏸"}</button>`:""}
+  ${p==="play"&&room.game!=="barra"?`<button class="alt" data-act="pause">${room.paused?"كمّل الوقت ▶️":"وقّف الوقت ⏸"}</button>`:""}
   ${["play","vote","result"].includes(p)?'<button class="alt" data-act="skip">تخطّى الجولة ⏭</button>':""}
   ${p!=="pick"?'<button class="alt" data-act="end">إنهاء اللعبة واختيار لعبة تانية 🏁</button>':""}
   ${Object.keys(players).filter(i=>i!==uid).map(i=>`<div class="row"><span>${nm(i)}</span><button class="alt sm" data-act="kick" data-i="${i}">اطرد ✕</button></div>`).join("")}</div>`;
@@ -341,8 +342,8 @@ const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
-  if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${g==="barra"?S("secs")+" ث للدور":S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
-  return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?optRow("وقت كل دور","secs",[30,45,60],v=>v+" ث"):optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
+  if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات${g==="barra"?"":" · "+S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
+  return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
 }
 function catView(){
   const h=isHost();
@@ -351,11 +352,11 @@ function catView(){
 function barraPlay(){
   const os=room.os||{},isO=!!os[uid],kn=room.mode==="known",bl=isO&&!kn,ord=(room.order||[]).filter(i=>players[i]);
   const ak=ord[(room.turn||0)%Math.max(1,ord.length)],tg=room.tg&&players[room.tg]?room.tg:null,mine=ak===uid;
-  const msg=tg?`<div class="role">${nm(ak)} بيسأل ${nm(tg)}</div>`:`<div class="role">${mine?"دورك! دوس على حد من الترابيزة تسأله":nm(ak)+" بيختار مين يسأله..."}</div>`;
-  return `<div class="card"><div class="role">${bl?"إنت برا السالفة 🤫":"الكلمة السرية"}</div>${bl?'<div class="word">؟؟؟</div>':`<div class="word">${esc(isO?room.word2:room.word)}</div>`}<p class="mut">عدد اللي برا السالفة: ${Object.keys(os).length}</p></div>
-  <div class="card">${msg}${barraTable(ak,tg,mine)}</div>
-  <div class="card"><div class="h">الترتيب</div><div class="row" style="flex-wrap:wrap;gap:6px 14px;justify-content:center">${ord.map((i,k)=>`<span class="pn" style="${i===ak?"color:var(--acc);font-weight:800":""}">${k+1}. ${pn(i)}${i===ak?" ⬅️":""}</span>`).join("")}</div>${mine?'<button data-act="fin">خلصت ✅</button>':""}</div>
-  <div class="card"><div id="timer">0:30</div></div>`;
+  const who=i=>`<span class="pn">${avatar(players[i].av,40)}${pn(i)}</span>`;
+  const msg=`<div class="askb">${tg?who(ak)+"<b>بيسأل</b>"+who(tg):mine?"دورك! دوس على حد من الترابيزة تسأله":who(ak)+"<b>بيختار مين يسأله...</b>"}</div>`;
+  return `${msg}<div class="card"><div class="role">${bl?"إنت برا السالفة 🤫":"الكلمة السرية"}</div>${bl?'<div class="word">؟؟؟</div>':`<div class="word">${esc(isO?room.word2:room.word)}</div>`}<p class="mut">عدد اللي برا السالفة: ${Object.keys(os).length}</p></div>
+  <div class="card">${barraTable(ak,tg,mine)}</div>
+  ${mine?'<button data-act="fin">خلصت ✅</button>':""}`;
 }
 const catbar=p=>room.game==="barra"&&room.cat&&["play","cont","vote","guess"].includes(p)?`<div class="catbar">📂 ${esc(room.cat)}</div>`:"";
 function contView(ids){const key=room.rid+":"+room.lap,me=players[uid]&&players[uid].cvKey===key?players[uid].cv:null,n=ids.filter(i=>players[i].cvKey===key).length;
@@ -447,7 +448,7 @@ function render(){
   const modal=ask?`<div class="modal"><div class="card"><div class="h">تطلع من الأوضة؟</div><p class="mut">${isHost()?"إنت الهوست، التحكم هيروح للاعب تاني. ":""}تقدر ترجع بالكود تاني.</p><button data-act="leave">اطلع</button><button class="alt" data-act="stay">ابقى</button></div></div>`:"";
   const sp=$(".hpop"),sy=sp?sp.scrollTop:0;a.innerHTML=bar+(hp&&isHost()?hostPop():"")+catbar(p)+h+modal;if(hp){const q=$(".hpop");if(q)q.scrollTop=sy}
   clearInterval(timerId);
-  if(p==="play"){
+  if(p==="play"&&room.game!=="barra"){
     const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
   }
