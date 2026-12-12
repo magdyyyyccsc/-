@@ -305,6 +305,7 @@ body.jw .jtv{display:none}
 .pdlie{position:relative;width:50px;height:50px;display:grid;place-items:center;transform:rotate(var(--rot,80deg))}
 .pdz{position:absolute;top:-8px;right:-4px;font-size:14px;animation:fl 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pdcf i,.pdb i{display:none}}
+.ro .pick{pointer-events:none}.ro .pick:not(.on){opacity:.55}.ro .stp button{opacity:.4;pointer-events:none}
 </style>
 </head>
 <body>
@@ -327,7 +328,7 @@ const db={
  doc:p=>({remove:()=>remove(ref(fb,p)),set:v=>set(ref(fb,p),v),update:v=>update(ref(fb,p),v),get:async()=>snap(await get(ref(fb,p))),onSnapshot:f=>onValue(ref(fb,p),x=>f(snap(x)))}),
  collection:p=>({get:async()=>{const x=await get(ref(fb,p));const docs=[];x.forEach(c=>{docs.push(snap(c))});return{docs}},onSnapshot:f=>onValue(ref(fb,p),x=>{const docs=[];x.forEach(c=>{docs.push(snap(c))});f({docs})})})
 };
-const CATS={"أكل":["كشري","فول","طعمية","ملوخية","حواوشي","بيتزا","شاورما","كنافة","محشي","فطير"],"حيوانات":["جمل","حمار","قطة","كلب","أسد","تمساح","حصان","بقرة","فيل","عصفور"],"أماكن":["مدرسة","مستشفى","سوق","مطار","ملعب","سينما","جامعة","شاطئ","بنك","محطة"],"حاجات في البيت":["تلاجة","مروحة","بوتاجاز","سرير","شباك","كرسي","تلفزيون","غسالة","مرايا","سجادة"],"مواصلات":["توك توك","ميكروباص","مترو","أتوبيس","طيارة","موتوسيكل","عجلة","قطر","تاكسي","مركب"],"رياضة":["كورة","سلة","تنس","سباحة","جري","ملاكمة","بنج بونج","شطرنج"],"مصر":["الهرم","النيل","الإسكندرية","أبو الهول","خان الخليلي","الأقصر","شرم الشيخ","السد العالي"],"حاجات بنستخدمها":["موبايل","شاحن","نضارة","ساعة","شمسية","مفتاح","شنطة","سماعة","بطارية","ريموت"]};
+const CATS={"أكل":["كشري","فول","طعمية","ملوخية","حواوشي","بيتزا","شاورما","كنافة","محشي","فطير","مكرونة","سمك","بسبوسة","كبدة","رز باللبن"],"حيوانات":["جمل","حمار","قطة","كلب","أسد","تمساح","حصان","بقرة","فيل","عصفور","نمر","زرافة","ثعبان","قرد","دب"],"أماكن":["مدرسة","مستشفى","سوق","مطار","ملعب","سينما","جامعة","شاطئ","بنك","محطة","مسجد","كنيسة","حديقة","مطعم","صيدلية"],"حاجات في البيت":["تلاجة","مروحة","بوتاجاز","سرير","شباك","كرسي","تلفزيون","غسالة","مرايا","سجادة","دولاب","مكنسة","ستارة","مخدة","تكييف"],"مواصلات":["توك توك","ميكروباص","مترو","أتوبيس","طيارة","موتوسيكل","عجلة","قطر","تاكسي","مركب","هليكوبتر","سكوتر","لانش","ترام","أوبر"],"رياضة":["كورة","سلة","تنس","سباحة","جري","ملاكمة","بنج بونج","شطرنج","كاراتيه","كرة يد","جمباز","رفع أثقال","ركوب خيل"],"مصر":["الهرم","النيل","الإسكندرية","أبو الهول","خان الخليلي","الأقصر","شرم الشيخ","السد العالي","الحسين","قلعة صلاح الدين","برج القاهرة","الغردقة","سيوة"],"حاجات بنستخدمها":["موبايل","شاحن","نضارة","ساعة","شمسية","مفتاح","شنطة","سماعة","بطارية","ريموت","محفظة","فرشة أسنان","مشط","قلم","كشاف"]};
 const ROUNDS=4,MIN=4,SECS=180;
 const CI={"أكل":"🍽️","حيوانات":"🐪","أماكن":"📍","حاجات في البيت":"🏠","مواصلات":"🚌","رياضة":"⚽","مصر":"🇪🇬","حاجات بنستخدمها":"📱"};
 const PAIRS={"أكل":[["بيتزا","فطير"],["شاورما","كباب"],["كنافة","بسبوسة"],["محشي","ملوخية"],["حواوشي","برجر"],["كشري","مكرونة"]],
@@ -483,9 +484,9 @@ function act(a,i){
   else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
   else if(a==="cont")pdoc(uid).update({cv:i,cvKey:room.rid+":"+room.lap});
-  else if(a==="rn")rdoc().update({rounds:Math.min(10,Math.max(1,RN()+(+i)))});
+  else if(a==="rn"){if(isHost())rdoc().update({rounds:Math.min(10,Math.max(1,RN()+(+i)))})}
   else if(a==="guess")pdoc(uid).update({guess:i,guessRound:room.rid});
-  else if(a==="set"){const[k,v]=i.split(":");if(["rounds","secs","mode","nout"].includes(k))rdoc().update({[k]:isNaN(+v)?v:+v})}
+  else if(a==="set"){if(!isHost())return;const[k,v]=i.split(":");if(["rounds","secs","mode","nout"].includes(k))rdoc().update({[k]:isNaN(+v)?v:+v})}
   else if(a==="fteam")feTeamSet(i);
   else if(a==="fgo")feStartGame();
   else if(a==="fqcat"){feQCat=i;render();window.scrollTo(0,0)}
@@ -598,16 +599,16 @@ const S=k=>{const v=room&&room[k];return v!=null?v:(DEFS[room&&room.game]||D0)[k
 const RN=()=>S("rounds"),GM=()=>{const g=GAMES.find(x=>x.id===room.game)||GAMES[0];return g.id==="draw"&&S("mode")!=="ffa"?{...g,min:4}:g};
 const rd=a=>a[Math.floor(Math.random()*a.length)];
 const toCat=()=>rdoc().update({phase:"cat",ck:Date.now(),result:null,paused:false});
-const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
+const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" ${isHost()?`data-act="set" data-i="${k}:${v}"`:""}>${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
-  const g=room.game,m=S("mode");
+  const g=room.game,m=S("mode"),h=isHost();
+  const W=b=>`<div class="card st${h?"":" ro"}"><div class="h">⚙️ الإعدادات</div>${b}${h?"":'<p class="mut">🔒 الهوست بس اللي بيعدّل الإعدادات، وإنت بتشوف تعديلاته لايف</p>'}</div>`;
   if(g==="jeo")return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">الخطوة الجاية: تقسيم الفرق، وبعدها الفرقتين بيختاروا ٦ كاتيجوريات بالدور 🧩</p></div>`;
-  if(g==="malghoom")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+`<p class="mut">كل واحد بيجاوب بالكتابة على سؤاله، وواحد بس سؤاله مختلف 💣</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · الإجابات بالكتابة</p></div>`;
-  if(g==="iqna")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت الكلام والأسئلة","secs",[30,60,90],v=>v+" ث")+`<p class="mut">كل دور واحد بيتكلم بالترتيب</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} أدوار · ${S("secs")} ثانية للكلام</p></div>`;
-  if(g==="draw"){const ff=m==="ffa";return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+(isHost()?optRow("المود","mode",["2v2","ffa"],v=>v==="2v2"?"⚔️ 2v2 فريقين":"🎯 كله ضد بعض","two")+stepper()+optRow("وقت الرسمة","secs",[60,120,180],v=>v/60+" د"):`<p class="mut">${ff?"🎯 كله ضد بعض":"⚔️ 2v2"} · ${RN()} أدوار · ${S("secs")/60} دقيقة للرسمة</p>`)+`<p class="mut">${ff?"الرسّام بيتغير بالترتيب · اللي يعرف يدوس الجرس 🔔":"رسّام من كل فريق بالتبادل"} · النقط 10 / 20 / 30</p></div>`}
-  if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت كل لاعب في الإجابة","secs",[30,45,60,75,90],v=>v+" ث","five")+`<p class="mut">آخر جولة النقط فيها 2x 🔥</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")} ثانية لكل لاعب · آخر جولة 2x</p></div>`;
-  if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات${g==="barra"?"":" · "+S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
-  return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
+  if(g==="malghoom")return W(stepper()+'<p class="mut">كل واحد بيجاوب بالكتابة على سؤاله، وواحد بس سؤاله مختلف 💣</p>');
+  if(g==="iqna")return W(stepper()+optRow("وقت الكلام والأسئلة","secs",[30,60,90],v=>v+" ث")+'<p class="mut">كل دور واحد بيتكلم بالترتيب</p>');
+  if(g==="draw"){const ff=m==="ffa";return W(optRow("المود","mode",["2v2","ffa"],v=>v==="2v2"?"⚔️ 2v2 فريقين":"🎯 كله ضد بعض","two")+stepper()+optRow("وقت الرسمة","secs",[60,120,180],v=>v/60+" د")+`<p class="mut">${ff?"الرسّام بيتغير بالترتيب · اللي يعرف يدوس الجرس 🔔":"رسّام من كل فريق بالتبادل"} · النقط 10 / 20 / 30</p>`)}
+  if(g==="feud")return W(stepper()+optRow("وقت كل لاعب في الإجابة","secs",[30,45,60,75,90],v=>v+" ث","five")+'<p class="mut">آخر جولة النقط فيها 2x 🔥</p>');
+  return W(stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):""));
 }
 function catView(){
   const h=isHost(),ids=Object.keys(players),keys=Object.keys(CATS),k=room.ck,vs={};
@@ -639,7 +640,9 @@ const catbar=p=>room.game==="barra"&&room.cat&&["play","cont","vote","guess"].in
 function contView(ids){const key=room.rid+":"+room.lap,me=players[uid]&&players[uid].cvKey===key?players[uid].cv:null,n=ids.filter(i=>players[i].cvKey===key).length;
   return `<div class="card"><div class="role">خلصت لفة كاملة 🔄</div><p class="mut">نبدأ التصويت ولا نكمل أسئلة؟</p><button class="pick ${me==="v"?"on":""}" data-act="cont" data-i="v">نبدأ التصويت 🗳️</button><button class="pick ${me==="c"?"on":""}" data-act="cont" data-i="c">نكمل أسئلة 💬</button><p class="mut">${n} من ${ids.length} اختاروا</p></div>`}
 function guessView(){const gs=Object.keys(room.gs||{}).filter(i=>players[i]);
-  return room.gs&&room.gs[uid]?guessCard():`<div class="card"><div class="role">اتقفش! 🎉</div><p class="mut">مستنيين ${gs.map(i=>pn(i)).join(" و ")} يختار الكلمة...</p></div>`}
+  if(room.gs&&room.gs[uid])return guessCard();
+  const pk=o=>players[o]&&players[o].guessRound===room.rid?players[o].guess:null;
+  return `<div class="card"><div class="role">اتقفش! 🎉</div><p class="mut">${gs.map(i=>pn(i)).join(" و ")} بيختار الكلمة... شوفوا بيختار إيه 👀</p><div class="opts" style="grid-template-columns:repeat(3,1fr)">${(room.opts||[]).map(w=>{const v=gs.filter(o=>pk(o)===w);return `<button class="pick ${v.length?"on":""}" tabindex="-1" style="pointer-events:none">${esc(w)}<span class="vv">${v.map(o=>`<i>${avatar(players[o].av,20)}</i>`).join("")}</span></button>`}).join("")}</div></div>`}
 async function nextTurn(){
   if(room.phase!=="play"||room.game!=="barra")return;
   const n=(room.order||[]).filter(i=>players[i]).length;if(!n)return;
@@ -661,9 +664,11 @@ async function barraCheck(){
     if(Object.keys(cs).length)await rdoc().update({phase:"guess",gs:cs});else await barraScore(ids);
   }else{
     if(Object.keys(room.gs||{}).some(o=>players[o]&&players[o].guessRound!==room.rid))return;
-    room._busy=true;await barraScore(ids);
+    const k=room.rid+":g";if(bgLock===k)return;bgLock=k;
+    setTimeout(()=>{if(room&&room.phase==="guess"&&room.game==="barra"&&isHost())barraScore(Object.keys(players))},2500);
   }
 }
+let bgLock="";
 function barraRes(r){const os=room.os||{},bl=room.mode==="blind";return `<div class="card"><div class="role">برا السالفة: ${Object.keys(os).map(i=>nm(i)).join(" · ")}</div><p class="mut">الكلمة: ${esc(room.word)}${room.mode==="known"?" · كلمة اللي برا: "+esc(room.word2):""}</p>${Object.keys(room.gs||{}).length?`<p class="mut">${Object.keys(room.gs||{}).map(o=>nm(o)+" خمّن: "+esc((players[o]&&players[o].guess)||"—")+(r.g&&r.g[o]?" ✅":" ❌")).join("<br>")}</p>`:""}<p class="role">${r.caught?"اتقفشوا! 🎉":"فلتوا منكم 😈"}</p></div>`}
 function guessCard(){if(!(room.gs&&room.gs[uid]))return"";const me=players[uid]&&players[uid].guessRound===room.rid?players[uid].guess:null;
   return `<div class="card"><div class="h">اتقفشت! اختار الكلمة 🤫</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${(room.opts||[]).map(w=>`<button class="pick ${me===w?"on":""}" data-act="guess" data-i="${esc(w)}">${esc(w)}</button>`).join("")}</div></div>`}
@@ -684,7 +689,7 @@ async function barraScore(ids){
     if(players[o].guessRound===room.rid&&players[o].guess===room.word){g[o]=1;sc[o]=(sc[o]||0)+1}});
   await rdoc().update({phase:"result",scores:sc,result:{caught:all,g}});
 }
-const stepper=()=>`<span class="lb">عدد الجولات</span><div class="stp"><button class="alt" data-act="rn" data-i="-1">▼</button><b>${RN()}</b><button class="alt" data-act="rn" data-i="1">▲</button></div>`;
+const stepper=()=>`<span class="lb">عدد الجولات</span><div class="stp"><button class="alt" ${isHost()?'data-act="rn" data-i="-1"':"disabled"}>▼</button><b>${RN()}</b><button class="alt" ${isHost()?'data-act="rn" data-i="1"':"disabled"}>▲</button></div>`;
 let feKey="",feT0=0,feTi=null;
 const feAct=f=>f.st==="turn"||f.st==="steal"||(f.st==="duel"&&f.duel&&f.duel.first);
 function feTimerSetup(){
@@ -845,7 +850,8 @@ let feQCat=null;
 function feQPicker(f){
   const cats=[...new Set(FEUD_Q.map(x=>x[0]))];
   if(feQCat&&!cats.includes(feQCat))feQCat=null;
-  const used=new Set(f.used||[]);
+  let sn=nrSeen("fe");const base=new Set(f.used||[]);if(FEUD_Q.length&&FEUD_Q.every((_,k)=>base.has(k)||sn.has(String(k)))){nrClear("fe");sn=new Set()}
+  const used=new Set([...base,...[...sn].map(Number)]);
   const left=c=>FEUD_Q.filter((x,i)=>x[0]===c&&!used.has(i)).length;
   if(!feQCat){
     const tiles=cats.map((c,k)=>`<button class="ct" data-act="fqcat" data-i="${esc(c)}"${left(c)?"":" disabled"}><span class="ci">${feIcon(c,k)}</span><b>${esc(c)}</b><small>${left(c)} سؤال</small></button>`).join("");
@@ -873,7 +879,8 @@ function fePts(n,d){
 async function feSetQ(i){
   const f=FE(),used=f.used||[];
   let idx=(i==="rnd"||i==="rc")?null:+i;
-  if(idx==null){const cands=FEUD_Q.map((_,k)=>k).filter(k=>!used.includes(k)&&(i!=="rc"||FEUD_Q[k][0]===feQCat));idx=cands.length?rd(cands):Math.floor(Math.random()*FEUD_Q.length)}
+  if(idx==null){const sn=nrSeen("fe"),ok=k=>!used.includes(k)&&(i!=="rc"||FEUD_Q[k][0]===feQCat);let cands=FEUD_Q.map((_,k)=>k).filter(k=>ok(k)&&!sn.has(String(k)));if(!cands.length)cands=FEUD_Q.map((_,k)=>k).filter(ok);idx=cands.length?rd(cands):Math.floor(Math.random()*FEUD_Q.length)}
+  nrMark("fe",[idx]);
   feQCat=null;const Qd=FEUD_Q[idx],A=feMembers("a"),B=feMembers("b");
   const ia=f.ia||0,ib=f.ib||0;
   const ans=fePts(Qd[2].length,Qd[3]||2).map((p,k)=>[Qd[2][k],p]);
@@ -962,6 +969,13 @@ async function feTeamSet(t){
   return pdoc(uid).update({team:t,tj:Date.now()});
 }
 
+const NRK=k=>"mk_nr_"+k;
+function nrList(k){let a=[];try{a=JSON.parse(LS(NRK(k))||"[]")}catch(e){}const r=room&&room.hist&&room.hist[k];return [...(Array.isArray(a)?a:[]),...(r?(Array.isArray(r)?r:Object.values(r)):[])].map(String)}
+const nrSeen=k=>new Set(nrList(k));
+function nrSave(k,list){list=[...new Set(list)].slice(-600);LS(NRK(k),JSON.stringify(list));if(code&&room){try{rdoc().update({["hist/"+k]:list.length?list:null})}catch(e){}}}
+const nrMark=(k,items)=>nrSave(k,[...nrList(k),...items.map(String)]);
+const nrClear=k=>nrSave(k,[]);
+function nrPick(k,pool,key){key=key||(x=>x);const sn=nrSeen(k);let fr=pool.filter(x=>!sn.has(String(key(x)))),reset=false;if(!fr.length){fr=pool;reset=true}const it=rd(fr);if(reset)nrSave(k,[String(key(it))]);else nrMark(k,[key(it)]);return it}
 async function startRound(cat,skip){
   const ids=Object.keys(players),g=GM();
   if(ids.length<g.min){await rdoc().update({phase:"lobby",round:0,result:null,paused:false});return}
@@ -971,11 +985,11 @@ async function startRound(cat,skip){
   const b={phase:"play",round:skip?Math.max(room.round,1):room.round+1,rid:(room.rid||0)+1,cat:ct,endAt:Date.now()+S("secs")*1000,paused:false,guessed:false,scores,result:null,gs:null};
   if(g.id==="barra"){
     Object.assign(b,{turn:0,cnt:0,lap:0,tg:null,asked:null});
-    const n=Math.min(S("nout"),Math.floor((ids.length-1)/2)),pr=rd(PAIRS[ct]),sw=Math.random()<.5,os={};
+    const n=Math.min(S("nout"),Math.floor((ids.length-1)/2)),pr=nrPick("bw",PAIRS[ct],p=>p[0]+"|"+p[1]),sw=Math.random()<.5,os={};
     sh.slice(0,n).forEach(i=>os[i]=1);
     const w=sw?pr[1]:pr[0],pt=sw?pr[0]:pr[1],oth=PAIRS[ct].flat().filter(z=>z!==w&&z!==pt).sort(()=>Math.random()-.5).slice(0,7);
     Object.assign(b,{word:w,word2:pt,opts:[w,pt,...oth].sort(()=>Math.random()-.5),os,mode:S("mode"),order:[...ids].sort(()=>Math.random()-.5)});
-  }else Object.assign(b,{word:rd(CATS[ct]),mal:sh[0],shaib:sh[1],order:[...sh.slice(0)].filter(z=>z!==sh[1]).sort(()=>Math.random()-.5),qt:0,ql:[]});
+  }else Object.assign(b,{word:nrPick("mw",CATS[ct]),mal:sh[0],shaib:sh[1],order:[...sh.slice(0)].filter(z=>z!==sh[1]).sort(()=>Math.random()-.5),qt:0,ql:[]});
   await rdoc().update(b);
 }
 async function newGame(){const s={};Object.keys(players).forEach(i=>{s[i]=0;pdoc(i).update({gv:null})});Object.keys(players).forEach(i=>pdoc(i).update({team:null}));await rdoc().update({phase:"pick",game:null,round:0,scores:s,result:null,paused:false,fs:null})}
@@ -1003,9 +1017,9 @@ async function hostCheck(){
   await rdoc().update({phase:"result",scores:sc,result:{caught:hit>others.length/2}});
 }
 /* ===== ارسمها ===== */
-const DR_W={10:["شمس","قمر","بيت","شجرة","سمكة","كوباية","عربية","قلم","تفاحة","موزة","نجمة","قلب","كتاب","مفتاح","كرسي","ساعة","قطة","وردة","باب","بالونة"],
-20:["حمار","دراجة","ثعبان","فيل","دكتور","توك توك","لمبة","تمساح","شنطة مدرسة","صاروخ","شمسية","نخلة","بوتاجاز","كاميرا","تليفزيون","مكنسة","هرم","ميكروباص","كوفية","ساندوتش فول"],
-30:["زحمة المرور","مذاكرة","إجازة","غيرة","حلم","الغربة","ماراثون","تضخم","كهربا قاطعة","سحر","فرح شعبي","انتظار","سهر","عزومة","ذكاء اصطناعي","ملل","عيد الأضحى","امتحان","أوفر","فضيحة"]};
+const DR_W={10:["شمس","قمر","بيت","شجرة","سمكة","كوباية","عربية","قلم","تفاحة","موزة","نجمة","قلب","كتاب","مفتاح","كرسي","ساعة","قطة","وردة","باب","بالونة","جزرة","كورة","شباك","حذاء","قبعة","جرس","سلم","هلال","سحابة","فراشة","بطة","ملعقة","مقص","جبل"],
+20:["حمار","دراجة","ثعبان","فيل","دكتور","توك توك","لمبة","تمساح","شنطة مدرسة","صاروخ","شمسية","نخلة","بوتاجاز","كاميرا","تليفزيون","مكنسة","هرم","ميكروباص","كوفية","ساندوتش فول","جيتار","غواصة","قلعة","ديناصور","بركان","لابتوب","فانوس","خيمة","ساعة رملية","مروحية","روبوت","كعكة","مصباح علاء الدين","حوت"],
+30:["زحمة المرور","مذاكرة","إجازة","غيرة","حلم","الغربة","ماراثون","تضخم","كهربا قاطعة","سحر","فرح شعبي","انتظار","سهر","عزومة","ذكاء اصطناعي","ملل","عيد الأضحى","امتحان","أوفر","فضيحة","الحب","الحرية","السلام","الصبر","الفقر","الأمل","الحنين","الخوف","الكرم","الشماتة","طابور العيش","غلاء الأسعار","زحمة المترو","حفلة تخرج"]};
 const DRC=["#1b1b1b","#e63946","#ff8c1a","#ffd23f","#2dc653","#12a38f","#2f80ed","#6c4cff","#ff5fa2","#8b5a2b","#9aa0a6","#00b4d8"];
 let drC=DRC[0],drW=8,drE=0,drCur=null,drTi=null,drK="",drT0=0;
 const DR=()=>room.fs||{};
@@ -1014,7 +1028,7 @@ const drKey=()=>room.round+":"+DR().st;
 function drTurn(f,n){const t=n%2?"a":"b",m=feMembers(t),ti=f.ti||{a:0,b:0};return{sc:f.sc||{a:0,b:0},ti,used:f.used||[],st:"pick",t,d:m[(ti[t]||0)%m.length]||"",lv:0,w:"",pts:0,res:"",msg:""}}
 async function drStart(){if(S("mode")==="ffa"){const ids=Object.keys(players),sc={};ids.forEach(i=>sc[i]=0);return rdoc().update({phase:"dr",game:"draw",round:1,scores:sc,fs:drFTurn(1,{ord:ids})})}
   await rdoc().update({phase:"dr",game:"draw",round:1,scores:{a:0,b:0},fs:drTurn({},1)})}
-function drPick(lv){const f=DR();if(uid!==f.d||f.st!=="pick"||!DR_W[lv])return;const pool=DR_W[lv].filter(w=>!(f.used||[]).includes(w)),w=rd(pool.length?pool:DR_W[lv]);rdoc().update({"fs/st":"draw","fs/lv":lv,"fs/w":w,"fs/used":[...(f.used||[]),w],"fs/s":null})}
+function drPick(lv){const f=DR();if(uid!==f.d||f.st!=="pick"||!DR_W[lv])return;const w=nrPick("dw"+lv,DR_W[lv]);rdoc().update({"fs/st":"draw","fs/lv":lv,"fs/w":w,"fs/used":[...(f.used||[]),w],"fs/s":null})}
 function drDone(){if(uid===DR().d&&DR().st==="draw")rdoc().update({"fs/st":"judge","fs/jv":null})}
 function drTimeout(){if(DR().st==="draw")rdoc().update({"fs/st":"res","fs/pts":0,"fs/res":"lose","fs/msg":"الوقت خلص ⏰ مفيش نقط"})}
 function drOpp(){const f=DR();return Object.keys(players).filter(i=>feTeam(i)&&feTeam(i)!==f.t)}
@@ -1056,11 +1070,11 @@ function drStroke(g,s){const p=String(s.p).split(" ").map(q=>q.split(",").map(Nu
   g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0]*.6,q[1]*.48):g.moveTo(q[0]*.6,q[1]*.48));g.stroke()}
 const drObj=c=>({c:c.c,w:c.w,p:c.pts.map(q=>q.join(",")).join(" ")});
 function drRedraw(){const cv=$("#dcv");if(!cv)return;const g=cv.getContext("2d"),s=DR().s||{};g.fillStyle="#fff";g.fillRect(0,0,600,480);Object.keys(s).sort((x,y)=>x.slice(1)-y.slice(1)).forEach(k=>drStroke(g,s[k]));if(drCur)drStroke(g,drObj(drCur))}
-function drBind(){const cv=$("#dcv"),f=DR();if(!cv||uid!==f.d||f.st!=="draw")return;
+function drBind(){drCur=null;const cv=$("#dcv"),f=DR();if(!cv||uid!==f.d||f.st!=="draw")return;
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round(Math.min(1000,Math.max(0,(e.clientX-r.left)/r.width*1000))),Math.round(Math.min(1000,Math.max(0,(e.clientY-r.top)/r.height*1000)))]};
   let lt=0;const push=()=>{if(drCur)rdoc().update({["fs/s/"+drCur.k]:drObj(drCur)})};
   cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}drCur={k:"k"+Date.now(),c:drE?"#ffffff":drC,w:drE?drW*3:drW,pts:[pt(e)]};drRedraw();push()};
-  cv.onpointermove=e=>{if(!drCur)return;const q=pt(e),l=drCur.pts[drCur.pts.length-1];if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<3)return;drCur.pts.push(q);drRedraw();const n=Date.now();if(n-lt>90){lt=n;push()}};
+  cv.onpointermove=e=>{if(!drCur)return;if(!e.buttons){up();return}const q=pt(e),l=drCur.pts[drCur.pts.length-1];if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<3)return;drCur.pts.push(q);drRedraw();const n=Date.now();if(n-lt>90){lt=n;push()}};
   const up=()=>{if(!drCur)return;push();drCur=null};cv.onpointerup=up;cv.onpointercancel=up}
 function drKeep(p){const cv=$("#dcv");return room.game==="draw"&&p==="dr"&&DR().st==="draw"&&!hp&&!ask&&!!cv&&cv.dataset.k===drKey()&&!document.querySelector(".hpop,.modal")}
 function drSync(){drRedraw()}
@@ -1080,7 +1094,7 @@ function drFTurn(n,f){const ord=f.ord||Object.keys(players);let d="";for(let k=0
   return{ord,used:f.used||[],st:"vote",d,lv:0,w:"",pts:0,res:"",msg:"",wm:""}}
 function drFCheck(){const f=DR();if(f.st!=="vote"||!(uid===f.d||(!players[f.d]&&isHost())))return;const vt=f.vt||{};if(Object.keys(players).every(i=>vt[i]))drFLvl()}
 function drFLvl(){const f=DR();if(f.st!=="vote"||!(uid===f.d||isHost()))return;const c={10:0,20:0,30:0};Object.values(f.vt||{}).forEach(v=>{if(c[v]!=null)c[v]++});
-  const mx=Math.max(c[10],c[20],c[30]),lv=rd([10,20,30].filter(k=>c[k]===mx)),pool=DR_W[lv].filter(w=>!(f.used||[]).includes(w)),w=rd(pool.length?pool:DR_W[lv]);
+  const mx=Math.max(c[10],c[20],c[30]),lv=rd([10,20,30].filter(k=>c[k]===mx)),w=nrPick("dw"+lv,DR_W[lv]);
   rdoc().update({"fs/st":"draw","fs/lv":lv,"fs/w":w,"fs/used":[...(f.used||[]),w],"fs/s":null,"fs/rem":null,"fs/bd":null,"fs/bell":null,"fs/wm":""})}
 function drBell(){const f=DR();if(f.st!=="draw"||uid===f.d||(f.bd||{})[uid]>=f.lv/10)return;const rem=Math.max(0,S("secs")-Math.floor((Date.now()-drT0)/1000));rdoc().update({"fs/st":"ring","fs/bell":uid,"fs/rem":rem})}
 function drFJudge(v){const f=DR();if(f.st!=="ring"||!(uid===f.d||(!players[f.d]&&isHost())))return;const sc={...(room.scores||{})},b=f.bell,lv=f.lv,pen=Math.ceil(lv/2);
@@ -1141,7 +1155,7 @@ IQ_F.push(
 );
 const IQ=()=>room.fs||{};
 function iqTurn(n,f){const ord=f.ord||Object.keys(players);let d="";for(let k=0;k<ord.length;k++){const c=ord[(n-1+k)%ord.length];if(players[c]){d=c;break}}
-  const used=f.used||[],all=IQ_F.map((x,i)=>i),pool=all.filter(i=>!used.includes(i)),i=rd(pool.length?pool:all);
+  const used=f.used||[],all=IQ_F.map((x,i)=>i),i=nrPick("iq",all);
   return{ord,used:[...used,i],st:"pick",d,fi:i}}
 async function iqStart(){const ids=Object.keys(players),sc={};ids.forEach(i=>sc[i]=0);await rdoc().update({phase:"aq",game:"iqna",round:1,scores:sc,fs:iqTurn(1,{ord:ids})})}
 function iqChoose(c){const f=IQ();if(uid!==f.d||f.st!=="pick"||(c!=="t"&&c!=="l"))return;rdoc().update({"fs/st":"talk","fs/ch":c,"fs/vt":null})}
