@@ -268,7 +268,7 @@ function act(a,i){
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
   else if(a==="go")toCat();
   else if(a==="cat")startRound(i);
-  else if(a==="tg"){if(room.phase!=="play")return;const o={tg:i};o["asked/"+i]=1;if(room.tg&&room.tg!==i)o["asked/"+room.tg]=null;rdoc().update(o)}
+  else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
   else if(a==="cont")pdoc(uid).update({cv:i,cvKey:room.rid+":"+room.lap});
   else if(a==="rn")rdoc().update({rounds:Math.min(10,Math.max(1,RN()+(+i)))});
@@ -397,7 +397,7 @@ function barraTable(ak,tg,mine){
   let sty="animation:bi 5s linear infinite";
   if(ak&&tg&&players[ak]){const A=P(ak),B=P(tg),r=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI+90;sty=`--r:${r}deg;transform:rotate(${r}deg);animation:bs .9s ease-out both`}
   const asked=room.asked||{};
-  return `<div class="table"><div class="rug"></div><div class="seat mid"><svg class="btl" style="${sty}" viewBox="0 0 24 60" width="30" height="76"><rect x="9" y="1" width="6" height="14" rx="2" fill="#3f9a52" stroke="#000" stroke-width="2"/><path d="M9 15Q2 24 3 34V54Q3 58 7 58H17Q21 58 21 54V34Q22 24 15 15Z" fill="#3f9a52" stroke="#000" stroke-width="2"/><rect x="5" y="32" width="14" height="12" fill="#f4ecd8"/></svg></div>${ids.map(id=>{const[x,y]=P(id);return `<div class="seat${id===ak?" ak":""}${id===tg?" tgt":""}" style="left:${x}%;top:${y}%" ${mine&&id!==uid?`data-act="tg" data-i="${id}"`:""}>${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}${asked[id]?" ✓":""}</div></div>`}).join("")}</div>`}
+  return `<div class="table"><div class="rug"></div><div class="seat mid"><svg class="btl" style="${sty}" viewBox="0 0 24 60" width="30" height="76"><rect x="9" y="1" width="6" height="14" rx="2" fill="#3f9a52" stroke="#000" stroke-width="2"/><path d="M9 15Q2 24 3 34V54Q3 58 7 58H17Q21 58 21 54V34Q22 24 15 15Z" fill="#3f9a52" stroke="#000" stroke-width="2"/><rect x="5" y="32" width="14" height="12" fill="#f4ecd8"/></svg></div>${ids.map(id=>{const[x,y]=P(id);return `<div class="seat${id===ak?" ak":""}${id===tg?" tgt":""}" style="left:${x}%;top:${y}%" ${mine&&!tg&&id!==uid?`data-act="tg" data-i="${id}"`:""}>${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}${asked[id]?" ✓":""}</div></div>`}).join("")}</div>`}
 async function barraScore(ids){
   const sc={...(room.scores||{})},os=room.os||{},cit=ids.filter(i=>!os[i]),bl=room.mode==="blind",g={};let all=true;
   Object.keys(os).forEach(o=>{if(!players[o])return;const v=cit.filter(i=>players[i].vote===o);
