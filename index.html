@@ -1190,7 +1190,7 @@ function iqOpen(){const f=IQ();if(f.st!=="talk"||!(uid===f.d||isHost()))return;r
 function iqResolve(){const f=IQ();if(f.st!=="vote"||!(uid===f.d||isHost()))return;const vt=f.vt||{},vs=Object.keys(vt).filter(i=>players[i]&&i!==f.d);if(!vs.length)return;
   const b=vs.filter(i=>vt[i]==="b"),db=vs.filter(i=>vt[i]==="d"),sc={...(room.scores||{})},g={};const add=(i,n)=>{if(!players[i])return;sc[i]=(sc[i]||0)+n;g[i]=(g[i]||0)+n};
   let ex=0;
-  if(f.ch==="t"){add(f.d,1);b.forEach(i=>add(i,1))}
+  if(f.ch==="t"){add(f.d,1+db.length);b.forEach(i=>add(i,1))}
   else{db.forEach(i=>add(i,1));ex=db.length>vs.length/2?1:0;if(!ex)add(f.d,b.length)}
   rdoc().update({scores:sc,"fs/st":"res","fs/gain":g,"fs/ex":ex})}
 async function iqNext(){const f=IQ();if(f.st!=="res"||!(uid===f.d||isHost()))return;if(room.round>=RN())return rdoc().update({phase:"result",result:{fe:1}});const n=room.round+1;await rdoc().update({round:n,fs:iqTurn(n,f)})}
@@ -1203,7 +1203,7 @@ function iqView(){
   if(st==="vote"){const vt=f.vt||{},mine=vt[uid],vs=ids.filter(i=>i!==f.d);
     return sb+who+`<div class="card"><div class="role">${isD?"الناس بتصوّت عليك...":"صدّقتوه ولا كدّبتوه؟"}</div>${isD?"":`<div class="drj"><button class="dok ${mine==="b"?"sel":""}" data-act="iqv" data-i="b">🤝 صدّقه</button><button class="dno ${mine==="d"?"sel":""}" data-act="iqv" data-i="d">🕵️ كدّبه</button></div>`}<p class="mut">${vs.filter(i=>vt[i]).length} من ${vs.length} صوّتوا</p>${canJ&&vs.some(i=>vt[i])?'<button class="alt" data-act="iqr">اكشف النتيجة الحالية ▶️</button>':""}</div>`}
   const vt=f.vt||{},g=f.gain||{},t=f.ch==="t";
-  return sb+who+`<div class="card"><div class="iqr">${t?"✅ قال الحقيقة!":"🤥 كان بيكدب!"}<small>${t?"":"الحقيقة كانت: "}${esc(fact)}</small></div>${!t?`<p class="mut">${f.ex?"اتكشف من الأغلبية 🕵️":"محدش كشفه بالأغلبية 😈"}</p>`:""}
+  return sb+who+`<div class="card"><div class="iqr">${t?"✅ قال الحقيقة!":"🤥 كان بيكدب!"}<small>${t?"":"الحقيقة كانت: "}${esc(fact)}</small></div>${!t?`<p class="mut">${f.ex?"اتكشف من الأغلبية 🕵️":"محدش كشفه بالأغلبية 😈"}</p>`:(ids.filter(i=>i!==f.d&&vt[i]==="d").length?`<p class="mut">🛡️ ${ids.filter(i=>i!==f.d&&vt[i]==="d").length} كدّبوه وهو صادق — خدلهم نقطة على كل واحد</p>`:"")}
   <div style="margin-top:10px">${ids.filter(i=>i===f.d||vt[i]).map(i=>`<div class="iqv">${avatar(players[i].av,28)}<span>${pn(i)} ${i===f.d?"🎭":vt[i]==="b"?"🤝 صدّق":"🕵️ كدّب"}</span><b>${g[i]?"+"+g[i]:"0"}</b></div>`).join("")}</div></div>`+((canJ)?`<button data-act="iqn">${room.round>=RN()?"النتيجة النهائية 🏆":"الدور الجاي ←"}</button>`:'<p class="mut">مستنيين الدور الجاي...</p>');
 }
 let iqTi=null,iqK="",iqT0=0;
