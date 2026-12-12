@@ -145,11 +145,15 @@ button.alt{background:var(--acc2);color:var(--ink)}
 .ct{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:10px 4px;background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:none;border-radius:16px;min-width:0}
 .ct .ci{font-size:26px}.ct b{font-size:13px;line-height:1.3;text-align:center}.ct small{font-weight:500;color:var(--mut);font-size:11px}
 .ct.on{background:var(--acc2);border-color:var(--acc);box-shadow:0 3px 0 var(--acc)}.ct:disabled{opacity:.35}
-.ql{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
+.ql{display:flex;flex-direction:column;gap:8px;max-height:none;overflow-y:auto;padding:2px}
 .qr{display:flex;align-items:center;gap:10px;text-align:right;margin:0;padding:10px;background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:none;border-radius:14px}
 .qn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);color:var(--acc);font-size:13px;font-weight:900}
 .qt{flex:1;font-size:14px;line-height:1.5}
 .lv{flex:none;font-size:11px;font-weight:800;color:#1b1b1b;background:var(--lc);border-radius:8px;padding:1px 8px}
+.opts.five{grid-template-columns:repeat(5,1fr)}
+.qhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.qhd b{flex:1;text-align:center;font-size:18px}
+.ftm{text-align:center;font-weight:900;font-size:24px;margin:6px 0}.ftm.lo{color:#ff6a6a;animation:pp .5s infinite alternate}
+.x2{text-align:center;font-weight:900;font-size:18px;color:#1b1b1b;background:linear-gradient(135deg,#ffd23f,#ff9f1c);border:3px solid #000;border-radius:14px;box-shadow:0 3px 0 #000;padding:6px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -181,7 +185,7 @@ const PAIRS={"أكل":[["بيتزا","فطير"],["شاورما","كباب"],["�
 "رياضة":[["كورة","سلة"],["تنس","بنج بونج"],["سباحة","غطس"],["جري","مشي"],["ملاكمة","مصارعة"],["شطرنج","طاولة"]],
 "مصر":[["الهرم","أبو الهول"],["الأقصر","أسوان"],["الإسكندرية","بورسعيد"],["شرم الشيخ","الغردقة"],["خان الخليلي","الحسين"],["النيل","الترعة"]],
 "حاجات بنستخدمها":[["موبايل","تابلت"],["شاحن","باور بانك"],["نضارة","عدسات"],["ساعة","منبه"],["شمسية","كاب"],["سماعة","ميكروفون"]]};
-const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5}};
+const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30}};
 const MAX=8;
 const INK="#1b1b1b";
 const SKINS=["#fbd5b5","#f0b98a","#d99a63","#b0703f","#7d4a2a","#55321d","#fde7d3","#3d2314"];
@@ -286,7 +290,7 @@ function init(){
   show();
 }
 function show(){
-  clearInterval(timerId);
+  clearInterval(timerId);clearInterval(feTi);
   if(code&&room)return render();
   $("#sub").textContent="ادخلوا من موبايلاتكم بالكود واختاروا لعبتكم";$("h1").hidden=false;
   if(!name||view==="prof")return profView();
@@ -328,7 +332,8 @@ function act(a,i){
   else if(a==="set"){const[k,v]=i.split(":");if(["rounds","secs","mode","nout"].includes(k))rdoc().update({[k]:isNaN(+v)?v:+v})}
   else if(a==="fteam")feTeamSet(i);
   else if(a==="fgo")feStartGame();
-  else if(a==="fqcat"){feQCat=i;render()}
+  else if(a==="fqcat"){feQCat=i;render();window.scrollTo(0,0)}
+  else if(a==="fqback"){feQCat=null;render();window.scrollTo(0,0)}
   else if(a==="fpickq"){if(uid===feRef())feSetQ(i)}
   else if(a==="freveal"){if(uid===feRef())feReveal(+i)}
   else if(a==="fduelx"||a==="fx"){if(uid===feRef())feWrong()}
@@ -404,7 +409,7 @@ const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
-  if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+`</div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات</p></div>`;
+  if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت كل لاعب في الإجابة","secs",[30,45,60,75,90],v=>v+" ث","five")+`<p class="mut">آخر جولة النقط فيها 2x 🔥</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")} ثانية لكل لاعب · آخر جولة 2x</p></div>`;
   if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات${g==="barra"?"":" · "+S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
   return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
 }
@@ -471,6 +476,19 @@ async function barraScore(ids){
   await rdoc().update({phase:"result",scores:sc,result:{caught:all,g}});
 }
 const stepper=()=>`<span class="lb">عدد الجولات</span><div class="stp"><button class="alt" data-act="rn" data-i="-1">▼</button><b>${RN()}</b><button class="alt" data-act="rn" data-i="1">▲</button></div>`;
+let feKey="",feT0=0,feTi=null;
+const feAct=f=>f.st==="turn"||f.st==="steal"||(f.st==="duel"&&f.duel&&f.duel.first);
+function feTimerSetup(){
+  clearInterval(feTi);
+  if(!room||room.game!=="feud"||room.phase!=="fe"){feKey="";return}
+  const f=FE();if(!feAct(f)){feKey="";return}
+  const d=f.duel||{},k=[f.round,f.qi,f.st,d.first||"",f.pp||"",f.sp||"",Object.keys(f.rev||{}).length,(f.x||{}).a||0,(f.x||{}).b||0].join("|");
+  if(k!==feKey){feKey=k;feT0=Date.now()}
+  const tick=()=>{const l=Math.max(0,S("secs")-Math.floor((Date.now()-feT0)/1000)),e=$("#fet");
+    if(e){e.textContent=l;e.parentNode.classList.toggle("lo",l<=5)}
+    if(l<=0){clearInterval(feTi);if(uid===feRef())feWrong()}};
+  tick();feTi=setInterval(tick,500);
+}
 function render(){
   $("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
   $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+RN():""):"";
@@ -522,6 +540,7 @@ function render(){
     const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
   }
+  feTimerSetup();
 }
 
 /* ===== Family Feud ===== */
@@ -540,12 +559,15 @@ function feTeamView(){
   (isH?`<button data-act="fgo" ${feRoleOK()?"":"disabled"}>ابدأ اللعبة</button><p class="mut">${feRoleOK()?"جاهزين":"محتاجين لاعب على الأقل في كل فريق + حكم"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
 }
 function feBoard(f,ref){
-  const A=f.ans||[],rev=f.rev||{};
-  return `<div class="fb">${A.map((a,k)=>{const o=!!rev[k];return `<button class="fc ${o?"o":""} ${ref&&!o?"ref":""}" ${ref&&!o?`data-act="freveal" data-i="${k}"`:""}><div><span class="f">${ref&&!o?`<span>${k+1}</span><span style="font-size:12px;font-weight:600">${esc(a[0])} · ${a[1]}</span>`:k+1}</span><span class="k"><span>${esc(a[0])}</span><i>${a[1]}</i></span></div></button>`}).join("")}</div>`;
+  const A=f.ans||[],rev=f.rev||{},m=feMul(f);
+  return `<div class="fb">${A.map((a,k)=>{const o=!!rev[k];return `<button class="fc ${o?"o":""} ${ref&&!o?"ref":""}" ${ref&&!o?`data-act="freveal" data-i="${k}"`:""}><div><span class="f">${ref&&!o?`<span>${k+1}</span><span style="font-size:12px;font-weight:600">${esc(a[0])} · ${a[1]*m}</span>`:k+1}</span><span class="k"><span>${esc(a[0])}</span><i>${a[1]*m}</i></span></div></button>`}).join("")}</div>`;
 }
+const feMul=f=>(f.round||0)>=RN()?2:1;
+const feTimerEl=()=>`<div class="ftm">⏱️ <b id="fet">${S("secs")}</b></div>`;
 function feHead(f){
   const x=t=>`<span class="xs">${[0,1,2].map(k=>(f.x&&f.x[t]||0)>k?"❌":"▫️").join("")}</span>`;
-  return `<div class="sc2"><div class="a">🔵 ${(f.sc||{}).a||0}</div><div class="pot">💰 ${f.pot||0}</div><div class="b">🔴 ${(f.sc||{}).b||0}</div></div><div class="sc2"><div>${x("a")}</div><div></div><div>${x("b")}</div></div>`;
+  const m=feMul(f);
+  return (m>1?`<div class="x2">🔥 الجولة الأخيرة — النقط 2x 🔥</div>`:"")+`<div class="sc2"><div class="a">🔵 ${(f.sc||{}).a||0}</div><div class="pot">💰 ${(f.pot||0)*m}</div><div class="b">🔴 ${(f.sc||{}).b||0}</div></div><div class="sc2"><div>${x("a")}</div><div></div><div>${x("b")}</div></div>`;
 }
 function fePlay(){
   const f=FE(),ref=feRef(),isR=uid===ref,me=feTeam(uid),st=f.st;
@@ -560,7 +582,7 @@ function fePlay(){
     const d=f.duel||{},pa=players[d.a]&&pn(d.a),pb=players[d.b]&&pn(d.b);
     info="";
     if(!d.first)info+=(uid===d.a||uid===d.b)?`<button class="buzz" data-act="fbuzz">دوس!</button><p class="mut">اللي يدوس الأول يجاوب</p>`:'<p class="mut">مستنيين حد يدوس الزرار...</p>';
-    else info+=`<p class="role">${pn(d.first)} بيجاوب 🎤</p>`+(isR?`<p class="mut">دوس على الإجابة الصح في اللوحة، أو غلط:</p><button class="alt" data-act="fduelx">❌ غلط</button>`:"");
+    else info+=`<p class="role">${pn(d.first)} بيجاوب 🎤</p>`+feTimerEl()+(isR?`<p class="mut">دوس على الإجابة الصح في اللوحة، أو غلط:</p><button class="alt" data-act="fduelx">❌ غلط</button>`:"");
     if(d.res)info+=`<p class="mut">${d.res}</p>`;
     return feHead(f)+q+feBoard(f,isR)+feStage(f,ref)+`<div class="card">${info}</div>`+(isR?feRefBar(f):"");
   }
@@ -572,12 +594,12 @@ function fePlay(){
   if(st==="turn"||st==="steal"){
     const t=f.pt,mem=feMembers(t),who=st==="steal"?f.sp:f.pp;
     const myTurn=uid===who;
-    info=`<div class="card"><div class="role">${st==="steal"?"🏴‍☠️ فرصة السرقة! ":""}${tn(t)}</div><div class="duel"><div class="pn">${players[who]?avatar(players[who].av,56):""}<span>${pn(who)}${myTurn?" (إنت)":""}</span></div></div><p class="mut">${isR?"دوس على الإجابة الصح في اللوحة، أو غلط:":myTurn?"جاوب بصوتك!":"الفريق بيجاوب بصوت عالي..."}</p>${isR?'<button class="alt" data-act="fx">❌ غلط</button>':""}</div>`;
+    info=`<div class="card"><div class="role">${st==="steal"?"🏴‍☠️ فرصة السرقة! ":""}${tn(t)}</div><div class="duel"><div class="pn">${players[who]?avatar(players[who].av,56):""}<span>${pn(who)}${myTurn?" (إنت)":""}</span></div></div>${feTimerEl()}<p class="mut">${isR?"دوس على الإجابة الصح في اللوحة، أو غلط:":myTurn?"جاوب بصوتك!":"الفريق بيجاوب بصوت عالي..."}</p>${isR?'<button class="alt" data-act="fx">❌ غلط</button>':""}</div>`;
     return feHead(f)+q+feBoard(f,isR)+feStage(f,ref)+info+(isR?feRefBar(f):"");
   }
   if(st==="end"){
     const r=f.msg||"";
-    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1]))},false)+feStage(f,ref)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(isR?'<button data-act="fnext">'+(f.round>=RN()?"النتيجة النهائية":"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
+    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1])),round:f.round},false)+feStage(f,ref)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(isR?'<button data-act="fnext">'+(f.round>=RN()?"النتيجة النهائية":"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
   }
   return "";
 }
@@ -591,22 +613,23 @@ function feStage(f,ref){
   const mid=`<div class="cm"><div class="rf">${ref&&players[ref]?avatar(players[ref].av,62):""}<span class="nmv">⚖️ ${ref&&players[ref]?pn(ref):"؟"}</span></div>${d?`<div class="dz">${du(d.a,"a")}<b>⚔️</b>${du(d.b,"b")}</div>`:""}</div>`;
   return `<div class="stage">${tbl("a","a","🔵 الأزرق")}${mid}${tbl("b","b","🔴 الأحمر")}</div>`;
 }
-const FEC={"أكل وشرب":"🍽️","الحياة اليومية":"🏠","مصر والمصريين":"🇪🇬","المدرسة والشغل":"🎒","الكورة والرياضة":"⚽","الموبايل والنت":"📱","الفلوس والسوق":"💰","الجواز والعيلة":"💍","السفر والصيف":"🏖️","رمضان والأعياد":"🌙","حيوانات وطبيعة":"🐾","الخروج والسهرة":"🎉"};
+const FEC={"أكل وشرب":"🍽️","الحياة اليومية":"🏠","مصر والمصريين":"🇪🇬","المدرسة والشغل":"🎒","الكورة والرياضة":"⚽","الموبايل والنت":"📱","الفلوس والسوق":"💰","الجواز والعيلة":"💍","السفر والصيف":"🏖️","رمضان والأعياد":"🌙","حيوانات وطبيعة":"🐾","الخروج والسهرة":"🎉","الجيمينج":"🎮"};
 const FEDF=["🎯","🧠","⭐","🎲","🔥","🎈","🧩","🎪"];
 const feIcon=(c,k)=>FEC[c]||FEDF[k%FEDF.length];
 const FELV={1:["سهل","#2eb872"],2:["متوسط","#ffc21a"],3:["صعب","#ff7a6a"]};
 let feQCat=null;
 function feQPicker(f){
   const cats=[...new Set(FEUD_Q.map(x=>x[0]))];
-  if(!feQCat||!cats.includes(feQCat))feQCat=cats[0];
+  if(feQCat&&!cats.includes(feQCat))feQCat=null;
   const used=new Set(f.used||[]);
   const left=c=>FEUD_Q.filter((x,i)=>x[0]===c&&!used.has(i)).length;
+  if(!feQCat){
+    const tiles=cats.map((c,k)=>`<button class="ct" data-act="fqcat" data-i="${esc(c)}"${left(c)?"":" disabled"}><span class="ci">${feIcon(c,k)}</span><b>${esc(c)}</b><small>${left(c)} سؤال</small></button>`).join("");
+    return `<button class="rnd" data-act="fpickq" data-i="rnd">🎲 سؤال عشوائي من كل التصنيفات</button><span class="lb">اختار التصنيف</span><div class="ctg">${tiles}</div>`;
+  }
   const list=FEUD_Q.map((x,i)=>[x,i]).filter(([x,i])=>x[0]===feQCat&&!used.has(i));
-  const tiles=cats.map((c,k)=>`<button class="ct${c===feQCat?" on":""}" data-act="fqcat" data-i="${esc(c)}"${left(c)?"":" disabled"}><span class="ci">${feIcon(c,k)}</span><b>${esc(c)}</b><small>${left(c)} سؤال</small></button>`).join("");
   const rows=list.map(([x,i],k)=>{const lv=FELV[x[3]||2]||FELV[2];return `<button class="qr" data-act="fpickq" data-i="${i}"><span class="qn">${k+1}</span><span class="qt">${esc(x[1])}</span><span class="lv" style="--lc:${lv[1]}">${lv[0]}</span></button>`}).join("")||'<p class="mut">خلصت أسئلة التصنيف ده</p>';
-  return `<button class="rnd" data-act="fpickq" data-i="rnd">🎲 سؤال عشوائي من كل التصنيفات</button>
-  <span class="lb">التصنيف</span><div class="ctg">${tiles}</div>
-  <span class="lb">${feIcon(feQCat,cats.indexOf(feQCat))} ${esc(feQCat)} <small class="mut">(${list.length})</small></span>
+  return `<div class="qhd"><button class="alt sm" data-act="fqback">→ التصنيفات</button><b>${feIcon(feQCat,cats.indexOf(feQCat))} ${esc(feQCat)}</b><span class="mut">(${list.length})</span></div>
   <div class="ql">${rows}</div>
   ${list.length?`<button class="alt" data-act="fpickq" data-i="rc">🎲 عشوائي من ${esc(feQCat)}</button>`:""}`;
 }
@@ -627,7 +650,7 @@ async function feSetQ(i){
   const f=FE(),used=f.used||[];
   let idx=(i==="rnd"||i==="rc")?null:+i;
   if(idx==null){const cands=FEUD_Q.map((_,k)=>k).filter(k=>!used.includes(k)&&(i!=="rc"||FEUD_Q[k][0]===feQCat));idx=cands.length?rd(cands):Math.floor(Math.random()*FEUD_Q.length)}
-  const Qd=FEUD_Q[idx],A=feMembers("a"),B=feMembers("b");
+  feQCat=null;const Qd=FEUD_Q[idx],A=feMembers("a"),B=feMembers("b");
   const ia=f.ia||0,ib=f.ib||0;
   const ans=fePts(Qd[2].length,Qd[3]||2).map((p,k)=>[Qd[2][k],p]);
   await rdoc().update({fs:{...f,st:"duel",q:Qd[1],qi:idx,ans,rev:{},pot:0,x:{a:0,b:0},used:[...used,idx],
@@ -668,10 +691,10 @@ async function feReveal(k){
 }
 function feNextPlayerFrom(f,t){const m=feMembers(t),k=(f.pi||{})[t]||0;return m[k%Math.max(1,m.length)]}
 async function feEnd(f,winTeam,msg){
-  const sc={...f.sc};sc[winTeam]=(sc[winTeam]||0)+(f.pot||0);
+  const mu=feMul(f),pts=(f.pot||0)*mu,sc={...f.sc};sc[winTeam]=(sc[winTeam]||0)+pts;
   const m=msg;
   // rotate duel players for next round
-  await rdoc().update({fs:{...f,st:"end",sc,msg:m+" (+"+(f.pot||0)+")",ia:(f.ia||0)+1,ib:(f.ib||0)+1,winTeam}});
+  await rdoc().update({fs:{...f,st:"end",sc,msg:m+" (+"+pts+(mu>1?" ×2":"")+")",ia:(f.ia||0)+1,ib:(f.ib||0)+1,winTeam}});
 }
 async function feWrong(){
   const f=FE();
