@@ -210,6 +210,13 @@ h1 .ac{background:linear-gradient(90deg,#8f7bff,#ff7a45,#8f7bff);background-size
 .drres{text-align:center;font-weight:900;font-size:22px;animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}.drres .pt{display:block;font-size:46px;color:#ffd23f;animation:drfly 1.2s ease-out both}.drres.no .pt{color:#ff6a6a}
 .cf{position:relative;height:0;pointer-events:none}.cf i{position:absolute;top:0;font-style:normal;font-size:24px;animation:cfa 1.8s ease-in both;left:var(--x)}
 @keyframes drslide{from{opacity:0;transform:translateY(14px) scale(.92)}}@keyframes drin{from{opacity:0;transform:scale(.96)}}@keyframes drwig{50%{transform:rotate(-18deg) translateX(3px)}}@keyframes drfly{from{opacity:0;transform:translateY(18px) scale(.5)}60%{transform:translateY(-6px) scale(1.2)}}@keyframes cfa{from{opacity:1;transform:translateY(-10px) rotate(0)}to{opacity:0;transform:translateY(220px) rotate(300deg)}}
+
+.drwho.n{background:linear-gradient(135deg,#6c4cff,#ff5fa2)}
+.dsb{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.dch{flex:none;display:flex;align-items:center;gap:5px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:12px;font-weight:700;transition:transform .2s}.dch b{color:var(--acc)}.dch.dd{border-color:#ffd23f;transform:scale(1.06)}.dch.rg{border-color:#ff6a6a;animation:drshake .4s infinite}
+.bell{font-size:22px;padding:18px;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1b1b1b;animation:drbell 1.6s ease-in-out infinite}
+.ringb{text-align:center;font-weight:900;font-size:24px;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}.ringb span{display:inline-block;font-size:44px;animation:drbell .5s ease-in-out infinite;transform-origin:50% 10%}
+.wm{text-align:center;color:#ff6a6a;font-weight:800;animation:drslide .4s both}.lvb.sel{outline:4px solid #fff}.lvb .vv{justify-content:flex-start}
+@keyframes drbell{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}@keyframes drshake{50%{transform:translateX(3px)}}
 </style>
 </head>
 <body>
@@ -243,7 +250,7 @@ const PAIRS={"أكل":[["بيتزا","فطير"],["شاورما","كباب"],["�
 "رياضة":[["كورة","سلة"],["تنس","بنج بونج"],["سباحة","غطس"],["جري","مشي"],["ملاكمة","مصارعة"],["شطرنج","طاولة"]],
 "مصر":[["الهرم","أبو الهول"],["الأقصر","أسوان"],["الإسكندرية","بورسعيد"],["شرم الشيخ","الغردقة"],["خان الخليلي","الحسين"],["النيل","الترعة"]],
 "حاجات بنستخدمها":[["موبايل","تابلت"],["شاحن","باور بانك"],["نضارة","عدسات"],["ساعة","منبه"],["شمسية","كاب"],["سماعة","ميكروفون"]]};
-const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30},draw:{rounds:6,secs:120}};
+const D0={rounds:4,secs:180},DEFS={malakka:D0,barra:{rounds:4,secs:30,mode:"blind",nout:1},feud:{rounds:5,secs:30},draw:{rounds:6,secs:120,mode:"2v2"}};
 const MAX=8;
 const INK="#1b1b1b";
 const SKINS=["#fbd5b5","#f0b98a","#d99a63","#b0703f","#7d4a2a","#55321d","#fde7d3","#3d2314"];
@@ -380,7 +387,7 @@ function act(a,i){
   else if(a==="mk")enter(String(Math.floor(1000+Math.random()*9000)),true);
   else if(a==="jn")enter($("#c").value.trim(),false);
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
-  else if(a==="go")(room.game==="feud"||room.game==="draw")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
+  else if(a==="go")(room.game==="draw"&&S("mode")==="ffa")?drStart():(room.game==="feud"||room.game==="draw")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
   else if(a==="cat")startRound(i);
   else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
@@ -398,6 +405,11 @@ function act(a,i){
   else if(a==="fbuzz")feBuzz();
   else if(a==="fchoose")feChoose(i);
   else if(a==="dgo"){if(isHost())drStart()}
+  else if(a==="bell")drBell();
+  else if(a==="dvote"){if(DR().st==="vote")rdoc().update({["fs/vt/"+uid]:+i})}
+  else if(a==="dvgo")drFLvl();
+  else if(a==="dfj")drFJudge(+i);
+  else if(a==="adj")drAdj(i);
   else if(a==="dpick")drPick(+i);
   else if(a==="ddone")drDone();
   else if(a==="djv")drJudge(+i);
@@ -449,7 +461,7 @@ const GAMES=[
 {id:"malghoom",name:"سؤال ملغوم",icon:"❓",cat:"k",min:3,max:8,desc:"الكل اتسأل نفس السؤال إلا واحد سؤاله مختلف"},
 {id:"feud",name:"فاميلي فيود",icon:"👨‍👩‍👧‍👦",cat:"w",ok:1,min:3,max:8,desc:"فريقين وحكم.. خمّنوا الإجابات اللي الناس قالتها",feud:1},
 {id:"kithba",name:"كذبة بيضاء",icon:"🤥",cat:"k",min:3,max:8,desc:"اكتب إجابة مزيّفة مقنعة وخلّي صحابك يصدّقوها"},
-{id:"draw",name:"ارسمها",icon:"🎨",cat:"f",ok:1,min:4,max:8,desc:"فريقين بيرسموا الكلمة لايف وصحابهم يخمّنوها"},
+{id:"draw",name:"ارسمها",icon:"🎨",cat:"f",ok:1,min:3,max:8,desc:"ارسم الكلمة لايف وصحابك يخمّنوها.. فريقين أو كله ضد بعض"},
 {id:"hnj",name:"إنسان حيوان",icon:"📝",cat:"f",min:2,max:8,desc:"حرف واحد والكل بيكتب أسرع ما يقدر"},
 {id:"top10",name:"توب 10",icon:"🔟",cat:"w",min:2,max:8,desc:"فكّر في الإجابة اللي محدش هيقولها"}];
 const CATS2=[{id:"k",n:"خداع وكشف",s:"مين بيكدب؟ ومين بيقول الصدق؟",e:"🎭",c1:"#5b3df0",c2:"#7c5cff"},{id:"f",n:"على السريع",s:"البديهة قبل المعلومة",e:"⏱️",c1:"#ff6a2b",c2:"#c93f0a"},{id:"w",n:"مين أعلم؟",s:"معلوماتك بتتكلم ورصيدك على المحك",e:"🔨",c1:"#12a38f",c2:"#087665"}];
@@ -468,16 +480,17 @@ function hostPop(){
   ${p==="play"&&room.game!=="barra"?`<button class="alt" data-act="pause">${room.paused?"كمّل الوقت ▶️":"وقّف الوقت ⏸"}</button>`:""}
   ${["play","vote","result"].includes(p)&&room.game!=="feud"?'<button class="alt" data-act="skip">تخطّى الجولة ⏭</button>':""}
   ${p!=="pick"?'<button class="alt" data-act="end">إنهاء اللعبة واختيار لعبة تانية 🏁</button>':""}
+  ${hostScores()}
   ${Object.keys(players).filter(i=>i!==uid).map(i=>`<div class="row"><span>${nm(i)}</span><button class="alt sm" data-act="kick" data-i="${i}">اطرد ✕</button></div>`).join("")}</div>`;
 }
 const S=k=>{const v=room&&room[k];return v!=null?v:(DEFS[room&&room.game]||D0)[k]};
-const RN=()=>S("rounds"),GM=()=>GAMES.find(x=>x.id===room.game)||GAMES[0];
+const RN=()=>S("rounds"),GM=()=>{const g=GAMES.find(x=>x.id===room.game)||GAMES[0];return g.id==="draw"&&S("mode")!=="ffa"?{...g,min:4}:g};
 const rd=a=>a[Math.floor(Math.random()*a.length)];
 const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
-  if(g==="draw")return `<div class="card st${isHost()?"":""}"><div class="h">⚙️ الإعدادات</div><span class="lb">المود</span><div class="opts two"><button class="pick on">⚔️ 2v2 فريقين</button><button class="pick" disabled style="opacity:.5">🔜 مود تاني قريبًا</button></div>`+(isHost()?stepper()+optRow("وقت الرسمة","secs",[60,120,180],v=>v/60+" د","two3"):`<p class="mut">${RN()} أدوار · ${S("secs")/60} دقيقة للرسمة</p>`)+`<p class="mut">كل دور رسّام بالترتيب من الفريقين · النقط 10 / 20 / 30</p></div>`;
+  if(g==="draw"){const ff=m==="ffa";return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+(isHost()?optRow("المود","mode",["2v2","ffa"],v=>v==="2v2"?"⚔️ 2v2 فريقين":"🎯 كله ضد بعض","two")+stepper()+optRow("وقت الرسمة","secs",[60,120,180],v=>v/60+" د"):`<p class="mut">${ff?"🎯 كله ضد بعض":"⚔️ 2v2"} · ${RN()} أدوار · ${S("secs")/60} دقيقة للرسمة</p>`)+`<p class="mut">${ff?"الرسّام بيتغير بالترتيب · اللي يعرف يدوس الجرس 🔔":"رسّام من كل فريق بالتبادل"} · النقط 10 / 20 / 30</p></div>`}
   if(g==="feud")return isHost()?`<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت كل لاعب في الإجابة","secs",[30,45,60,75,90],v=>v+" ث","five")+`<p class="mut">آخر جولة النقط فيها 2x 🔥</p></div>`:`<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")} ثانية لكل لاعب · آخر جولة 2x</p></div>`;
   if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات${g==="barra"?"":" · "+S("secs")/60+" دقيقة"}${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
   return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
@@ -597,9 +610,9 @@ function render(){
   }else if(p==="result"){
     const r=room.result||{},last=room.round>=RN();
     const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
-    if(room.game==="feud"||room.game==="draw"){const sc=room.scores||{},w=sc.a===sc.b?"تعادل 🤝":sc.a>sc.b?"🔵 الفريق الأزرق كسب! 🏆":"🔴 الفريق الأحمر كسب! 🏆";
+    if(room.game==="feud"||(room.game==="draw"&&S("mode")!=="ffa")){const sc=room.scores||{},w=sc.a===sc.b?"تعادل 🤝":sc.a>sc.b?"🔵 الفريق الأزرق كسب! 🏆":"🔴 الفريق الأحمر كسب! 🏆";
       h=`<div class="card"><div class="role">${w}</div><div class="sc2"><div class="a">🔵 ${sc.a||0}</div><div class="b">🔴 ${sc.b||0}</div></div></div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>');
-    }else
+    }else if(room.game==="draw"){h=drRank()}else
     h=`${room.game==="barra"?barraRes(r):`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
     <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>`}
     <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
@@ -861,7 +874,8 @@ const DR=()=>room.fs||{};
 const drTn=x=>x==="a"?"🔵 الأزرق":"🔴 الأحمر";
 const drKey=()=>room.round+":"+DR().st;
 function drTurn(f,n){const t=n%2?"a":"b",m=feMembers(t),ti=f.ti||{a:0,b:0};return{sc:f.sc||{a:0,b:0},ti,used:f.used||[],st:"pick",t,d:m[(ti[t]||0)%m.length]||"",lv:0,w:"",pts:0,res:"",msg:""}}
-async function drStart(){await rdoc().update({phase:"dr",game:"draw",round:1,scores:{a:0,b:0},fs:drTurn({},1)})}
+async function drStart(){if(S("mode")==="ffa"){const ids=Object.keys(players),sc={};ids.forEach(i=>sc[i]=0);return rdoc().update({phase:"dr",game:"draw",round:1,scores:sc,fs:drFTurn(1,{ord:ids})})}
+  await rdoc().update({phase:"dr",game:"draw",round:1,scores:{a:0,b:0},fs:drTurn({},1)})}
 function drPick(lv){const f=DR();if(uid!==f.d||f.st!=="pick"||!DR_W[lv])return;const pool=DR_W[lv].filter(w=>!(f.used||[]).includes(w)),w=rd(pool.length?pool:DR_W[lv]);rdoc().update({"fs/st":"draw","fs/lv":lv,"fs/w":w,"fs/used":[...(f.used||[]),w],"fs/s":null})}
 function drDone(){if(uid===DR().d&&DR().st==="draw")rdoc().update({"fs/st":"judge","fs/jv":null})}
 function drTimeout(){if(DR().st==="draw")rdoc().update({"fs/st":"res","fs/pts":0,"fs/res":"lose","fs/msg":"الوقت خلص ⏰ مفيش نقط"})}
@@ -869,7 +883,9 @@ function drOpp(){const f=DR();return Object.keys(players).filter(i=>feTeam(i)&&f
 function drRes(win){const f=DR();if(f.st!=="judge")return;const sc={a:(f.sc||{}).a||0,b:(f.sc||{}).b||0};if(win)sc[f.t]+=f.lv;rdoc().update({"fs/st":"res","fs/pts":win?f.lv:0,"fs/res":win?"win":"lose","fs/sc":sc,"fs/msg":win?drTn(f.t)+" خدوا "+f.lv+" نقطة 🎉":"الفريق التاني قال غلط ❌ مفيش نقط"})}
 function drJudge(v){const f=DR();if(f.st!=="judge"||!drOpp().includes(uid))return;rdoc().update({["fs/jv/"+uid]:v?1:0});if(v)drRes(true)}
 function drCheck(){const f=DR();if(f.st!=="judge")return;if(!(uid===f.d||(!players[f.d]&&isHost())))return;const jv=f.jv||{},o=drOpp();if(Object.values(jv).some(v=>v===1))drRes(true);else if(o.length&&o.every(i=>jv[i]===0))drRes(false)}
-async function drNext(){const f=DR();if(f.st!=="res"||!(uid===f.d||isHost()))return;const ti={...f.ti};ti[f.t]=(ti[f.t]||0)+1;
+async function drNext(){const f=DR();if(f.st!=="res"||!(uid===f.d||isHost()))return;
+  if(S("mode")==="ffa"){if(room.round>=RN())return rdoc().update({phase:"result",result:{fe:1}});const n=room.round+1;return rdoc().update({round:n,fs:drFTurn(n,f)})}
+  const ti={...f.ti};ti[f.t]=(ti[f.t]||0)+1;
   if(room.round>=RN())return rdoc().update({phase:"result",result:{fe:1},scores:{a:(f.sc||{}).a||0,b:(f.sc||{}).b||0}});
   const n=room.round+1;await rdoc().update({round:n,fs:drTurn({sc:f.sc,ti,used:f.used},n)})}
 function drTeamView(){
@@ -879,6 +895,7 @@ function drTeamView(){
   (isHost()?`<button data-act="dgo" ${ok?"":"disabled"}>ابدأ الرسم 🎨</button><p class="mut">${ok?"جاهزين":"محتاجين لاعبين على الأقل في كل فريق"}</p>`:'<p class="mut">مستنيين الهوست يبدأ...</p>');
 }
 function drView(){
+  if(S("mode")==="ffa")return drFView();
   const f=DR(),st=f.st,t=f.t,isD=uid===f.d,me=feTeam(uid),opp=!!me&&me!==t,sc=f.sc||{};
   const head=`<div class="sc2"><div class="a">🔵 ${sc.a||0}</div><div class="pot">${drTn(t)}</div><div class="b">🔴 ${sc.b||0}</div></div>`;
   const who=`<div class="drwho ${t}"><span class="pe">✏️</span>${players[f.d]?avatar(players[f.d].av,34):""}<span>${pn(f.d)} ${st==="pick"?"بيختار كلمة":"بيرسم"}</span></div>`;
@@ -912,13 +929,47 @@ function drSync(){drRedraw()}
 function drSetup(){clearInterval(drTi);
   if(!(room&&room.game==="draw"&&room.phase==="dr"))return;
   drRedraw();drBind();drCheck();
-  if(DR().st!=="draw")return;
-  const k=drKey();if(k!==drK){drK=k;drT0=Date.now()}
+  drFCheck();
+  if(DR().st!=="draw"){drK="";return}
+  const k=drKey();if(k!==drK){drK=k;const rm=DR().rem;drT0=Date.now()-(rm!=null?(S("secs")-rm)*1000:0)}
   const tick=()=>{if(!room||room.game!=="draw"||room.phase!=="dr"||DR().st!=="draw"){clearInterval(drTi);return}
     const l=Math.max(0,S("secs")-Math.floor((Date.now()-drT0)/1000)),e=$("#drt b");sfxTick(l,"d"+k,false,10);
     if(e){e.textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");e.parentNode.classList.toggle("lo",l<=10)}
     if(l<=0){clearInterval(drTi);if(uid===DR().d||(isHost()&&!players[DR().d]))drTimeout()}};
   tick();drTi=setInterval(tick,500)}
+
+function drFTurn(n,f){const ord=f.ord||Object.keys(players);let d="";for(let k=0;k<ord.length;k++){const c=ord[(n-1+k)%ord.length];if(players[c]){d=c;break}}
+  return{ord,used:f.used||[],st:"vote",d,lv:0,w:"",pts:0,res:"",msg:"",wm:""}}
+function drFCheck(){const f=DR();if(f.st!=="vote"||!(uid===f.d||(!players[f.d]&&isHost())))return;const vt=f.vt||{};if(Object.keys(players).every(i=>vt[i]))drFLvl()}
+function drFLvl(){const f=DR();if(f.st!=="vote"||!(uid===f.d||isHost()))return;const c={10:0,20:0,30:0};Object.values(f.vt||{}).forEach(v=>{if(c[v]!=null)c[v]++});
+  const mx=Math.max(c[10],c[20],c[30]),lv=rd([10,20,30].filter(k=>c[k]===mx)),pool=DR_W[lv].filter(w=>!(f.used||[]).includes(w)),w=rd(pool.length?pool:DR_W[lv]);
+  rdoc().update({"fs/st":"draw","fs/lv":lv,"fs/w":w,"fs/used":[...(f.used||[]),w],"fs/s":null,"fs/rem":null,"fs/bd":null,"fs/bell":null,"fs/wm":""})}
+function drBell(){const f=DR();if(f.st!=="draw"||uid===f.d||(f.bd||{})[uid])return;const rem=Math.max(0,S("secs")-Math.floor((Date.now()-drT0)/1000));rdoc().update({"fs/st":"ring","fs/bell":uid,"fs/rem":rem})}
+function drFJudge(v){const f=DR();if(f.st!=="ring"||!(uid===f.d||(!players[f.d]&&isHost())))return;const sc={...(room.scores||{})},b=f.bell,lv=f.lv,pen=Math.ceil(lv/2);
+  if(v){sc[b]=(sc[b]||0)+lv;if(players[f.d])sc[f.d]=(sc[f.d]||0)+lv;rdoc().update({scores:sc,"fs/st":"res","fs/pts":lv,"fs/res":"win","fs/msg":pn(b)+" جاوب صح! 🎉 (+"+lv+" ليه وللرسّام)"})}
+  else{sc[b]=(sc[b]||0)-pen;rdoc().update({scores:sc,"fs/st":"draw",["fs/bd/"+b]:1,"fs/bell":null,"fs/wm":pn(b)+" جاوب غلط ❌ (-"+pen+")"})}}
+function drFView(){
+  const f=DR(),st=f.st,isD=uid===f.d,canJ=isD||(!players[f.d]&&isHost()),sc=room.scores||{},ids=Object.keys(players);
+  const sb=`<div class="dsb">${ids.map(i=>`<div class="dch ${i===f.d?"dd":""} ${i===f.bell&&st==="ring"?"rg":""}">${avatar(players[i].av,26)}<span>${pn(i)}</span><b>${sc[i]||0}</b></div>`).join("")}</div>`;
+  const who=`<div class="drwho n"><span class="pe">✏️</span>${players[f.d]?avatar(players[f.d].av,34):""}<span>${pn(f.d)} ${st==="vote"?"هيرسم":"بيرسم"}</span></div>`;
+  const board=`<div class="dbw"><canvas id="dcv" width="600" height="480" data-k="${drKey()}"></canvas></div>`;
+  if(st==="vote"){const vt=f.vt||{},mine=vt[uid],L={10:["😊 سهلة",10],20:["🤔 وسط",20],30:["🔥 صعبة",30]};
+    return sb+who+`<div class="card"><div class="role">صوّتوا على صعوبة الكلمة</div><p class="mut">الأغلبية تحكم، ولو تعادل بيتختار عشوائي 🎲</p><div class="dlv">${[10,20,30].map(k=>`<button class="lvb l${k} ${mine===k?"sel":""}" data-act="dvote" data-i="${k}"><span>${L[k][0]}<br><span class="vv">${ids.filter(i=>vt[i]===k).map(i=>`<i>${avatar(players[i].av,22)}</i>`).join("")}</span></span><b>${k}</b></button>`).join("")}</div><p class="mut">${Object.keys(vt).filter(i=>players[i]).length} من ${ids.length} صوّتوا</p>${canJ&&Object.keys(vt).length?'<button class="alt" data-act="dvgo">ابدأ بالأصوات الحالية ▶️</button>':""}</div>`}
+  if(st==="draw"){const bd=f.bd||{};
+    const tools=isD?`<div class="dtl">${DRC.map(c=>`<button class="dcol ${!drE&&drC===c?"on":""}" style="background:${c}" data-act="dcol" data-i="${c}" aria-label="لون"></button>`).join("")}</div><div class="dtl">${[4,8,14].map(w=>`<button class="pick t dsz-b ${drW===w?"on":""}" data-act="dsz" data-i="${w}"><span class="dsz"><i style="width:${w+4}px;height:${w+4}px"></i></span></button>`).join("")}<button class="pick t der-b ${drE?"on":""}" data-act="der">🧽 ممحاة</button><button class="pick t" data-act="dclr">🗑️ مسح الكل</button></div>`:`<button class="bell" data-act="bell" ${bd[uid]?"disabled":""}>${bd[uid]?"مش هينفع تجاوب تاني":"🔔 أنا عارفها!"}</button>`;
+    return sb+who+`<div class="drt" id="drt">⏱️ <b>${Math.floor(S("secs")/60)}:00</b> · ${f.lv} نقطة</div>`+(f.wm?`<p class="wm">${esc(f.wm)}</p>`:"")+(isD?`<div class="card"><p class="mut">كلمتك (ارسم بس من غير كلام ولا حروف)</p><div class="word">${esc(f.w)}</div></div>`:"")+board+tools}
+  if(st==="ring"){const b=f.bell;
+    return sb+who+`<div class="card"><div class="ringb"><span>🔔</span><br>${pn(b)} ضغط الجرس!</div>${canJ?`<p class="mut">الكلمة: <b>${esc(f.w)}</b> — جاوب صح؟</p><div class="drj"><button class="dok" data-act="dfj" data-i="1">صح ✅<br><small>+${f.lv} ليه ولك</small></button><button class="dno" data-act="dfj" data-i="0">غلط ❌<br><small>-${Math.ceil(f.lv/2)} منه</small></button></div>`:`<p class="mut">مستنيين الرسّام يحكم على إجابته...</p>`}</div>`+board}
+  const win=f.res==="win";
+  return sb+who+board+`<div class="card"><div class="drres ${win?"":"no"}"><span class="pt">${win?"+"+f.pts:"0"}</span>${esc(f.msg||"")}</div><p class="mut">الكلمة كانت: <b>${esc(f.w)}</b></p>${win?`<div class="cf">${Array.from({length:14},(_,k)=>`<i style="--x:${k*7}%;animation-delay:${(k%5)*.12}s">${"🎉✨🎊⭐"[k%4]}</i>`).join("")}</div>`:""}</div>`+((isD||isHost())?`<button data-act="dnext">${room.round>=RN()?"النتيجة النهائية 🏆":"الدور الجاي ←"}</button>`:'<p class="mut">مستنيين الدور الجاي...</p>');
+}
+function drRank(){const rank=Object.entries(room.scores||{}).filter(([i])=>players[i]).sort((x,y)=>y[1]-x[1]);
+  return `<div class="card"><div class="role">🏆 ${rank.length?pn(rank[0][0])+" كسب!":""}</div>${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>')}
+const hsTeam=()=>room.game==="feud"||(room.game==="draw"&&S("mode")!=="ffa");
+function hostScores(){const p=room.phase;if(["pick","lobby","teams"].includes(p))return"";const team=hsTeam(),step=room.game==="draw"?10:1,live=team&&p!=="result"&&room.fs?room.fs.sc||{}:room.scores||{};
+  const row=(k,l)=>`<div class="row"><span>${l} <b>${live[k]||0}</b></span><span><button class="alt sm" data-act="adj" data-i="${k}:${-step}">−</button> <button class="alt sm" data-act="adj" data-i="${k}:${step}">+</button></span></div>`;
+  return `<div class="h" style="margin-top:8px">🎯 تعديل النقط</div>`+(team?row("a","🔵 الأزرق")+row("b","🔴 الأحمر"):Object.keys(players).map(i=>row(i,nm(i))).join(""))}
+function drAdj(i){if(!isHost())return;const[k,d]=i.split(":"),team=hsTeam()&&room.phase!=="result"&&room.fs,cur=team?((room.fs.sc||{})[k]||0):((room.scores||{})[k]||0);rdoc().update({[(team?"fs/sc/":"scores/")+k]:cur+(+d)})}
 let fxK="",fxT=0;
 function enterFx(k){if(k===fxK)return;fxK=k;const a=$("#app");a.classList.add("enter");clearTimeout(fxT);fxT=setTimeout(()=>a.classList.remove("enter"),800)}
 /* ===== Sound ===== */
@@ -983,7 +1034,7 @@ const sfx=(()=>{
     bottle:()=>{W(0,.85,350,2400,.08);[0,.08,.17,.28,.42,.6,.82].forEach(t=>V(96,t,{d:.05,g:.04,p:[[1,1]]}));V(88,.92,{d:.35,g:.1})}
   };
   const QUIET=new Set(["freveal","fbuzz","tg","fx","fduelx","cat","fpickq","fchoose","go","fgo","nx","fnext","got","tm","pickg","skip","end"]);
-  const SEL=new Set(["vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv"]);
+  const SEL=new Set(["vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv","dvote","dfj"]);
   const sync=()=>{if(master)master.gain.setTargetAtTime(lvl(),ctx.currentTime,.02)};
   return{
     play(n,a){if(muted||!vol)return;if(!mk())return;if(ctx.state==="suspended")ctx.resume();const t=performance.now();if(last[n]&&t-last[n]<70)return;last[n]=t;try{SND[n](a)}catch(e){}},
@@ -1028,7 +1079,7 @@ function sfxWatch(){
     return;
   }
   if(c.ph==="play"){if(c.rid!==p.rid)P("start");if(c.tg&&c.tg!==p.tg)P("bottle");else if(c.tn!==p.tn&&c.ak===uid)P("yourturn")}
-  if(c.ph==="dr"&&c.st!==p.st){const d=room.fs||{};if(c.st==="pick")P(d.d===uid?"yourturn":"turn");else if(c.st==="draw")P("go");else if(c.st==="judge")P("versus");else if(c.st==="res")P(d.res==="win"?"x2":"wrong")}
+  if(c.ph==="dr"&&c.st!==p.st){const d=room.fs||{};if(c.st==="pick"||c.st==="vote")P(d.d===uid?"yourturn":"turn");else if(c.st==="draw")P("go");else if(c.st==="judge")P("versus");else if(c.st==="ring")P("buzz");else if(c.st==="res")P(d.res==="win"?"x2":"wrong")}
   if(c.ph==="vote"&&c.ov>p.ov)P("pop");
   if(c.ph==="fe"){
     if(c.rv.length>p.rv.length){const nw=c.rv.filter(k=>!p.rv.includes(k)).map(Number);P("reveal",Math.min(...nw))}
