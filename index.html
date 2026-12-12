@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لعبة المَلَكَّع</title>
+<meta name="claude:search" content="لعبة جماعية أونلاين اسمها المَلَكَّع للعب مع الأصحاب، كل لاعب على موبايله. فيها أدوار سرية وكلمة مخفية ومؤقت ٣ دقايق وتصويت لكشف المَلَكَّع. شبيهة بلعبة مافيا وسبايفول.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fbfaf7;--card:#fff;--ink:#27221c;--mut:#8a8178;--acc:#d9822b;--acc2:#fdf0e0;--line:#ece7de;color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:460px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;margin:8px 0 4px;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0 10px}
+button{font:inherit;font-weight:600;width:100%;padding:13px;border-radius:12px;border:0;background:var(--acc);color:#fff;margin-top:8px;cursor:pointer}
+button.alt{background:var(--acc2);color:var(--acc)}
+button:disabled{opacity:.45}
+.big{font-size:44px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0}
+.word{font-size:34px;font-weight:800;text-align:center;color:var(--acc);margin:10px 0}
+.role{text-align:center;font-weight:700;font-size:20px}
+.mut{color:var(--mut);font-size:14px;text-align:center}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.pick{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pick.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+#timer{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.top{display:flex;align-items:center;gap:10px}.top b{flex:1}.av{font-size:28px}.sm{width:auto;padding:6px 12px;margin:0}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 12px}.avs .pick{margin:0;padding:8px;font-size:22px}
+button small{font-weight:400;opacity:.8}
+.table{position:relative;width:100%;aspect-ratio:1/1;max-height:400px;margin:0 auto}.rug{position:absolute;inset:15%;border-radius:50%;background:#f4ece0;border:3px dashed #e2d3b8}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;width:70px}.mid{left:50%;top:50%;width:100px}
+.nmv{font-size:12px;font-weight:700;line-height:1.2}.nmv.me{color:var(--acc)}
+.pn{display:inline-flex;align-items:center;gap:6px}.game{display:flex;flex-direction:column;gap:4px}.game small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>🎮 ألعاب الشلة</h1>
+<p class="sub" id="sub">لعبة جماعية، كل واحد من موبايله</p>
+<div id="app"><div class="card mut">ثانية واحدة...</div></div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,set,update,get,remove,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const DB_URL="https://mlakaaa3-83e6a-default-rtdb.firebaseio.com";
+let fb=null;
+const snap=x=>({id:x.key,exists:x.exists(),data:()=>x.val()});
+const db={
+ doc:p=>({remove:()=>remove(ref(fb,p)),set:v=>set(ref(fb,p),v),update:v=>update(ref(fb,p),v),get:async()=>snap(await get(ref(fb,p))),onSnapshot:f=>onValue(ref(fb,p),x=>f(snap(x)))}),
+ collection:p=>({get:async()=>{const x=await get(ref(fb,p));const docs=[];x.forEach(c=>{docs.push(snap(c))});return{docs}},onSnapshot:f=>onValue(ref(fb,p),x=>{const docs=[];x.forEach(c=>{docs.push(snap(c))});f({docs})})})
+};
+const WORDS=["بيتزا","أسانسير","شمسية","كشري","هرم","مروحة","بلكونة","موبايل","ترام","مصيف","شاورما","كورة","سحلية","طيارة","فرن","ميكروباص","شاي","قطة","مدرسة","ساعة","جيتار","بحر","تلاجة","نضارة","سوق","ثعبان","حمام سباحة","فانوس","بطيخ","مطر"];
+const ROUNDS=4,MIN=4,SECS=180;
+const MAX=8;
+const SK=["#f5d0b0","#e3b48a","#c68a5c","#8d5a3b"],HC=["#2b2118","#6b4226","#c9a227","#b5482a","#666","#111"],SC=["#e4572e","#3a86ff","#2a9d8f","#f4a261","#8e6bbf","#e76f9a","#4d908e","#ffb703"];
+function avatar(i,s){i=+i||0;const sk=SK[i%4],hc=HC[(i*5)%6],st=i%3,sh=SC[i%8];
+return `<svg viewBox="0 0 100 100" width="${s}" height="${s}"><rect x="20" y="68" width="60" height="40" rx="18" fill="${sh}"/><circle cx="50" cy="44" r="25" fill="${sk}"/>${st===1?`<rect x="22" y="30" width="10" height="34" rx="5" fill="${hc}"/><rect x="68" y="30" width="10" height="34" rx="5" fill="${hc}"/><path d="M25 42q0-28 25-28t25 28q-8-12-25-12t-25 12z" fill="${hc}"/>`:st===2?`<path d="M25 38q3-26 25-26t25 26z" fill="${sh}"/><rect x="21" y="35" width="58" height="8" rx="4" fill="${sh}"/>`:`<path d="M25 42q0-28 25-28t25 28q-8-12-25-12t-25 12z" fill="${hc}"/>`}<circle cx="41" cy="48" r="3" fill="#222"/><circle cx="59" cy="48" r="3" fill="#222"/>${i%4===1?'<g fill="none" stroke="#222" stroke-width="2"><circle cx="41" cy="48" r="7"/><circle cx="59" cy="48" r="7"/><path d="M48 48h4"/></g>':""}<path d="M42 59q8 7 16 0" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
+const SHAIB=s=>`<svg viewBox="0 0 120 135" width="${s}" height="${s*1.12}"><path d="M14 135q0-52 46-52t46 52z" fill="#eef2f6" stroke="#b8c2cc" stroke-width="2"/><path d="M60 86v49" stroke="#b8c2cc" stroke-width="2"/><circle cx="60" cy="50" r="26" fill="#e3b48a"/><path d="M33 52q3 42 27 46q24-4 27-46q-9 22-27 22t-27-22z" fill="#f7f7f7" stroke="#d0d0d0" stroke-width="1.5"/><ellipse cx="60" cy="30" rx="32" ry="16" fill="#fff" stroke="#d0d0d0" stroke-width="2"/><circle cx="50" cy="48" r="3" fill="#222"/><circle cx="70" cy="48" r="3" fill="#222"/><path d="M50 60q10-4 20 0" stroke="#999" stroke-width="2" fill="none"/></svg>`;
+function scene(ids){const n=ids.length;
+return `<div class="table"><div class="rug"></div><div class="seat mid">${SHAIB(84)}<div class="nmv">👴 الشايب<br>${pn(room.shaib)}</div></div>${ids.map((id,k)=>{const a=2*Math.PI*k/n-Math.PI/2;return `<div class="seat" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}</div></div>`}).join("")}</div>`}
+let uid,code="",room=null,players={},name="",av=0,view="home",note="",timerId=null,subs=[];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pn=id=>players[id]?esc(players[id].name):"؟";
+const nm=id=>players[id]?`<span class="pn">${avatar(players[id].av,26)}${esc(players[id].name)}</span>`:"؟";
+const isHost=()=>room&&room.host===uid;
+const rdoc=()=>db.doc("rooms/"+code);
+const pdoc=id=>db.doc("rooms/"+code+"/players/"+id);
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+
+function init(){
+  uid=LS("mk_uid");if(!uid){uid="u"+Math.random().toString(36).slice(2,10);LS("mk_uid",uid)}
+  fb=getDatabase(initializeApp({databaseURL:DB_URL}));
+  name=LS("mk_name")||"";av=+(LS("mk_av")||0);
+  $("#app").onclick=e=>{const b=e.target.closest("[data-act]");if(b)act(b.dataset.act,b.dataset.i)};
+  show();
+}
+function show(){
+  clearInterval(timerId);
+  if(code&&room)return render();
+  $("#sub").textContent="";
+  if(!name||view==="prof")return profView();
+  const top=`<div class="card top"><span class="av">${avatar(av,44)}</span><b>${esc(name)}</b><button class="alt sm" data-act="prof">تعديل</button></div>`;
+  const n=note;note="";
+  $("#app").innerHTML=top+(n?`<p class="mut">${n}</p>`:"")+`<div class="card"><p class="mut">اللعبات</p><div class="game"><b>🕵️ المَلَكَّع</b><small>من ٤ لـ ٨ لاعبين · أسئلة آه ولأ</small><button data-act="mk">اعمل أوضة جديدة</button></div></div><div class="card"><label>عندك كود أوضة؟</label><input id="c" inputmode="numeric" maxlength="4" placeholder="كود الأوضة (٤ أرقام)"><button class="alt" data-act="jn">ادخل الأوضة</button><p class="mut" id="err"></p></div>`;
+}
+function profView(){
+  $("#app").innerHTML=`<div class="card"><label>اسمك</label><input id="n" maxlength="14" value="${esc(name)}" placeholder="مثلاً: أحمد"><label>اختار شخصيتك</label><div class="avs">${Array.from({length:12},(_,k)=>`<button class="pick ${k===av?"on":""}" data-act="av" data-i="${k}">${avatar(k,44)}</button>`).join("")}</div><button data-act="save">تمام</button><p class="mut" id="err"></p></div>`;
+}
+function act(a,i){
+  if(a==="av"){av=+i;document.querySelectorAll(".avs .pick").forEach(b=>b.classList.toggle("on",+b.dataset.i===av))}
+  else if(a==="save"){const n=$("#n").value.trim();if(!n){$("#err").textContent="اكتب اسمك الأول";return}name=n;LS("mk_name",n);LS("mk_av",av);view="home";show()}
+  else if(a==="prof"){view="prof";show()}
+  else if(a==="game"){view="join";show()}
+  else if(a==="home"){view="home";show()}
+  else if(a==="mk")enter(String(Math.floor(1000+Math.random()*9000)),true);
+  else if(a==="jn")enter($("#c").value.trim(),false);
+  else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
+  else if(a==="go")startRound();
+  else if(a==="got")toVote(true);
+  else if(a==="tm")timeUp();
+  else if(a==="nx")room.round>=ROUNDS?newGame():startRound();
+  else if(a==="vote")pdoc(uid).update({vote:i,voteRound:room.rid});
+  else if(a==="leave")leave();
+  else if(a==="kick")pdoc(i).remove();
+  else if(a==="pause")rdoc().update(room.paused?{paused:false,endAt:Date.now()+room.remain}:{paused:true,remain:Math.max(0,room.endAt-Date.now())});
+  else if(a==="skip")startRound(true);
+  else if(a==="end")newGame();
+}
+async function enter(c,create){
+  if(!/^\d{4}$/.test(c)){$("#err").textContent="الكود لازم ٤ أرقام";return}
+  code=c;
+  try{
+    if(create)await rdoc().set({host:uid,phase:"lobby",round:0,rid:0,scores:{},guessed:false});
+    else{const s=await rdoc().get();if(!s.exists){code="";$("#err").textContent="الأوضة دي مش موجودة";return}const q=await db.collection("rooms/"+c+"/players").get();if(q.docs.length>=MAX){code="";$("#err").textContent="الأوضة مليانة (٨ لاعبين)";return}}
+    await pdoc(uid).set({name,av,vote:null,voteRound:0});
+  }catch(e){code="";$("#err").textContent="حصلت مشكلة، جرّب تاني";return}
+  subs=[rdoc().onSnapshot(s=>{if(!s.exists){gone("الأوضة اتقفلت");return}room=s.data();show()}),
+    db.collection("rooms/"+code+"/players").onSnapshot(q=>{players={};q.docs.forEach(d=>players[d.id]=d.data());if(!players[uid]){gone("اتطردت من الأوضة");return}show();hostCheck()})];
+}
+function gone(msg){subs.forEach(f=>f());subs=[];code="";room=null;players={};note=msg||"";view="home";show()}
+async function leave(){
+  const ids=Object.keys(players).filter(i=>i!==uid);
+  subs.forEach(f=>f());subs=[];
+  try{
+    if(!ids.length)await rdoc().remove();
+    else{if(isHost())await rdoc().update({host:ids[0]});await pdoc(uid).remove()}
+  }catch(e){}
+  gone("");
+}
+function hostPanel(){
+  if(!isHost())return"";
+  const p=room.phase;
+  return `<div class="card"><div class="role">👑 تحكّم الهوست</div>
+  ${p==="play"?`<button class="alt" data-act="pause">${room.paused?"كمّل الوقت ▶️":"وقّف الوقت ⏸"}</button>`:""}
+  ${p!=="lobby"?'<button class="alt" data-act="skip">تخطّى الجولة ⏭</button><button class="alt" data-act="end">إنهاء اللعبة 🏁</button>':""}
+  ${Object.keys(players).filter(i=>i!==uid).map(i=>`<div class="row"><span>${nm(i)}</span><button class="alt sm" data-act="kick" data-i="${i}">اطرد ✕</button></div>`).join("")}</div>`;
+}
+function render(){
+  const a=$("#app"),p=room.phase,ids=Object.keys(players);
+  $("#sub").textContent="أوضة "+code+(room.round?" · جولة "+room.round+" من "+ROUNDS:"");
+  let h="";
+  if(p==="lobby"){
+    h=`<div class="card"><p class="mut">كود الأوضة، ابعته لصحابك</p><div class="big">${code}</div><button class="alt" data-act="copy">نسخ الكود 📋</button></div>
+    <div class="card">${ids.map(i=>`<div class="row"><span>${nm(i)}</span><span>${i===room.host?"👑":""}</span></div>`).join("")}</div>
+    ${isHost()?`<button data-act="go" ${ids.length<MIN?"disabled":""}>ابدأ اللعبة</button><p class="mut">${ids.length<MIN?"محتاجين "+MIN+" لاعبين على الأقل":"جاهزين"}</p>`:'<p class="mut">مستنيين اللي عمل الأوضة يبدأ...</p>'}`;
+  }else if(p==="play"){
+    const me=uid===room.mal?"mal":uid===room.shaib?"shaib":"cit";
+    const info={mal:["إنت المَلَكَّع 😈","استخبّى وسط المواطنين ووجّه الأسئلة من غير ما يتقفش"],shaib:["إنت الشايب 👴","جاوب بآه أو لأ بس"],cit:["إنت مواطن 🙂","اسأل الشايب أسئلة آه أو لأ عشان توصل للكلمة"]}[me];
+    h=`<div class="card"><div class="role">${info[0]}</div><p class="mut">${info[1]}</p>
+    ${me==="cit"?`<div class="word">؟؟؟</div>`:`<p class="mut">الكلمة السرية</p><div class="word">${esc(room.word)}</div>`}</div>
+    <div class="card">${scene(ids.filter(i=>i!==room.shaib))}</div><div class="card"><div id="timer">3:00</div></div>
+    ${isHost()?'<button data-act="got">الكلمة اتجابت ✅</button><button class="alt" data-act="tm">الوقت خلص</button>':""}`;
+  }else if(p==="vote"){
+    const mine=players[uid]&&players[uid].voteRound===room.rid?players[uid].vote:null;
+    h=`<div class="card"><div class="role">مين المَلَكَّع؟ 🤔</div><p class="mut">الكلمة اتجابت، بس لسه ممكن يفلت</p>
+    ${ids.filter(i=>i!==uid).map(i=>`<button class="pick ${mine===i?"on":""}" data-act="vote" data-i="${i}">${nm(i)}</button>`).join("")}</div>
+    <p class="mut">${ids.filter(i=>players[i].voteRound===room.rid).length} من ${ids.length} صوّتوا</p>`;
+  }else if(p==="result"){
+    const r=room.result||{},last=room.round>=ROUNDS;
+    const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
+    h=`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
+    <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>
+    <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
+    ${isHost()?`<button data-act="nx">${last?"لعبة جديدة":"الجولة الجاية"}</button>`:`<p class="mut">${last?"خلصت اللعبة! 🏆":"مستنيين الجولة الجاية..."}</p>`}`;
+  }
+  a.innerHTML=h+hostPanel()+'<button class="alt" data-act="leave">اخرج من الأوضة</button>';
+  clearInterval(timerId);
+  if(p==="play"){
+    const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
+    tick();timerId=setInterval(tick,500);
+  }
+}
+async function startRound(skip){
+  const ids=Object.keys(players);
+  if(ids.length<MIN){await newGame();return}
+  const sh=[...ids];
+  for(let i=sh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
+  const scores={...(room.scores||{})};ids.forEach(i=>{if(scores[i]==null)scores[i]=0});
+  await rdoc().update({phase:"play",round:skip?Math.max(room.round,1):room.round+1,rid:(room.rid||0)+1,word:WORDS[Math.floor(Math.random()*WORDS.length)],mal:sh[0],shaib:sh[1],endAt:Date.now()+SECS*1000,paused:false,guessed:false,scores,result:null});
+}
+async function newGame(){const s={};Object.keys(players).forEach(i=>s[i]=0);await rdoc().update({phase:"lobby",round:0,scores:s,result:null,paused:false})}
+async function toVote(g){if(room.phase!=="play")return;await rdoc().update({phase:"vote",guessed:g})}
+async function timeUp(){
+  if(room.phase!=="play")return;
+  const sc={...(room.scores||{})};
+  Object.keys(players).forEach(i=>{sc[i]=(sc[i]||0)+(i===room.mal?0:1)});
+  await rdoc().update({phase:"result",scores:sc,result:{caught:true,timeout:true}});
+}
+async function hostCheck(){
+  if(!isHost()||!room||room.phase!=="vote"||room._busy)return;
+  const ids=Object.keys(players);
+  if(!ids.every(i=>players[i].voteRound===room.rid))return;
+  room._busy=true;
+  const sc={...(room.scores||{})},others=ids.filter(i=>i!==room.mal);
+  if(room.guessed)ids.forEach(i=>sc[i]=(sc[i]||0)+1);
+  let hit=0;
+  others.forEach(i=>{if(players[i].vote===room.mal){sc[i]+=2;hit++}});
+  sc[room.mal]=(sc[room.mal]||0)+(others.length-hit);
+  await rdoc().update({phase:"result",scores:sc,result:{caught:hit>others.length/2}});
+}
+init();
+</script>
+</body>
+</html>
