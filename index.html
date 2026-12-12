@@ -161,6 +161,41 @@ body.hc #sp{top:calc(env(safe-area-inset-top,0px) + 62px)}
 #sp[hidden]{display:none}
 #sp .vl{display:flex;justify-content:space-between;font-weight:700;margin-top:6px}
 #sp input[type=range]{direction:ltr;padding:0;margin:10px 0 6px;border:0;background:transparent;accent-color:var(--acc);height:28px}
+/* ===== Animations ===== */
+@keyframes up{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}60%{transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes fl{50%{transform:translateY(-6px)}}
+@keyframes glow{50%{box-shadow:0 0 20px #ffd23f}}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(228,49,43,.6),0 3px 0 #000}to{box-shadow:0 0 0 24px rgba(228,49,43,0),0 3px 0 #000}}
+@keyframes hb{50%{transform:scale(1.08)}}
+button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),filter .2s,background-color .2s,border-color .2s,box-shadow .2s}
+.gi,.bi,.pc svg,.vc svg,.sw button,.seat>svg{transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+input{transition:border-color .2s,box-shadow .2s}input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,69,.25)}
+@media(hover:hover){
+button:not(:disabled):not(.fc):hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.1)}
+.gc:hover .gi{transform:rotate(-8deg) scale(1.12)}
+.ban:hover .bi{transform:translateY(-50%) rotate(-10deg) scale(1.12)}
+.pc:hover svg{transform:translateY(-4px) rotate(-5deg)}
+.vc:hover svg{transform:scale(1.14)}
+.sw button:hover{transform:scale(1.15)}
+.gc:hover,.vc:hover,.ct:hover,.qr:hover,.pick:hover{border-color:var(--acc)}
+.fc.ref:not(.o):hover{transform:translateY(-3px)}
+.seat[data-act]:hover>svg{transform:scale(1.15)}
+}
+button:not(:disabled):not(.fc):active{transform:translateY(1px) scale(.97)}
+#app.enter>*:not(.bar):not(.modal):not(.bd):not(.hpop){animation:up .45s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+#app.enter>:nth-child(3){--d:.05s}#app.enter>:nth-child(4){--d:.1s}#app.enter>:nth-child(5){--d:.15s}#app.enter>:nth-child(n+6){--d:.2s}
+#app.enter :is(.pl>.pc,.vg>.vc,.ctg>.ct,.fb>.fc,.opts>*,.sw>*){animation:up .4s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+#app.enter :is(.pl,.vg,.ctg,.fb,.opts,.sw)>:nth-child(2){--d:.05s}#app.enter :is(.pl,.vg,.ctg,.fb,.opts,.sw)>:nth-child(3){--d:.1s}#app.enter :is(.pl,.vg,.ctg,.fb,.opts,.sw)>:nth-child(4){--d:.15s}#app.enter :is(.pl,.vg,.ctg,.fb,.opts,.sw)>:nth-child(n+5){--d:.2s}
+#app.enter :is(.role,.word,.big,.sc2){animation:pop .55s cubic-bezier(.34,1.56,.64,1) .15s both}
+.prev svg{animation:fl 3.2s ease-in-out infinite}
+.mm.on svg,.dd.sp svg{animation:glow 1.4s ease-in-out infinite}
+.buzz{animation:ring 1.4s ease-out infinite}
+#timer.lo{color:#ff6a6a;animation:hb 1s ease-in-out infinite}
+h1 .ac{background:linear-gradient(90deg,#8f7bff,#ff7a45,#8f7bff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+.x2{background:linear-gradient(110deg,#ffd23f,#ff9f1c,#ffd23f);background-size:200% 100%;animation:sh 3s linear infinite}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -300,7 +335,7 @@ function init(){
 }
 function show(){
   syncSB();clearInterval(timerId);clearInterval(feTi);
-  if(code&&room)return render();
+  if(code&&room)return render();enterFx("v:"+view+(name?"":"n"));
   $("#sub").textContent="ادخلوا من موبايلاتكم بالكود واختاروا لعبتكم";$("h1").hidden=false;
   if(!name||view==="prof")return profView();
   const top=`<div class="card top"><span class="av">${avatar(av,44)}</span><b>${esc(name)}</b><button class="alt sm" data-act="prof">تعديل</button></div>`;
@@ -499,7 +534,7 @@ function feTimerSetup(){
   tick();feTi=setInterval(tick,500);
 }
 function render(){
-  sfxWatch();$("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
+  sfxWatch();enterFx("r:"+room.phase+":"+room.game+":"+((room.fs||{}).st||"")+":"+(room.rid||0)+":"+(room.round||0));$("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
   $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+RN():""):"";
   let h="";
   if(p==="pick"){
@@ -546,7 +581,7 @@ function render(){
   const sp=$(".hpop"),sy=sp?sp.scrollTop:0;a.innerHTML=bar+(hp&&isHost()?hostPop():"")+catbar(p)+h+modal;if(hp){const q=$(".hpop");if(q)q.scrollTop=sy}
   clearInterval(timerId);
   if(p==="play"&&room.game!=="barra"){
-    const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));sfxTick(l,"c"+room.rid,room.paused);$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
+    const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));sfxTick(l,"c"+room.rid,room.paused);$("#timer").classList.toggle("lo",l<=10&&!room.paused);$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
   }
   feTimerSetup();
@@ -787,6 +822,8 @@ async function hostCheck(){
   sc[room.mal]=(sc[room.mal]||0)+(others.length-hit);
   await rdoc().update({phase:"result",scores:sc,result:{caught:hit>others.length/2}});
 }
+let fxK="",fxT=0;
+function enterFx(k){if(k===fxK)return;fxK=k;const a=$("#app");a.classList.add("enter");clearTimeout(fxT);fxT=setTimeout(()=>a.classList.remove("enter"),800)}
 /* ===== Sound ===== */
 const sfx=(()=>{
   let ctx,master,bus,nb;const last={};
