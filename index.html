@@ -114,8 +114,8 @@ button.alt{background:var(--acc2);color:var(--ink)}
 .fc.o>div{transform:rotateX(180deg)}
 .fc .f,.fc .k{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:2px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #000}
 .fc .f{background:linear-gradient(135deg,#2a4fd6,#1b2f8a);color:#fff;justify-content:center;font-size:20px}
-.fc .k{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1b1b1b;transform:rotateX(180deg)}
-.fc .k i{font-style:normal;background:#000;color:#ffd23f;border-radius:8px;padding:2px 8px}
+.fc .k{background:linear-gradient(135deg,#a77bff,#5a2ed1);color:#fff;transform:rotateX(180deg)}
+.fc .k i{font-style:normal;background:#000;color:#e4d4ff;border-radius:8px;padding:2px 8px}
 .fc.ref .f{background:linear-gradient(135deg,#3a3a5a,#25253d);font-size:13px;flex-direction:column;gap:0}
 .fq{text-align:center;font-weight:900;font-size:20px;background:var(--acc2);border:3px solid var(--acc);border-radius:16px;padding:14px;margin:10px 0}
 .xs{display:flex;justify-content:center;gap:6px;font-size:22px;min-height:28px}
@@ -125,6 +125,31 @@ button.alt{background:var(--acc2);color:var(--ink)}
 .duel{display:flex;justify-content:space-around;align-items:center;margin:10px 0}
 .duel .pn{flex-direction:column;font-weight:800}
 .buzz{height:90px;font-size:26px;font-weight:900;background:#e4312b;border-radius:50%;width:90px;margin:12px auto;display:block}
+
+.stage{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;align-items:stretch;margin:12px 0}
+.tb{border:3px solid var(--line);border-radius:20px;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px;background:var(--card)}
+.tb.a{border-color:#4aa3ff;background:rgba(74,163,255,.10)}.tb.b{border-color:#ff6a6a;background:rgba(255,106,106,.10)}
+.tt{font-weight:900;font-size:13px}
+.tm{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 2px;width:100%;align-content:center;flex:1}
+.mm{display:flex;flex-direction:column;align-items:center;min-width:0}
+.mm .nmv,.dd .nmv{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.mm svg,.dd svg,.rf svg{background:var(--acc2);border-radius:50%}
+.mm.on svg{outline:3px solid #ffd23f;box-shadow:0 0 10px #ffd23f}
+.cm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:20px;background:radial-gradient(#3a3552,transparent 72%);padding:6px 0}
+.rf{display:flex;flex-direction:column;align-items:center}.rf svg{border:3px solid #ffd23f}
+.dz{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}.dz b{font-size:18px}
+.dd{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:62px}
+.dd svg{border:3px solid}.dd.a svg{border-color:#4aa3ff}.dd.b svg{border-color:#ff6a6a}.dd.sp svg{box-shadow:0 0 12px #ffd23f}
+.rnd{background:linear-gradient(135deg,#a77bff,#5a2ed1);color:#fff;margin:0 0 4px}
+.ctg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:10px 4px;background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:none;border-radius:16px;min-width:0}
+.ct .ci{font-size:26px}.ct b{font-size:13px;line-height:1.3;text-align:center}.ct small{font-weight:500;color:var(--mut);font-size:11px}
+.ct.on{background:var(--acc2);border-color:var(--acc);box-shadow:0 3px 0 var(--acc)}.ct:disabled{opacity:.35}
+.ql{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
+.qr{display:flex;align-items:center;gap:10px;text-align:right;margin:0;padding:10px;background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:none;border-radius:14px}
+.qn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);color:var(--acc);font-size:13px;font-weight:900}
+.qt{flex:1;font-size:14px;line-height:1.5}
+.lv{flex:none;font-size:11px;font-weight:800;color:#1b1b1b;background:var(--lc);border-radius:8px;padding:1px 8px}
 </style>
 </head>
 <body>
@@ -134,6 +159,7 @@ button.alt{background:var(--acc2);color:var(--ink)}
 <div id="app"><div class="card mut">ثانية واحدة...</div></div>
 </main>
 <script src="feud-questions.js"></script>
+<script src="feud-questions-extra.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,update,get,remove,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -445,15 +471,7 @@ async function barraScore(ids){
   await rdoc().update({phase:"result",scores:sc,result:{caught:all,g}});
 }
 const stepper=()=>`<span class="lb">عدد الجولات</span><div class="stp"><button class="alt" data-act="rn" data-i="-1">▼</button><b>${RN()}</b><button class="alt" data-act="rn" data-i="1">▲</button></div>`;
-function feWatch(){
-  if(room.game!=="feud"||room.phase!=="fe")return;
-  const f=FE(),n=Object.keys(f.rev||{}).length,x=((f.x||{}).a||0)+((f.x||{}).b||0),key=room.round+":"+(f.qi);
-  const prev=feSeen[key];
-  if(prev&&uid!==feRef()){if(n>prev.n)feSound(true);else if(x>prev.x)feSound(false)}
-  feSeen[key]={n,x};
-}
 function render(){
-  feWatch();
   $("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
   $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+RN():""):"";
   let h="";
@@ -513,10 +531,6 @@ const feTeam=id=>players[id]&&players[id].team||null;
 const feMembers=t=>Object.keys(players).filter(i=>feTeam(i)===t).sort((x,y)=>(players[x].tj||0)-(players[y].tj||0));
 const feRef=()=>Object.keys(players).find(i=>feTeam(i)==="r")||null;
 const feRoleOK=()=>feMembers("a").length>=1&&feMembers("b").length>=1&&!!feRef();
-function feSound(ok){try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),t=c.currentTime;
-  const tone=(f,s,d,ty,v)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g);g.connect(c.destination);o.start(t+s);o.stop(t+s+d)};
-  if(ok){tone(880,0,.18,"sine",.35);tone(1320,.14,.45,"sine",.35)}else{tone(150,0,.5,"sawtooth",.3)}}catch(e){}}
-let feSeen={};
 function feTeamView(){
   const me=feTeam(uid),ref=feRef(),isH=isHost();
   const col=(t,n,c)=>`<div class="ft ${c}"><h3>${n}</h3>${feMembers(t).map(i=>`<div class="m">${avatar(players[i].av,28)}${pn(i)}</div>`).join("")||'<p class="mut">فاضي</p>'}<button class="${me===t?"":"alt"} sm" style="width:100%;margin-top:6px" data-act="fteam" data-i="${t}">${me===t?"إنت هنا ✓":"ادخل الفريق"}</button></div>`;
@@ -540,56 +554,82 @@ function fePlay(){
   let info="",ctl="";
   const cur=f.cur;
   if(st==="pickq"){
-    return feHead(f)+`<div class="card"><div class="role">${isR?"اختار سؤال الجولة":"الحكم بيختار السؤال..."}</div>${isR?feQPicker(f):""}</div>`;
+    return feHead(f)+feStage(f,ref)+`<div class="card"><div class="role">${isR?"اختار سؤال الجولة":"الحكم بيختار السؤال..."}</div>${isR?feQPicker(f):""}</div>`;
   }
   if(st==="duel"){
     const d=f.duel||{},pa=players[d.a]&&pn(d.a),pb=players[d.b]&&pn(d.b);
-    info=`<div class="duel"><div class="pn">${players[d.a]?avatar(players[d.a].av,56):""}<span>${pa||"؟"}</span></div><b>⚔️</b><div class="pn">${players[d.b]?avatar(players[d.b].av,56):""}<span>${pb||"؟"}</span></div></div>`;
+    info="";
     if(!d.first)info+=(uid===d.a||uid===d.b)?`<button class="buzz" data-act="fbuzz">دوس!</button><p class="mut">اللي يدوس الأول يجاوب</p>`:'<p class="mut">مستنيين حد يدوس الزرار...</p>';
     else info+=`<p class="role">${pn(d.first)} بيجاوب 🎤</p>`+(isR?`<p class="mut">دوس على الإجابة الصح في اللوحة، أو غلط:</p><button class="alt" data-act="fduelx">❌ غلط</button>`:"");
     if(d.res)info+=`<p class="mut">${d.res}</p>`;
-    return feHead(f)+q+feBoard(f,isR)+`<div class="card">${info}</div>`+(isR?feRefBar(f):"");
+    return feHead(f)+q+feBoard(f,isR)+feStage(f,ref)+`<div class="card">${info}</div>`+(isR?feRefBar(f):"");
   }
   if(st==="choose"){
     const w=f.win,mineT=feTeam(w);
     info=`<div class="card"><div class="role">${tn(feTeam(w))} كسب المواجهة 🎉</div>${me===feTeam(w)&&uid===w?`<p class="mut">اختار:</p><button data-act="fchoose" data-i="play">نلعب 🎮</button><button class="alt" data-act="fchoose" data-i="pass">نديها للفريق التاني ↪️</button>`:`<p class="mut">${pn(w)} بيختار يلعب ولا يدّيها...</p>`}</div>`;
-    return feHead(f)+q+feBoard(f,isR)+info+(isR?feRefBar(f):"");
+    return feHead(f)+q+feBoard(f,isR)+feStage(f,ref)+info+(isR?feRefBar(f):"");
   }
   if(st==="turn"||st==="steal"){
     const t=f.pt,mem=feMembers(t),who=st==="steal"?f.sp:f.pp;
     const myTurn=uid===who;
     info=`<div class="card"><div class="role">${st==="steal"?"🏴‍☠️ فرصة السرقة! ":""}${tn(t)}</div><div class="duel"><div class="pn">${players[who]?avatar(players[who].av,56):""}<span>${pn(who)}${myTurn?" (إنت)":""}</span></div></div><p class="mut">${isR?"دوس على الإجابة الصح في اللوحة، أو غلط:":myTurn?"جاوب بصوتك!":"الفريق بيجاوب بصوت عالي..."}</p>${isR?'<button class="alt" data-act="fx">❌ غلط</button>':""}</div>`;
-    return feHead(f)+q+feBoard(f,isR)+info+(isR?feRefBar(f):"");
+    return feHead(f)+q+feBoard(f,isR)+feStage(f,ref)+info+(isR?feRefBar(f):"");
   }
   if(st==="end"){
     const r=f.msg||"";
-    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1]))},false)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(isR?'<button data-act="fnext">'+(f.round>=RN()?"النتيجة النهائية":"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
+    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1]))},false)+feStage(f,ref)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(isR?'<button data-act="fnext">'+(f.round>=RN()?"النتيجة النهائية":"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
   }
   return "";
 }
 function feRefBar(f){return `<p class="mut">الأسئلة: ${(f.used||[]).length} اتلعبت</p>`}
+function feStage(f,ref){
+  const d=f.st==="duel"?(f.duel||{}):null,inD=d?[d.a,d.b]:[];
+  const act=f.st==="turn"?f.pp:f.st==="steal"?f.sp:null;
+  const seat=i=>`<div class="mm${i===act?" on":""}">${avatar(players[i].av,38)}<span class="nmv${i===uid?" me":""}">${pn(i)}</span></div>`;
+  const tbl=(t,c,n)=>{const m=feMembers(t).filter(i=>!inD.includes(i));return `<div class="tb ${c}"><div class="tt">${n}</div><div class="tm">${m.map(seat).join("")||'<span class="mut">—</span>'}</div></div>`};
+  const du=(i,c)=>players[i]?`<div class="dd ${c}${d.first===i?" sp":""}">${avatar(players[i].av,46)}<span class="nmv">${pn(i)}</span></div>`:"";
+  const mid=`<div class="cm"><div class="rf">${ref&&players[ref]?avatar(players[ref].av,62):""}<span class="nmv">⚖️ ${ref&&players[ref]?pn(ref):"؟"}</span></div>${d?`<div class="dz">${du(d.a,"a")}<b>⚔️</b>${du(d.b,"b")}</div>`:""}</div>`;
+  return `<div class="stage">${tbl("a","a","🔵 الأزرق")}${mid}${tbl("b","b","🔴 الأحمر")}</div>`;
+}
+const FEC={"أكل وشرب":"🍽️","الحياة اليومية":"🏠","مصر والمصريين":"🇪🇬","المدرسة والشغل":"🎒","الكورة والرياضة":"⚽","الموبايل والنت":"📱","الفلوس والسوق":"💰","الجواز والعيلة":"💍","السفر والصيف":"🏖️","رمضان والأعياد":"🌙","حيوانات وطبيعة":"🐾","الخروج والسهرة":"🎉"};
+const FEDF=["🎯","🧠","⭐","🎲","🔥","🎈","🧩","🎪"];
+const feIcon=(c,k)=>FEC[c]||FEDF[k%FEDF.length];
+const FELV={1:["سهل","#2eb872"],2:["متوسط","#ffc21a"],3:["صعب","#ff7a6a"]};
 let feQCat=null;
 function feQPicker(f){
   const cats=[...new Set(FEUD_Q.map(x=>x[0]))];
   if(!feQCat||!cats.includes(feQCat))feQCat=cats[0];
   const used=new Set(f.used||[]);
+  const left=c=>FEUD_Q.filter((x,i)=>x[0]===c&&!used.has(i)).length;
   const list=FEUD_Q.map((x,i)=>[x,i]).filter(([x,i])=>x[0]===feQCat&&!used.has(i));
-  return `<div class="chips">${cats.map(c=>`<button class="${c===feQCat?"on":""}" data-act="fqcat" data-i="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-  <div style="max-height:320px;overflow-y:auto">${list.map(([x,i])=>`<button class="pick" style="text-align:right" data-act="fpickq" data-i="${i}">${esc(x[1])}</button>`).join("")||'<p class="mut">خلصت أسئلة التصنيف ده</p>'}</div>
-  <button class="alt" data-act="fpickq" data-i="rnd">🎲 سؤال عشوائي</button>`;
+  const tiles=cats.map((c,k)=>`<button class="ct${c===feQCat?" on":""}" data-act="fqcat" data-i="${esc(c)}"${left(c)?"":" disabled"}><span class="ci">${feIcon(c,k)}</span><b>${esc(c)}</b><small>${left(c)} سؤال</small></button>`).join("");
+  const rows=list.map(([x,i],k)=>{const lv=FELV[x[3]||2]||FELV[2];return `<button class="qr" data-act="fpickq" data-i="${i}"><span class="qn">${k+1}</span><span class="qt">${esc(x[1])}</span><span class="lv" style="--lc:${lv[1]}">${lv[0]}</span></button>`}).join("")||'<p class="mut">خلصت أسئلة التصنيف ده</p>';
+  return `<button class="rnd" data-act="fpickq" data-i="rnd">🎲 سؤال عشوائي من كل التصنيفات</button>
+  <span class="lb">التصنيف</span><div class="ctg">${tiles}</div>
+  <span class="lb">${feIcon(feQCat,cats.indexOf(feQCat))} ${esc(feQCat)} <small class="mut">(${list.length})</small></span>
+  <div class="ql">${rows}</div>
+  ${list.length?`<button class="alt" data-act="fpickq" data-i="rc">🎲 عشوائي من ${esc(feQCat)}</button>`:""}`;
 }
 async function feStartGame(){
   const A=feMembers("a"),B=feMembers("b");
   const f={st:"pickq",round:1,sc:{a:0,b:0},pot:0,x:{a:0,b:0},ia:0,ib:0,used:[],rev:{},ans:[],q:""};
   await rdoc().update({phase:"fe",game:"feud",round:1,fs:f});
 }
+function fePts(n,d){
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const top=d===1?R(38,48):d===3?R(22,31):R(29,40);
+  const lo=d===1?.45:d===3?.62:.52,hi=d===1?.68:d===3?.86:.76;
+  const p=[top];
+  for(let k=1;k<n;k++){const prev=p[k-1];let v=Math.round(prev*(lo+Math.random()*(hi-lo)));v=Math.max(Math.min(v,prev-1),n-k);p.push(v)}
+  return p;
+}
 async function feSetQ(i){
   const f=FE(),used=f.used||[];
-  let idx=i==="rnd"?null:+i;
-  if(idx==null){const cands=FEUD_Q.map((_,k)=>k).filter(k=>!used.includes(k));idx=cands.length?rd(cands):Math.floor(Math.random()*FEUD_Q.length)}
+  let idx=(i==="rnd"||i==="rc")?null:+i;
+  if(idx==null){const cands=FEUD_Q.map((_,k)=>k).filter(k=>!used.includes(k)&&(i!=="rc"||FEUD_Q[k][0]===feQCat));idx=cands.length?rd(cands):Math.floor(Math.random()*FEUD_Q.length)}
   const Qd=FEUD_Q[idx],A=feMembers("a"),B=feMembers("b");
   const ia=f.ia||0,ib=f.ib||0;
-  const ans=Qd[2].map((a,k)=>[a,[40,25,15,8,5,4,2,1][k]]);
+  const ans=fePts(Qd[2].length,Qd[3]||2).map((p,k)=>[Qd[2][k],p]);
   await rdoc().update({fs:{...f,st:"duel",q:Qd[1],qi:idx,ans,rev:{},pot:0,x:{a:0,b:0},used:[...used,idx],
     duel:{a:A[ia%A.length],b:B[ib%B.length],first:null,r:{}},win:null,pt:null,pp:null,sp:null,msg:"",pi:{a:0,b:0}}});
 }
@@ -597,7 +637,6 @@ function feNextPlayer(t){const f=FE(),m=feMembers(t),k=(f.pi||{})[t]||0;return m
 async function feReveal(k){
   const f=FE();if(f.rev&&f.rev[k])return;
   const pts=f.ans[k][1],rev={...(f.rev||{}),[k]:1},all=Object.keys(rev).length>=f.ans.length;
-  feSound(true);
   const st=f.st;
   if(st==="duel"){
     const d=f.duel||{};if(!d.first)return;
@@ -635,7 +674,7 @@ async function feEnd(f,winTeam,msg){
   await rdoc().update({fs:{...f,st:"end",sc,msg:m+" (+"+(f.pot||0)+")",ia:(f.ia||0)+1,ib:(f.ib||0)+1,winTeam}});
 }
 async function feWrong(){
-  const f=FE();feSound(false);
+  const f=FE();
   if(f.st==="duel"){
     const d=f.duel||{};if(!d.first)return;
     const other=d.first===d.a?d.b:d.a,r={...(d.r||{}),[d.first]:{ok:0}};
