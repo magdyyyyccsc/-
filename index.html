@@ -99,7 +99,7 @@ button.alt{background:var(--acc2);color:var(--ink)}
 @keyframes bi{to{transform:rotate(360deg)}}
 .seat.ak>svg{filter:drop-shadow(0 0 5px var(--acc))}.seat.tgt .nmv{color:#ffd23f}
 .seat[data-act]{cursor:pointer}.seat[data-act]>svg{outline:2px dashed var(--acc);outline-offset:2px}
-.qlog .row{align-items:center;gap:10px}.qlog .ya{color:#1a8a4a}.qlog .la{color:#c0392b}.qlog .row:last-child{border-bottom:0}.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qbtns button{margin:0;font-size:22px;padding:16px}.qbtns .no{background:#c0392b}.qbtns .yes{background:#1a8a4a}.askb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:18px;padding:16px 12px;margin-bottom:14px}.askb b{color:var(--acc)}
+.qlog .row{align-items:center;gap:10px}.qlog .ya{color:#1a8a4a}.qlog .la{color:#c0392b}.qlog .row:last-child{border-bottom:0}.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qbtns button{margin:0;font-size:22px;padding:16px}.qbtns .no{background:#c0392b}.qbtns .yes{background:#1a8a4a}.seat.turn>svg{box-shadow:0 0 0 4px #ffb703,0 0 16px 6px rgba(255,183,3,.7);animation:tpulse 1.2s ease-in-out infinite}.seat.turn .nmv{background:#ffb703;color:#3a2600;border-radius:8px;padding:1px 6px;display:inline-block}@keyframes tpulse{50%{box-shadow:0 0 0 6px #ffb703,0 0 24px 10px rgba(255,183,3,.45)}}.qtop{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}.qbox{flex:0 0 54%;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px}.qbox .qh{font-weight:900;font-size:14px;text-align:center;margin-bottom:4px}.qbox .row{font-size:13px;padding:4px 0;align-items:center;gap:6px}.qbox .row:last-child{border-bottom:0}.qbox .mut{margin:6px 0;font-size:12px}.qbox .ya{color:#1a8a4a}.qbox .la{color:#c0392b}.qtop .askb.sm{flex:1;flex-direction:column;font-size:15px;padding:10px 6px;margin:0;gap:6px}.askb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:18px;padding:16px 12px;margin-bottom:14px}.askb b{color:var(--acc)}
 .catbar{text-align:center;font-weight:800;color:var(--acc);background:var(--acc2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin:0 0 10px}
 
 .fd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -386,8 +386,8 @@ function avatar(a,s){
   return `<svg viewBox="0 0 100 100" width="${s}" height="${s}">${tee}${hairBack(a.hs,hc)}${neck}${ears}${head}${hairFront(a.hs,hc)}${face(a.fc)}${glasses(a.gl)}</svg>`;
 }
 const SHAIB=s=>`<svg viewBox="0 0 120 135" width="${s}" height="${s*1.12}"><path d="M14 140Q14 86 60 84Q106 86 106 140Z" fill="#eef2f6" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M60 92V140" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="52" r="27" fill="#e3b48a" stroke="${INK}" stroke-width="2.6"/><path d="M33 54Q35 96 60 100Q85 96 87 54Q78 76 60 76Q42 76 33 54Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 40Q30 15 60 13Q90 15 88 40Q76 30 60 30Q44 30 32 40Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M42 43Q49 39 56 43M64 43Q71 39 78 43" fill="none" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="51" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="70" cy="51" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="50.8" cy="51.6" r="2.2" fill="${INK}"/><circle cx="69.2" cy="51.6" r="2.2" fill="${INK}"/><path d="M48 63Q54 57 60 62Q66 57 72 63Q66 67 60 64Q54 67 48 63Z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></svg>`;
-function scene(ids){const n=ids.length;
-return `<div class="table"><div class="rug"></div><div class="seat mid">${SHAIB(84)}<div class="nmv">👴 الشايب<br>${pn(room.shaib)}</div></div>${ids.map((id,k)=>{const a=2*Math.PI*k/n-Math.PI/2;return `<div class="seat" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}</div></div>`}).join("")}</div>`}
+function scene(ids,hl){const n=ids.length;
+return `<div class="table"><div class="rug"></div><div class="seat mid">${SHAIB(84)}<div class="nmv">👴 الشايب<br>${pn(room.shaib)}</div></div>${ids.map((id,k)=>{const a=2*Math.PI*k/n-Math.PI/2;return `<div class="seat${id===hl?" turn":""}" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}</div></div>`}).join("")}</div>`}
 let uid,code="",room=null,players={},name="",av={...DEF},tab=0,dn="",gcat="all",jo=false,view="home",note="",timerId=null,subs=[],hp=false,ask=false;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -441,6 +441,7 @@ function act(a,i){
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
   else if(a==="go")room.game==="malghoom"?mqStart():room.game==="iqna"?iqStart():(room.game==="draw"&&S("mode")==="ffa")?drStart():(room.game==="feud"||room.game==="draw"||room.game==="jeo")?rdoc().update({phase:"teams",fs:null,round:0}):toCat();
   else if(a==="cat")startRound(i);
+  else if(a==="ckv"){if(room.phase==="cat")pdoc(uid).update({ckv:i,ckk:room.ck})}
   else if(a==="tg"){if(room.phase!=="play"||room.tg)return;const o={tg:i};o["asked/"+i]=1;rdoc().update(o)}
   else if(a==="fin")nextTurn();
   else if(a==="cont")pdoc(uid).update({cv:i,cvKey:room.rid+":"+room.lap});
@@ -558,7 +559,7 @@ function hostPop(){
 const S=k=>{const v=room&&room[k];return v!=null?v:(DEFS[room&&room.game]||D0)[k]};
 const RN=()=>S("rounds"),GM=()=>{const g=GAMES.find(x=>x.id===room.game)||GAMES[0];return g.id==="draw"&&S("mode")!=="ffa"?{...g,min:4}:g};
 const rd=a=>a[Math.floor(Math.random()*a.length)];
-const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
+const toCat=()=>rdoc().update({phase:"cat",ck:Date.now(),result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
@@ -571,18 +572,21 @@ function settings(){
   return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+(g==="barra"?"":optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د"))+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
 }
 function catView(){
-  const h=isHost();
-  return `<div class="card"><div class="role">الجولة ${room.round+1} من ${RN()}</div><p class="mut">${h?"اختار تصنيف الجولة":"الهوست بيختار التصنيف..."}</p><div class="cg" style="margin-top:12px">${Object.keys(CATS).map(k=>`<button class="pick" ${h?`data-act="cat" data-i="${k}"`:""}>${CI[k]||""} ${k}</button>`).join("")}</div>${h?'<button data-act="cat" data-i="rnd">🎲 عشوائي</button>':""}</div>`;
+  const h=isHost(),ids=Object.keys(players),keys=Object.keys(CATS),k=room.ck,vs={};
+  ids.forEach(i=>{const q=players[i];if(q.ckk===k&&q.ckv&&CATS[q.ckv])(vs[q.ckv]=vs[q.ckv]||[]).push(i)});
+  const top=keys.filter(c=>vs[c]).sort((x,y)=>vs[y].length-vs[x].length)[0],mine=players[uid]&&players[uid].ckk===k?players[uid].ckv:null,n=ids.filter(i=>players[i].ckk===k&&players[i].ckv&&CATS[players[i].ckv]).length;
+  return `<div class="card"><div class="role">الجولة ${room.round+1} من ${RN()}</div><p class="mut">صوّتوا على تصنيف الجولة 🗳️ (${n} من ${ids.length} صوّتوا)</p><div class="cg" style="margin-top:12px">${keys.map(c=>`<button class="pick ${mine===c?"on":""}" data-act="ckv" data-i="${c}">${CI[c]||""} ${c}<span class="vv">${(vs[c]||[]).map(v=>`<i>${avatar(players[v].av,20)}</i>`).join("")}</span></button>`).join("")}</div>${h?(top?`<button data-act="cat" data-i="${top}">ابدأ ${CI[top]||""} ${top} 🎯</button>`:'<p class="mut">مستنيين حد يصوّت...</p>')+'<button class="alt" data-act="cat" data-i="rnd">🎲 عشوائي</button>':'<p class="mut">الهوست هو اللي بيبدأ بعد التصويت</p>'}</div>`;
 }
 const qOrd=()=>{const o=(room.order&&room.order.length?room.order:Object.keys(players).filter(i=>i!==room.shaib));return o.filter(i=>players[i]&&i!==room.shaib)};
 function qaView(){
   const ord=qOrd(),qt=room.qt||0,ak=ord.length?ord[qt%ord.length]:null,me=uid===room.shaib,mine=ak===uid;
   const who=i=>`<span class="pn">${avatar(players[i].av,40)}${pn(i)}</span>`;
-  const banner=ak?`<div class="askb">${who(ak)}<b>${mine?"دورك تسأل الشايب":"دوره يسأل الشايب"}</b></div>`:"";
-  const btns=me&&ak?`<div class="qbtns"><button class="yes" data-act="sa" data-i="1:${qt}">آه ✅</button><button class="no" data-act="sa" data-i="0:${qt}">لأ ❌</button></div>`:"";
-  const ql=(room.ql||[]).filter(x=>players[x.i]);
-  const log=ql.length?`<div class="card qlog"><div class="role" style="font-size:16px">📜 الأسئلة بالترتيب</div>${ql.map((x,k)=>`<div class="row"><span>${k+1}. ${nm(x.i)}</span><b class="${x.a?"ya":"la"}">${x.a?"آه":"لأ"}</b></div>`).join("")}</div>`:"";
-  return {banner,btns,log};
+  const banner=ak?`<div class="askb sm">${who(ak)}<b>${mine?"دورك تسأل الشايب":"دوره يسأل الشايب"}</b></div>`:"";
+  const btns=me&&ak?`<div class="qbtns"><button class="yes" data-act="sa" data-i="1:${qt}">آه ✅ وكمّل للي بعده</button><button class="no" data-act="sa" data-i="0:${qt}">لأ ❌ وكمّل للي بعده</button></div>`:"";
+  const ql=(room.ql||[]).filter(x=>players[x.i]),st=Math.max(0,ql.length-8);
+  const rows=ql.slice(st).map((x,k)=>`<div class="row"><span class="pn">${st+k+1}. ${avatar(players[x.i].av,20)}${pn(x.i)}</span><b class="${x.a?"ya":"la"}">${x.a?"آه":"لأ"}</b></div>`).join("");
+  const box=`<div class="qbox"><div class="qh">👴 إجابات الشايب</div>${rows||'<p class="mut">لسه مفيش أسئلة</p>'}</div>`;
+  return {top:`<div class="qtop">${box}${banner}</div>`,btns,ak};
 }
 function barraPlay(){
   const os=room.os||{},isO=!!os[uid],kn=room.mode==="known",bl=isO&&!kn,ord=(room.order||[]).filter(i=>players[i]);
@@ -694,9 +698,9 @@ function render(){
     const me=uid===room.mal?"mal":uid===room.shaib?"shaib":"cit";
     const info={mal:["إنت المَلَكَّع 😈","استخبّى وسط المواطنين ووجّه الأسئلة من غير ما يتقفش"],shaib:["إنت الشايب 👴","جاوب بآه أو لأ بس"],cit:["إنت مواطن 🙂","اسأل الشايب أسئلة آه أو لأ عشان توصل للكلمة"]}[me];
     const qa=qaView();
-    h=`${qa.banner}${me==="shaib"?qa.btns:""}<div class="card"><div class="role">${info[0]}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>
+    h=`${qa.top}${me==="shaib"?qa.btns:""}<div class="card"><div class="role">${info[0]}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>
     ${me==="cit"?'<div class="word">؟؟؟</div>':`<p class="mut">الكلمة السرية</p><div class="word">${esc(room.word)}</div>`}</div>
-    ${qa.log}<div class="card">${scene(ids.filter(i=>i!==room.shaib))}</div><div class="card"><div id="timer">3:00</div></div>
+    <div class="card">${scene(ids.filter(i=>i!==room.shaib),qa.ak)}</div><div class="card"><div id="timer">3:00</div></div>
     ${isHost()?'<button data-act="got">الكلمة اتجابت ✅</button><button class="alt" data-act="tm">الوقت خلص</button>':""}`;
   }else if(p==="vote"){
     const mine=players[uid]&&players[uid].voteRound===room.rid?players[uid].vote:null;
@@ -1231,6 +1235,18 @@ const JEO_X=[
 ["مين مؤسس شركة أمازون؟|جيف بيزوس","إيه اختصار HTML؟|لغة ترميز النص الفائق (HyperText Markup Language)","أنهي سنة اتأسست شركة أبل؟|1976","إيه اسم نظام التشغيل مفتوح المصدر اللي رمزه بطريق؟|لينكس","إيه الشركة اللي بتصنع كروت الشاشة RTX؟|إنفيديا"]]
 ];
 JEO.forEach((c,i)=>JEO_X[i].forEach((a,l)=>c[l+1].push(...a)));
+const JEO_N=[
+["أعلام",["إيه الشكل اللي في نص علم كندا؟|ورقة القيقب","علم أنهي دولة فيه دايرة حمرا كبيرة على خلفية بيضا؟|اليابان","إيه الشجرة اللي على علم لبنان؟|الأرز"],["علم أنهي دولة آسيوية فيه تنين أبيض؟|بوتان","علم أنهي دولة هو الوحيد اللي مش مربع ولا مستطيل وشكله مثلثين فوق بعض؟|نيبال","علم أنهي دولة فيه نص أخضر ونص أبيض وهلال ونجمة حمرا في النص؟|الجزائر"],["علم أنهي دولة أفريقية فيه بندقية كلاشينكوف؟|موزمبيق","علم أنهي دولة فيه خطوط أحمر وذهبي وأخضر ونجمة سودا؟|غانا","علم أنهي دولة فيه نجمة خماسية خضرا على خلفية حمرا؟|المغرب"]],
+["كارتون",["إيه اسم القط اللي بيجري ورا الفار جيري؟|توم","إيه اسم الأميرة اللي عندها قوة الثلج في فروزن؟|إلسا","إيه اسم السمكة البرتقالي التايهة في فيلم Finding Nemo؟|نيمو"],["إيه اسم الحمار الثرثار صاحب شريك؟|دونكي","إيه اسم الفأر الطباخ في فيلم راتاتوي؟|ريمي","إيه اسم الخنزير البري صاحب سيمبا؟|بومبا"],["أنهي استوديو عمل فيلم شريك؟|دريم ووركس","إيه أول فيلم كارتون طويل ملون من ديزني سنة 1937؟|سنو وايت والأقزام السبعة","إيه اسم الكلب في فيلم Up؟|دَج"]],
+["هجوم العمالقة",["إيه اسم البطل اللي بيحلم يبيد العمالقة؟|إيرين ييجر","إيه اسم الجندي القصير الأقوى في فيلق الاستطلاع؟|ليفاي","إيه أسماء الأسوار التلاتة؟|ماريا وروز وسينا"],["مين اللي كان بيحرك العملاق المدرع؟|راينر براون","إيه اسم البنت اللي بتحب البطاطس في الأنمي؟|ساشا براوس","إيه اسم قائد فيلق الاستطلاع المشهور بخطبه الحماسية؟|إروين سميث"],["مين اللي كتب مانجا هجوم العمالقة؟|هاجيمي إيساياما","إيه اسم أخو إيرين من أبوه صاحب العملاق القرد؟|زيك ييجر","أنهي استوديو عمل الموسم الأخير من الأنمي؟|ماببا"]],
+["ريد ديد ريديمشن 2",["إيه اسم البطل الرئيسي في ريد ديد ريديمشن 2؟|آرثر مورجان","إيه اسم زعيم العصابة؟|داتش فان دير ليند","أنهي شركة عملت اللعبة؟|روكستار"],["إيه اسم المدينة الكبيرة اللي شبه نيو أورلينز؟|سان دوني","إيه اسم اللي بيخون العصابة؟|مايكا بيل","مين طباخ العصابة؟|بيرسون"],["إيه المرض اللي بيصيب آرثر؟|السل","إيه اسم الجزيرة الكاريبية اللي العصابة بتروحها؟|جوارما","إيه اسم وكالة التحري اللي بتطارد العصابة؟|بينكرتون"]],
+["جراند ثفت أوتو",["إيه اسم المدينة الخيالية في GTA 5؟|لوس سانتوس","كام شخصية بتتحكم فيها في GTA 5؟|3","إيه اسم بطل GTA سان أندرياس؟|سي جي"],["إيه اسم بطل GTA 4؟|نيكو بيليك","إيه اسم المدينة الشبيهة بلاس فيجاس في سان أندرياس؟|لاس فنتوراس","إيه اسم بطل GTA فايس سيتي؟|تومي فيرسيتي"],["إيه اسم الصاحب المقرب لفرانكلين في GTA 5؟|لامار","إيه اسم الشركة الأم لروكستار؟|تيك تو","أنهي سنة نزلت GTA 5؟|2013"]],
+["ألعاب مشهورة",["إيه اللعبة اللي فيها ستيف وأليكس والكريبر؟|ماين كرافت","إيه اللعبة اللي من إيبيك جيمز وفيها باتل رويال وبناء؟|فورتنايت","إيه اللعبة اللي بتمسك فيها بوكيمون في الشارع بالموبايل؟|بوكيمون جو"],["إيه اسم البطل في لعبة جود أوف وور؟|كريتوس","إيه اسم البنت اللي مع جويل في The Last of Us؟|إيلي","إيه اسم الخريطة الأشهر في ببجي؟|إيرانجل"],["إيه اسم ابن كريتوس في جود أوف وور 2018؟|أتريوس","إيه الشركة اللي عملت The Last of Us؟|نوتي دوج","إيه اسم التنين الرئيسي في لعبة سكايريم؟|ألدوين"]],
+["كرتون نتورك",["إيه اسم الولد اللي ساعة الأومنيتريكس بتحوله لكائنات فضائية؟|بن تن","إيه اسم الكرتون اللي فيه بلوسم وبابلز وباتركب؟|فتيات القوة الخارقة","إيه اسم الكرتون عن الولد العبقري صاحب المعمل السري؟|معمل ديكستر"],["إيه اسم الكرتون اللي فيه فين وجيك الكلب؟|وقت المغامرة","إيه اسم المدينة اللي بتحميها الفتيات الخارقات؟|تاونسفيل","إيه اسم ابنة عم بن تن؟|جوين"],["إيه اسم الشرير القرد في فتيات القوة الخارقة؟|موجو جوجو","إيه اسم جد بن تن؟|ماكس","إيه اسم السمكة صاحب جامبول في العالم المذهل لجامبول؟|داروين"]],
+["سبيستون",["إيه اسم لاعب الكورة الأشهر في أنمي سبيستون؟|كابتن ماجد","إيه اسم الأنمي عن المحقق الصغير اللي جسمه اتصغر؟|المحقق كونان","إيه اسم الأنمي عن النينجا الشقر؟|ناروتو"],["إيه اسم صديقة كونان اللي بيخبي عليها هويته؟|ران","إيه اسم الأنمي اللي لوفي فيه بيحلم يبقى ملك القراصنة؟|ون بيس","إيه اسم بطل أنمي دراجون بول؟|جوكو"],["مين مبدع مانجا المحقق كونان؟|جوشو أوياما","إيه الاسم الياباني الأصلي لكابتن ماجد؟|تسوباسا أوزورا","مين مبدع دراجون بول؟|أكيرا تورياما"]],
+["أغاني",["مين المطرب اللي غنى نور العين؟|عمرو دياب","مين الست اللي غنت أنت عمري؟|أم كلثوم","مين غنت ست الحبايب؟|فايزة أحمد"],["كمّل اسم أغنية أم كلثوم: «ألف ليلة و...»؟|ليلة","مين غنى أغنية Billie Jean؟|مايكل جاكسون","مين المطرب التاني في أغنية Despacito مع لويس فونسي؟|دادي يانكي"],["كمّل اسم أغنية عبد الحليم: «قارئة ...»؟|الفنجان","أنهي فرقة غنت Hotel California؟|إيجلز","أغنية Let It Go من أنهي فيلم؟|فروزن"]]
+];
+JEO.push(...JEO_N);
 const JE=()=>room.fs||{};
 let jLock="";
 let jTi=null;
@@ -1244,7 +1260,7 @@ function jTimerSetup(){clearInterval(jTi);const f=JE();
     if(t)t.textContent=stage===2?"⏰ الوقت خلص":stage===1?"🏴‍☠️ فرصة السرقة لـ "+N(o):N(g.at)+(g.sp?" بيجاوب (سرقة)":" بيجاوب");
     if(last>=0&&stage>last)sfx.play("alert");last=stage};
   tick();jTi=setInterval(tick,500)}
-const JEI=["🎮","⚽","💡","🏛️","🌍","🍔","🎬","🔬","🐾","🇪🇬","🎵","💻"];
+const JEI=["🎮","⚽","💡","🏛️","🌍","🍔","🎬","🔬","🐾","🇪🇬","🎵","💻","🚩","🐭","⚔️","🤠","🚗","🕹️","📺","🚀","🎤"];
 const JEC=[["#7c5cff","#3b2bbf"],["#2eb872","#0e7a45"],["#ffb703","#e07a00"],["#c08457","#7a4a23"],["#2f80ed","#1b4fa8"],["#ff6a2b","#c93f0a"],["#e63946","#8f1d2a"],["#12a38f","#087665"],["#8bd450","#4a8f1a"],["#d4a017","#8a6500"],["#ff5fa2","#b82a6a"],["#4aa3ff","#2a5fb8"]];
 function jBoard(sel){
   let h={};try{h=JSON.parse(LS("mk_jeo")||"{}")}catch(e){}
@@ -1363,7 +1379,7 @@ const sfx=(()=>{
     bottle:()=>{W(0,.85,350,2400,.08);[0,.08,.17,.28,.42,.6,.82].forEach(t=>V(96,t,{d:.05,g:.04,p:[[1,1]]}));V(88,.92,{d:.35,g:.1})}
   };
   const QUIET=new Set(["freveal","fbuzz","tg","fx","fduelx","cat","fpickq","fchoose","go","fgo","nx","fnext","got","tm","pickg","skip","end"]);
-  const SEL=new Set(["vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv","dvote","dfj","iqc","iqv"]);
+  const SEL=new Set(["ckv","sa","vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv","dvote","dfj","iqc","iqv"]);
   const sync=()=>{if(master)master.gain.setTargetAtTime(lvl(),ctx.currentTime,.02)};
   return{
     play(n,a){if(muted||!vol)return;if(!mk())return;if(ctx.state==="suspended")ctx.resume();const t=performance.now();if(last[n]&&t-last[n]<70)return;last[n]=t;try{SND[n](a)}catch(e){}},
