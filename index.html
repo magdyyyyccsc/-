@@ -268,6 +268,43 @@ body.jw .jtv{display:none}
 .jtmr b{font-size:44px;font-variant-numeric:tabular-nums;line-height:1.1}
 .jtmr small{font-weight:800;font-size:14px}
 .jtmr.a{background:linear-gradient(135deg,#2f6fe0,#4aa3ff)}.jtmr.b{background:linear-gradient(135deg,#d63a3a,#ff6a6a)}.jtmr.y{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1b1b1b}
+
+/* ===== Podium ===== */
+.pdm{position:relative;overflow:hidden;border-radius:22px;border:3px solid #000;box-shadow:0 5px 0 #000;background:radial-gradient(120% 80% at 50% 25%,#34295e,#171424);padding:14px 6px 0;margin-bottom:14px;direction:ltr}
+.pdm svg{background:var(--acc2);border-radius:50%}
+.pdt{position:relative;z-index:3;text-align:center;font-weight:900;font-size:22px;direction:rtl;margin-bottom:8px}
+.pdcf{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.pdcf i,.pdb i{position:absolute;display:block;width:7px;height:12px;border-radius:2px;opacity:0}
+.pdcf i{top:-16px;animation:pdfall var(--du) linear var(--de) infinite}
+@keyframes pdfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(420px) rotate(var(--r))}}
+.pdrow{position:relative;z-index:2;display:grid;grid-template-columns:repeat(var(--n,3),1fr);align-items:end;gap:6px}
+.pdcol{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pdpp{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding-bottom:6px;direction:rtl}
+.pdm1{display:flex;flex-direction:column;align-items:center}
+.pdn{font-size:12px;font-weight:800;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;color:#f6f1e7}
+.pdl{flex:0 0 100%;text-align:center;color:#ffd23f}
+.pdst{position:relative;z-index:2;width:100%;border:3px solid #000;border-bottom:0;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:6px;font-weight:900;color:#1b1b1b;transform-origin:bottom;animation:pdrise .7s cubic-bezier(.3,1.3,.5,1) var(--de,0s) both}
+.pdst .md{font-size:24px;line-height:1.1}.pdst b{font-size:18px}
+.pdst.g{height:104px;background:linear-gradient(#ffe27a,#e0a800)}
+.pdst.s{height:76px;background:linear-gradient(#e8edf3,#9aa5b1)}
+.pdst.b{height:56px;background:linear-gradient(#e0a370,#a5662f)}
+@keyframes pdrise{from{transform:scaleY(0)}}
+.pdw .pdm1 svg{animation:pdgl 1.6s ease-in-out infinite}
+@keyframes pdgl{0%,100%{box-shadow:0 0 0 3px #ffd23f,0 0 16px 5px rgba(255,210,63,.75);filter:drop-shadow(0 0 6px #ffd23f)}50%{box-shadow:0 0 0 4px #fff3b0,0 0 34px 14px rgba(255,210,63,.95);filter:drop-shadow(0 0 14px #ffd23f)}}
+.pdw .pdst.g{box-shadow:0 0 24px 4px rgba(255,210,63,.65)}
+.pdcr{position:relative;z-index:2;font-size:26px;line-height:1;animation:fl 2s ease-in-out infinite}
+.pdray{position:absolute;left:50%;top:-100px;width:340px;height:340px;margin-left:-170px;z-index:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.32) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:pdspin 14s linear infinite;pointer-events:none}
+@keyframes pdspin{to{transform:rotate(360deg)}}
+.pdb{position:absolute;left:50%;top:72px;width:0;height:0;z-index:0;pointer-events:none}
+.pdb i{left:0;top:0;animation:pdburst 2.6s cubic-bezier(.15,.8,.3,1) var(--de) infinite}
+@keyframes pdburst{0%{opacity:0;transform:translate(0,0) scale(.4)}6%{opacity:1}45%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(calc(var(--x)*1.15),calc(var(--y) + 190px)) rotate(calc(var(--r)*2))}}
+.pdg{position:relative;z-index:2;margin:0 -6px;padding:8px 8px 12px;background:linear-gradient(#5b4a3a,#3b2f25);border-top:3px solid #000;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;direction:rtl;min-height:22px}
+.pdfh{flex:0 0 100%;text-align:center;font-size:11px;font-weight:800;color:#d9c3a5}
+.pdfl{display:flex;flex-direction:column;align-items:center;max-width:78px}
+.pdfl small{font-size:10px;color:#ffd9b0}
+.pdlie{position:relative;width:50px;height:50px;display:grid;place-items:center;transform:rotate(var(--rot,80deg))}
+.pdz{position:absolute;top:-8px;right:-4px;font-size:14px;animation:fl 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pdcf i,.pdb i{display:none}}
 </style>
 </head>
 <body>
@@ -710,13 +747,13 @@ function render(){
     <p class="mut">${ids.filter(i=>players[i].voteRound===room.rid).length} من ${ids.length} صوّتوا</p>`;
   }else if(p==="result"){
     const r=room.result||{},last=room.round>=RN();
-    const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
+    const rank=Object.entries(room.scores||{}).filter(([i])=>players[i]).sort((x,y)=>y[1]-x[1]);
     if(room.game==="feud"||room.game==="jeo"||(room.game==="draw"&&S("mode")!=="ffa")){const sc=room.scores||{},w=sc.a===sc.b?"تعادل 🤝":sc.a>sc.b?"🔵 الفريق الأزرق كسب! 🏆":"🔴 الفريق الأحمر كسب! 🏆";
-      h=`<div class="card"><div class="role">${w}</div><div class="sc2"><div class="a">🔵 ${sc.a||0}</div><div class="b">🔴 ${sc.b||0}</div></div></div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>');
+      h=podiumT(sc,w)+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>');
     }else if(room.game==="draw"||room.game==="iqna"||room.game==="malghoom"){h=drRank()}else
     h=`${room.game==="barra"?barraRes(r):`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
     <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>`}
-    <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
+    ${last?podium(rank):`<div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>`}
     ${isHost()?`<button data-act="nx">${last?"لعبة جديدة":"الجولة الجاية"}</button>`:`<p class="mut">${last?"خلصت اللعبة! 🏆":"مستنيين الجولة الجاية..."}</p>`}`;
   }
   const bar=`<div class="bar"><button class="ic r" data-act="ask" title="اطلع">🚪</button><b>أوضة ${code}</b>${isHost()?'<button class="ic l" data-act="hp" title="تحكّم">👑</button>':""}</div>`;
@@ -1064,8 +1101,28 @@ function drFView(){
   const win=f.res==="win";
   return sb+who+board+`<div class="card"><div class="drres ${win?"":"no"}"><span class="pt">${win?"+"+f.pts:"0"}</span>${esc(f.msg||"")}</div><p class="mut">الكلمة كانت: <b>${esc(f.w)}</b></p>${win?`<div class="cf">${Array.from({length:14},(_,k)=>`<i style="--x:${k*7}%;animation-delay:${(k%5)*.12}s">${"🎉✨🎊⭐"[k%4]}</i>`).join("")}</div>`:""}</div>`+((isD||isHost())?`<button data-act="dnext">${room.round>=RN()?"النتيجة النهائية 🏆":"الدور الجاي ←"}</button>`:'<p class="mut">مستنيين الدور الجاي...</p>');
 }
+/* ===== منصة التتويج ===== */
+const PDC=["#ffd23f","#ff5fa2","#4aa3ff","#2eb872","#ff7a45","#a77bff","#ffffff","#ff4d4d"];
+const pdR=(a,b)=>a+Math.random()*(b-a);
+function pdFall(){let h="";for(let k=0;k<30;k++)h+=`<i style="left:${pdR(0,100).toFixed(1)}%;background:${PDC[k%PDC.length]};--du:${pdR(2.6,4.6).toFixed(2)}s;--de:${pdR(0,3.5).toFixed(2)}s;--r:${Math.floor(pdR(180,720))}deg"></i>`;return `<div class="pdcf">${h}</div>`}
+function pdBurst(){let h="";for(let k=0;k<26;k++){const a=pdR(-170,-10)*Math.PI/180,d=pdR(70,190);h+=`<i style="background:${PDC[k%PDC.length]};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;--r:${Math.floor(pdR(-360,360))}deg;--de:${((k%4)*.06).toFixed(2)}s"></i>`}return `<div class="pdb">${h}</div>`}
+function pdCol(c){
+  const ppl=c.ids.map(i=>`<div class="pdm1">${avatar(players[i].av,c.sz)}<span class="pdn">${pn(i)}</span></div>`).join("");
+  return `<div class="pdcol${c.w?" pdw":""}">${c.w?'<div class="pdray"></div>'+pdBurst()+'<div class="pdcr">👑</div>':""}<div class="pdpp">${ppl}${c.label?`<span class="pdn pdl">${c.label}</span>`:""}</div><div class="pdst ${c.cls}" style="--de:${c.de}s"><span class="md">${c.medal}</span><b>${c.sc}</b></div></div>`}
+function pdWrap(title,cols,floor){
+  return `<div class="pdm"><div class="pdt">${title}</div>${pdFall()}<div class="pdrow" style="--n:${cols.length}">${cols.map(c=>c?pdCol(c):'<div class="pdcol"></div>').join("")}</div><div class="pdg">${floor.length?'<div class="pdfh">😵 على الأرض</div>':""}${floor.map(([i,s],k)=>`<div class="pdfl"><div class="pdlie" style="--rot:${k%2?-80:80}deg">${avatar(players[i].av,44)}<span class="pdz">💫</span></div><span class="pdn">${pn(i)}</span><small>${k+4}. · ${s}</small></div>`).join("")}</div></div>`}
+function podium(rank){
+  rank=rank.filter(([i])=>players[i]);if(!rank.length)return"";
+  const M=[["g","🥇",84,.35],["s","🥈",62,.15],["b","🥉",62,0]];
+  const mk=k=>rank[k]?{ids:[rank[k][0]],cls:M[k][0],medal:M[k][1],sc:rank[k][1],sz:M[k][2],w:k===0,de:M[k][3]}:null;
+  return pdWrap("🏆 "+pn(rank[0][0])+" كسب!",[mk(1),mk(0),mk(2)],rank.slice(3))}
+function podiumT(sc,title){
+  const a=sc.a||0,b=sc.b||0,mem=t=>feMembers(t).filter(i=>players[i]),nmT=t=>t==="a"?"🔵 الأزرق":"🔴 الأحمر";
+  const T=(t,cls,medal,w)=>({ids:mem(t),label:nmT(t),cls,medal,sc:t==="a"?a:b,sz:mem(t).length>3?34:46,w,de:cls==="g"?.35:.15});
+  const cols=a===b?[T("a","g","🥇",1),T("b","g","🥇",1)]:(a>b?[T("b","s","🥈",0),T("a","g","🥇",1)]:[T("a","s","🥈",0),T("b","g","🥇",1)]);
+  return pdWrap(title,cols,[])}
 function drRank(){const rank=Object.entries(room.scores||{}).filter(([i])=>players[i]).sort((x,y)=>y[1]-x[1]);
-  return `<div class="card"><div class="role">🏆 ${rank.length?pn(rank[0][0])+" كسب!":""}</div>${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>`+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>')}
+  return podium(rank)+(isHost()?'<button data-act="nx">لعبة جديدة</button>':'<p class="mut">خلصت اللعبة! 🏆</p>')}
 const hsTeam=()=>room.game==="feud"||room.game==="jeo"||(room.game==="draw"&&S("mode")!=="ffa");
 function hostScores(){const p=room.phase;if(["pick","lobby","teams","jcp"].includes(p))return"";const team=hsTeam(),step=room.game==="jeo"?100:room.game==="draw"?10:1,live=team&&p!=="result"&&room.fs?room.fs.sc||{}:room.scores||{};
   const row=(k,l)=>`<div class="row"><span>${l} <b>${live[k]||0}</b></span><span><button class="alt sm" data-act="adj" data-i="${k}:${-step}">−</button> <button class="alt sm" data-act="adj" data-i="${k}:${step}">+</button></span></div>`;
