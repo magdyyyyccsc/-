@@ -101,15 +101,15 @@ function render(){
     const me=uid===room.mal?"mal":uid===room.shaib?"shaib":"cit";
     const info={mal:["إنت المَلَكَّع 😈","استخبّى وسط المواطنين ووجّه الأسئلة من غير ما يتقفش"],shaib:["إنت الشايب 👴","جاوب بآه أو لأ بس"],cit:["إنت مواطن 🙂","اسأل الشايب أسئلة آه أو لأ عشان توصل للكلمة"]}[me];
     a.innerHTML=`<div class="card"><div class="role">${info[0]}</div><p class="mut">${info[1]}</p>
-    ${me==="cit"?'<div class="word">؟؟؟</div>':`<p class="mut">الكلمة السرية</p><div class="word">${esc(room.word)}</div>`}</div>
+    ${me==="cit"?`<p class="role">👴 الشايب هو: ${nm(room.shaib)}</p><div class="word">؟؟؟</div>`:`<p class="mut">الكلمة السرية</p><div class="word">${esc(room.word)}</div>`}</div>
     <div class="card"><div id="timer">3:00</div></div>
-    ${isHost()?'<button id="got">الكلمة اتجابت ✅</button><button class="alt" id="skip">خلّصنا الوقت، يلا نصوّت</button>':""}`;
-    const tick=()=>{const l=Math.max(0,Math.ceil((room.endAt-Date.now())/1000));$("#timer").textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()){clearInterval(timerId);toVote(false)}};
+    ${isHost()?'<button id="got">الكلمة اتجابت ✅</button><button class="alt" id="skip">الوقت خلص</button>':""}`;
+    const tick=()=>{const l=Math.max(0,Math.ceil((room.endAt-Date.now())/1000));$("#timer").textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()){clearInterval(timerId);timeUp()}};
     tick();timerId=setInterval(tick,500);
-    if(isHost()){$("#got").onclick=()=>toVote(true);$("#skip").onclick=()=>toVote(false)}
+    if(isHost()){$("#got").onclick=()=>toVote(true);$("#skip").onclick=()=>timeUp()}
   }else if(p==="vote"){
     const mine=players[uid]&&players[uid].voteRound===room.round?players[uid].vote:null;
-    a.innerHTML=`<div class="card"><div class="role">مين المَلَكَّع؟ 🤔</div><p class="mut">${room.guessed?"الكلمة اتجابت، بس لسه ممكن يفلت":"الوقت خلص"}</p>
+    a.innerHTML=`<div class="card"><div class="role">مين المَلَكَّع؟ 🤔</div><p class="mut">الكلمة اتجابت، بس لسه ممكن يفلت</p>
     ${ids.filter(i=>i!==uid).map(i=>`<button class="pick ${mine===i?"on":""}" data-i="${i}">${nm(i)}</button>`).join("")}</div>
     <p class="mut">${ids.filter(i=>players[i].voteRound===room.round).length} من ${ids.length} صوّتوا</p>`;
     a.querySelectorAll(".pick").forEach(b=>b.onclick=()=>pdoc(uid).update({vote:b.dataset.i,voteRound:room.round}));
@@ -117,19 +117,26 @@ function render(){
     const r=room.result||{},last=room.round>=ROUNDS;
     const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
     a.innerHTML=`<div class="card"><div class="role">المَلَكَّع كان: ${nm(room.mal)}</div><p class="mut">الشايب: ${nm(room.shaib)} · الكلمة: ${esc(room.word)}</p>
-    <p class="role">${r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>
+    <p class="role">${r.timeout?"الوقت خلص! المَلَكَّع اتكشف 🎉":r.caught?"اتقفش! 🎉":"فلت منكم 😈"}</p></div>
     <div class="card">${rank.map(([i,s],k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span><b>${s}</b></div>`).join("")}</div>
     ${isHost()?`<button id="nx">${last?"لعبة جديدة":"الجولة الجاية"}</button>`:`<p class="mut">${last?"خلصت اللعبة! 🏆":"مستنيين الجولة الجاية..."}</p>`}`;
     if(isHost())$("#nx").onclick=last?newGame:startRound;
   }
 }
 async function startRound(){
-  const ids=Object.keys(players),sh=[...ids].sort(()=>Math.random()-.5);
+  const ids=Object.keys(players),sh=[...ids];
+  for(let i=sh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
   const scores={...(room.scores||{})};ids.forEach(i=>{if(scores[i]==null)scores[i]=0});
   await rdoc().update({phase:"play",round:room.round+1,word:WORDS[Math.floor(Math.random()*WORDS.length)],mal:sh[0],shaib:sh[1],endAt:Date.now()+SECS*1000,guessed:false,scores,result:null});
 }
 async function newGame(){const s={};Object.keys(players).forEach(i=>s[i]=0);await rdoc().update({phase:"lobby",round:0,scores:s,result:null})}
 async function toVote(g){if(room.phase!=="play")return;await rdoc().update({phase:"vote",guessed:g})}
+async function timeUp(){
+  if(room.phase!=="play")return;
+  const sc={...(room.scores||{})};
+  Object.keys(players).forEach(i=>{sc[i]=(sc[i]||0)+(i===room.mal?0:1)});
+  await rdoc().update({phase:"result",scores:sc,result:{caught:true,timeout:true}});
+}
 async function hostCheck(){
   if(!isHost()||!room||room.phase!=="vote"||room._busy)return;
   const ids=Object.keys(players);
