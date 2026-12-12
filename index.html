@@ -92,12 +92,7 @@ button.alt{background:var(--acc2);color:var(--ink)}
 .hpop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:64px;width:min(300px,calc(100vw - 80px));max-height:calc(100vh - 30px);overflow-y:auto;z-index:20;margin:0;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cg .pick{margin:0;padding:12px}
 .st .pick{padding:10px}
-body.px{background:none!important}
-#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;image-rendering:pixelated;display:none;filter:brightness(.75)}body.px #bg{display:block}
-.stg{position:relative;margin-bottom:12px}.stg canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid #000;border-radius:12px;box-shadow:0 4px 0 #000;aspect-ratio:150/96}
-.tg{position:absolute;transform:translateX(-50%);font:700 11px Cairo,sans-serif;color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000;white-space:nowrap;pointer-events:none}.tg.me{color:#ffd23f}
-.pxa{image-rendering:pixelated;border-radius:22%;background:var(--acc2)}
-body.px .card{background:rgba(34,31,48,.95)}
+.stp{display:flex;align-items:center;gap:12px}.stp button{width:64px;margin:0}.stp b{flex:1;text-align:center;font-size:28px}
 </style>
 </head>
 <body>
@@ -196,7 +191,7 @@ function glasses(g){
   if(g===3)return `<rect x="32.5" y="39" width="17" height="12" rx="5" fill="${INK}"/><rect x="50.5" y="39" width="17" height="12" rx="5" fill="${INK}"/><path d="M36 42L40 42M54 42L58 42" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M49.5 43.5H50.5M32.5 42L29 41M67.5 42L71 41" fill="none" ${L} stroke-linecap="round"/>`;
   return "";
 }
-function avatarSvg(a,s){
+function avatar(a,s){
   a=toAv(a);const sk=SKINS[a.sk],hc=HAIRC[a.hc],m=TEE[a.sm],l=TEE[a.sl];
   const T="M14 104Q14 77 36 71L64 71Q86 77 86 104Z",CP=`<clipPath id="tc"><path d="${T}"/></clipPath>`;
   let tee=`<path d="${T}" fill="${m}"/>`;
@@ -227,7 +222,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 function init(){
   uid=LS("mk_uid");if(!uid){uid="u"+Math.random().toString(36).slice(2,10);LS("mk_uid",uid)}
   fb=getDatabase(initializeApp({databaseURL:DB_URL}));
-  name=LS("mk_name")||"";av=loadAv();theme=LS("mk_theme")||"px";applyTheme();
+  name=LS("mk_name")||"";av=loadAv();
   $("#app").onclick=e=>{const b=e.target.closest("[data-act]");if(b)act(b.dataset.act,b.dataset.i)};
   show();
 }
@@ -247,12 +242,11 @@ function profView(){
   if(tab===0)body=`<span class="lb">لون البشرة</span>${swatch("sk",SKINS,av.sk)}<span class="lb">تعابير الوش</span>${styleOpts("fc",8,av.fc)}<span class="lb">النضارة</span>${styleOpts("gl",4,av.gl)}`;
   else if(tab===1)body=`<span class="lb">قصّة الشعر</span>${styleOpts("hs",16,av.hs)}<span class="lb">لون الشعر</span>${swatch("hc",HAIRC,av.hc)}`;
   else body=`<span class="lb">شكل التيشيرت</span>${styleOpts("st",5,av.st)}<span class="lb">${av.st===1?"لون التيشيرت":"اللون الأساسي"}</span>${swatch("sm",TEE,av.sm)}${av.st!==1?`<span class="lb">${av.st===0||av.st===4?"اللون التاني":av.st===3?"لون النجمة":"لون الخطوط"}</span>${swatch("sl",TEE,av.sl)}`:""}`;
-  $("#app").innerHTML=`<div class="card"><div class="prev">${avatar(av,150)}</div><button class="alt" data-act="rnd">🎲 شكل عشوائي</button><label class="lb" for="n">اسمك</label><input id="n" maxlength="14" value="${esc(dn)}" placeholder="مثلاً: أحمد"><div class="tabs">${T.map((t,j)=>`<button class="pick ${j===tab?"on":""}" data-act="tab" data-i="${j}">${t}</button>`).join("")}</div>${body}<span class="lb">شكل الواجهة</span><div class="opts two"><button class="pick ${theme==="px"?"on":""}" data-act="theme" data-i="px">🌲 بيكسل</button><button class="pick ${theme!=="px"?"on":""}" data-act="theme" data-i="cl">✨ الكلاسيك</button></div><button data-act="save">تمام</button><p class="mut" id="err"></p></div>`;
+  $("#app").innerHTML=`<div class="card"><div class="prev">${avatar(av,150)}</div><button class="alt" data-act="rnd">🎲 شكل عشوائي</button><label class="lb" for="n">اسمك</label><input id="n" maxlength="14" value="${esc(dn)}" placeholder="مثلاً: أحمد"><div class="tabs">${T.map((t,j)=>`<button class="pick ${j===tab?"on":""}" data-act="tab" data-i="${j}">${t}</button>`).join("")}</div>${body}<button data-act="save">تمام</button><p class="mut" id="err"></p></div>`;
 }
 function act(a,i){
   if(a==="pause"||a==="skip"||a==="end")hp=false;
   if(a==="opt"){const[k,v]=i.split(":");if(k in DEF){if($("#n"))dn=$("#n").value;av={...av,[k]:+v};profView()}}
-  else if(a==="theme"){if($("#n"))dn=$("#n").value;theme=i;LS("mk_theme",i);applyTheme();profView()}
   else if(a==="tab"){if($("#n"))dn=$("#n").value;tab=+i;profView()}
   else if(a==="rnd"){if($("#n"))dn=$("#n").value;const r=n=>Math.floor(Math.random()*n);av={sk:r(8),hs:r(16),hc:r(12),sm:r(16),sl:r(16),st:r(5),fc:r(8),gl:Math.random()<.25?1+r(3):0};profView()}
   else if(a==="save"){const n=$("#n").value.trim();if(!n){$("#err").textContent="اكتب اسمك الأول";return}name=n;LS("mk_name",n);LS("mk_av",JSON.stringify(av));view="home";show()}
@@ -267,6 +261,8 @@ function act(a,i){
   else if(a==="copy"){try{navigator.clipboard.writeText(code)}catch(e){}const b=document.querySelector('[data-act="copy"]');if(b)b.textContent="اتنسخ ✅"}
   else if(a==="go")toCat();
   else if(a==="cat")startRound(i);
+  else if(a==="rn")rdoc().update({rounds:Math.min(10,Math.max(1,RN()+(+i)))});
+  else if(a==="guess")pdoc(uid).update({guess:i,guessRound:room.rid});
   else if(a==="set"){const[k,v]=i.split(":");if(["rounds","secs","mode","nout"].includes(k))rdoc().update({[k]:isNaN(+v)?v:+v})}
   else if(a==="got")toVote(true);
   else if(a==="tm")timeUp();
@@ -336,8 +332,8 @@ const toCat=()=>rdoc().update({phase:"cat",result:null,paused:false});
 const optRow=(l,k,vals,fmt,cls)=>`<span class="lb">${l}</span><div class="opts ${cls||""}">${vals.map(v=>`<button class="pick ${S(k)===v?"on":""}" data-act="set" data-i="${k}:${v}">${fmt(v)}</button>`).join("")}</div>`;
 function settings(){
   const g=room.game,m=S("mode");
-  if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")/60} دقيقة${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"معاه كلمة تانية"):""}</p></div>`;
-  return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+optRow("عدد الجولات","rounds",[3,4,6,8],v=>v)+optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د")+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"معاه كلمة تانية 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
+  if(!isHost())return `<div class="card"><div class="h">⚙️ الإعدادات</div><p class="mut">${RN()} جولات · ${S("secs")/60} دقيقة${g==="barra"?" · "+S("nout")+" برا السالفة · "+(m==="blind"?"عارف إنه برا":"الأطرش في الزفة"):""}</p></div>`;
+  return `<div class="card st"><div class="h">⚙️ الإعدادات</div>`+stepper()+optRow("وقت الجولة","secs",[60,120,180,300],v=>v/60+" د")+(g==="barra"?optRow("المود","mode",["blind","known"],v=>v==="blind"?"عارف إنه برا 🙋":"الأطرش في الزفة 🎭","two")+optRow("عدد اللي برا السالفة","nout",[1,2],v=>v):"")+`</div>`;
 }
 function catView(){
   const h=isHost();
@@ -345,70 +341,29 @@ function catView(){
 }
 function barraPlay(){
   const os=room.os||{},isO=!!os[uid],kn=room.mode==="known",bl=isO&&!kn,ord=(room.order||[]).filter(i=>players[i]);
-  return `<div class="card"><div class="role">${bl?"إنت برا السالفة 🤫":"الكلمة السرية"}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>${bl?'<div class="word">؟؟؟</div><p class="mut">مش عارف الكلمة. اسمع صحابك وتماشى معاهم من غير ما يتقفش</p>':`<div class="word">${esc(isO?room.word2:room.word)}</div><p class="mut">لمّح للكلمة من غير ما تقولها</p>`}<p class="mut">عدد اللي برا السالفة: ${Object.keys(os).length}</p></div>
+  return `<div class="card"><div class="role">${bl?"إنت برا السالفة 🤫":"الكلمة السرية"}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>${bl?'<div class="word">؟؟؟</div>':`<div class="word">${esc(isO?room.word2:room.word)}</div>`}<p class="mut">عدد اللي برا السالفة: ${Object.keys(os).length}</p></div>
+  <div class="card">${barraTable()}</div>
   <div class="card"><div class="h">الترتيب</div>${ord.map((i,k)=>`<div class="row"><span>${k+1}. ${nm(i)}</span></div>`).join("")}</div><div class="card"><div id="timer">3:00</div></div>
   ${isHost()?'<button data-act="got">ابدأ التصويت 🗳️</button>':""}`;
 }
-function barraRes(r){const os=room.os||{};return `<div class="card"><div class="role">برا السالفة: ${Object.keys(os).map(i=>nm(i)).join(" · ")}</div><p class="mut">الكلمة: ${esc(room.word)}${room.mode==="known"?" · كلمة اللي برا: "+esc(room.word2):""}</p><p class="role">${r.caught?"اتقفشوا! 🎉":"فلتوا منكم 😈"}</p></div>`}
+function barraRes(r){const os=room.os||{},bl=room.mode==="blind";return `<div class="card"><div class="role">برا السالفة: ${Object.keys(os).map(i=>nm(i)).join(" · ")}</div><p class="mut">الكلمة: ${esc(room.word)}${room.mode==="known"?" · كلمة اللي برا: "+esc(room.word2):""}</p>${`<p class="mut">${Object.keys(os).map(o=>nm(o)+" خمّن: "+esc((players[o]&&players[o].guess)||"—")+(r.g&&r.g[o]?" ✅":" ❌")).join("<br>")}</p>`}<p class="role">${r.caught?"اتقفشوا! 🎉":"فلتوا منكم 😈"}</p></div>`}
+function guessCard(){if(room.game!=="barra")return"";const kn=room.mode==="known";if(!kn&&!(room.os&&room.os[uid]))return"";
+  const me=players[uid]&&players[uid].guessRound===room.rid?players[uid].guess:null;
+  return `<div class="card"><div class="h">${kn?"اختار كلمة الجولة":"🤫 خمّن الكلمة"}</div><div class="opts two">${(room.opts||[]).map(w=>`<button class="pick ${me===w?"on":""}" data-act="guess" data-i="${esc(w)}">${esc(w)}</button>`).join("")}</div></div>`}
+const selfOK=()=>room.game==="barra"&&room.mode==="known";
+const selfBox=()=>selfOK()?"":`<div class="vc me" style="aspect-ratio:auto;flex-direction:row;gap:10px;justify-content:center;margin-bottom:10px;padding:8px">${avatar(players[uid].av,48)}<span class="nmv">${pn(uid)} (إنت)</span></div>`;
+function barraTable(){const ids=Object.keys(players).filter(i=>players[i]),n=ids.length;
+  return `<div class="table"><div class="rug"></div><div class="seat mid"><div class="nmv">📂<br>${esc(room.cat||"")}</div></div>${ids.map((id,k)=>{const a=2*Math.PI*k/n-Math.PI/2;return `<div class="seat" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${avatar(players[id].av,52)}<div class="nmv${id===uid?" me":""}">${pn(id)}</div></div>`}).join("")}</div>`}
 async function barraScore(ids){
-  const sc={...(room.scores||{})},os=room.os||{},cit=ids.filter(i=>!os[i]);let hit=0;
-  cit.forEach(i=>{if(os[players[i].vote]){sc[i]=(sc[i]||0)+2;hit++}});
-  Object.keys(os).forEach(o=>{sc[o]=(sc[o]||0)+cit.length-hit});
-  await rdoc().update({phase:"result",scores:sc,result:{caught:hit>cit.length/2}});
+  const sc={...(room.scores||{})},os=room.os||{},cit=ids.filter(i=>!os[i]),bl=room.mode==="blind",g={};let all=true;
+  Object.keys(os).forEach(o=>{if(!players[o])return;const v=cit.filter(i=>players[i].vote===o);
+    v.forEach(i=>sc[i]=(sc[i]||0)+1);
+    if(!bl&&players[o].vote===o)sc[o]=(sc[o]||0)+1;
+    if(v.length>cit.length/2){}else{all=false;sc[o]=(sc[o]||0)+cit.length-v.length}
+    if(players[o].guessRound===room.rid&&players[o].guess===room.word){g[o]=1;sc[o]=(sc[o]||0)+1}});
+  await rdoc().update({phase:"result",scores:sc,result:{caught:all,g}});
 }
-let theme="px",last=0;const t0=performance.now();
-const HX=[[1,0,1],[1,0,0],[2,0,0],[1,6,5],[2,2,3],[1,0,2],[0,0,4],[0,0,6],[1,4,0],[1,0,7],[1,0,8],[2,3,3],[0,0,9],[1,1,0],[2,0,10],[1,0,11]];
-const _sp={},_pu={};
-function spr(a){a=toAv(a);const k=JSON.stringify(a);if(_sp[k])return _sp[k];
-  const c=document.createElement("canvas");c.width=16;c.height=20;const x=c.getContext("2d"),r=(a,b,w,h,q)=>{x.fillStyle=q;x.fillRect(a,b,w,h)};
-  const sk=SKINS[a.sk],hc=HAIRC[a.hc],m=TEE[a.sm],l=TEE[a.sl],O="#1b1b1b",M="#7b2a2a",[tp,sd,ex]=HX[a.hs];
-  if(ex===5)r(2,3,12,11,hc);if(ex===7){r(1,5,2,5,hc);r(13,5,2,5,hc)}if(ex===8)r(12,4,3,6,hc);
-  r(4,16,8,3,"#3b3552");r(3,19,4,1,O);r(9,19,4,1,O);
-  r(1,11,14,5,O);r(2,12,12,4,a.st===0?l:m);
-  if(a.st===0)r(5,12,6,4,m);else if(a.st===2){r(2,13,12,1,l);r(2,15,12,1,l)}else if(a.st===3)r(7,13,2,2,l);else if(a.st===4)r(8,12,6,4,l);
-  r(7,11,2,1,sk);r(3,2,10,10,O);r(4,3,8,8,sk);
-  if(tp)r(3,2,10,tp+1,hc);if(sd){r(3,4,1,sd,hc);r(12,4,1,sd,hc)}
-  if(ex===1||ex===11)[[4,1],[6,0],[9,0],[11,1]].forEach(([u,v])=>r(u,v,1,ex===11?2:1,hc));
-  if(ex===2)r(6,0,4,2,hc);if(ex===3){r(2,1,12,3,hc);r(2,4,1,4,hc);r(13,4,1,4,hc)}if(ex===4)r(7,0,2,3,hc);if(ex===9)r(4,3,8,1,hc);if(ex===10)r(3,0,10,3,hc);
-  const E=[0,2,3,1,0,2,1,0][a.fc],Mo=[0,1,4,3,2,1,5,5][a.fc];
-  [6,9].forEach((u,i)=>{if(E===0||(E===3&&!i))r(u,6,1,2,O);else if(E===1){r(u-1,6,2,2,"#fff");r(u,6,1,2,O)}else r(u-1,7,2,1,O)});
-  if(Mo===0){r(6,9,4,1,O);r(5,8,1,1,O);r(10,8,1,1,O)}else if(Mo===1)r(6,9,4,2,M);else if(Mo===2)r(6,9,4,1,O);else if(Mo===3)r(7,9,2,2,M);else if(Mo===4){r(6,9,3,1,O);r(9,8,1,1,O)}else{r(6,9,4,1,O);r(7,10,2,1,"#ff6f91")}
-  if(a.gl===3)r(5,5,6,3,O);else if(a.gl)[6,9].forEach(u=>{r(u-1,5,3,1,O);r(u-1,8,3,1,O);r(u-1,6,1,2,O);r(u+1,6,1,2,O)});
-  return _sp[k]=c}
-function pxImg(a,s){const k=JSON.stringify(toAv(a));if(!_pu[k]){const c=document.createElement("canvas");c.width=c.height=16;c.getContext("2d").drawImage(spr(a),0,0);_pu[k]=c.toDataURL()}return `<img class="pxa" src="${_pu[k]}" width="${s}" height="${s}" alt="">`}
-function avatar(a,s){return theme==="px"?pxImg(a,s):avatarSvg(a,s)}
-const mk=n=>()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function build(W,H){const R=mk(11),gy=Math.floor(H*.6),far=[],mid=[],gr=[];
-  for(let x=-5;x<W+8;x+=8+R()*7)far.push([x|0,gy-6-R()*H*.22|0,5+R()*4|0]);
-  for(let x=-4;x<W+10;x+=20+R()*16)mid.push([x|0,gy-H*.42-R()*H*.12|0,3+(R()*2|0),R()*6]);
-  for(let i=0;i<W*H/60;i++)gr.push([R()*W|0,gy+R()*(H*.26)|0,R()<.5]);
-  return{gy,far,mid,gr,wy:Math.floor(H*.86),ff:Array.from({length:10},()=>[R()*W,R()*gy,R()*6])}}
-const seats=(n,W,H)=>Array.from({length:n},(_,k)=>{const a=Math.PI/2+2*Math.PI*k/n;return{x:W/2+W*.3*Math.cos(a),y:H*.67+H*.11*Math.sin(a)+6}});
-function frame(c,t,wp){
-  const x=c.getContext("2d"),W=c.width,H=c.height,s=c._s||(c._s=build(W,H)),gy=s.gy,wy=s.wy;
-  const r=(a,b,w,h,q)=>{x.fillStyle=q;x.fillRect(a|0,b|0,w,h)},disk=(cx,cy,rad,q)=>{x.fillStyle=q;for(let d=-rad;d<=rad;d++){const w=Math.floor(Math.sqrt(rad*rad-d*d));x.fillRect(cx-w|0,cy+d|0,2*w+1,1)}};
-  for(let y=0;y<gy;y+=3)r(0,y,W,3,y<gy*.3?"#c99ab0":y<gy*.6?"#e4b9a6":"#f0cfa8");
-  s.far.forEach(([a,tp,w])=>{r(a,tp,w,gy-tp,"#a97d9e");disk(a+w/2,tp,w*.9,"#b98aa8")});
-  s.mid.forEach(([a,tp,w,ph])=>{const sw=Math.round(Math.sin(t*.7+ph)*1.3);r(a,tp+8,w,gy-tp-8,"#7a3b3b");r(a+w-1,tp+8,1,gy-tp-8,"#5a2a33");
-    [[0,0,11,"#2f7a4a"],[-8,6,8,"#2f7a4a"],[8,7,8,"#3f9a52"],[-2,-6,8,"#4aa35a"],[3,2,6,"#8cc43c"]].forEach(([dx,dy,q,col])=>disk(a+w/2+dx+sw,tp+dy+6,q,col))});
-  r(0,gy,W,H-gy,"#3f8a3e");s.gr.forEach(([a,b,l])=>r(a,b,1,2,l?"#69b04a":"#2d6a34"));
-  r(0,wy-4,W,4,"#7a3b3b");r(0,wy-4,W,1,"#5a2a33");r(0,wy,W,H-wy,"#2f5d5a");
-  for(let i=0;i<9;i++)r((t*4+i*19)%(W+12)-6,wy+1+(i*5)%Math.max(1,H-wy-1),6+i%3*3,1,"#7fb7ae");
-  [.12,.7].forEach((p,i)=>r(W*p,wy+2+Math.round(Math.sin(t+i*2)),18,4,"#6b3a34"));
-  const P=wp?Object.keys(players).filter(i=>players[i]):[],pos=seats(P.length,W,H),fx=W/2|0,fy=H*.67|0;
-  x.globalAlpha=.18;disk(fx,fy,20,"#ff9a1f");x.globalAlpha=1;
-  const it=[{y:fy+3,f:()=>{r(fx-7,fy,14,3,"#5a2a33");for(let i=-6;i<6;i+=2)r(fx+i,fy+3,2,2,i%4?"#8a8f99":"#5d626c");
-    [["#d9351b",9,1],["#ff8a1f",7,.7],["#ffe27a",4,.45]].forEach(([q,h,wf])=>{for(let k=0;k<h;k++){const w=Math.max(1,Math.round((h-k)*wf*.9+Math.sin(t*10+k)*.8));r(fx-w+Math.round(Math.sin(t*7+k*.9)*k*.25),fy-k,w*2,1,q)}});
-    for(let i=0;i<6;i++)r(fx+Math.sin(i*3+t*2)*6,fy-8-(t*14+i*7)%20,1,1,"#ffd27a")}},
-    ...P.map((id,k)=>({y:pos[k].y,f:()=>x.drawImage(spr(players[id].av),Math.round(pos[k].x-8),Math.round(pos[k].y-20))}))];
-  it.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
-  s.ff.forEach(([a,b,q])=>{x.globalAlpha=(Math.sin(t*2+q)+1)/2;r(a+Math.sin(t*.5+q)*4,b+Math.cos(t*.4+q)*3,1,1,"#fff3a0")});x.globalAlpha=1}
-function stage(ids){if(theme!=="px")return"";const P=ids.filter(i=>players[i]),ps=seats(P.length,150,96);
-  return `<div class="stg"><canvas id="stg" width="150" height="96"></canvas>${P.map((i,k)=>`<span class="tg${i===uid?" me":""}" style="left:${ps[k].x/1.5}%;top:${(ps[k].y+2)/.96}%">${pn(i)}${i===room.host?"👑":""}</span>`).join("")}</div>`}
-function sizeBg(){const c=$("#bg");if(c){c.width=Math.ceil(innerWidth/3);c.height=Math.ceil(innerHeight/3);c._s=null}}
-function loop(n){if(theme!=="px"){applyTheme.on=0;return}if(n-last>70){last=n;const t=(n-t0)/1000,b=$("#bg"),g=$("#stg");if(b)frame(b,t,false);if(g)frame(g,t,true)}requestAnimationFrame(loop)}
-function applyTheme(){document.body.classList.toggle("px",theme==="px");if(theme!=="px")return;if(!$("#bg")){const c=document.createElement("canvas");c.id="bg";document.body.prepend(c);sizeBg()}if(!applyTheme.on){applyTheme.on=1;requestAnimationFrame(loop)}}
-addEventListener("resize",sizeBg);
+const stepper=()=>`<span class="lb">عدد الجولات</span><div class="stp"><button class="alt" data-act="rn" data-i="-1">▼</button><b>${RN()}</b><button class="alt" data-act="rn" data-i="1">▲</button></div>`;
 function render(){
   $("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
   $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+RN():""):"";
@@ -424,15 +379,15 @@ function render(){
   }else if(p==="play"){
     const me=uid===room.mal?"mal":uid===room.shaib?"shaib":"cit";
     const info={mal:["إنت المَلَكَّع 😈","استخبّى وسط المواطنين ووجّه الأسئلة من غير ما يتقفش"],shaib:["إنت الشايب 👴","جاوب بآه أو لأ بس"],cit:["إنت مواطن 🙂","اسأل الشايب أسئلة آه أو لأ عشان توصل للكلمة"]}[me];
-    h=`<div class="card"><div class="role">${info[0]}</div><p class="mut">${info[1]}</p><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>
+    h=`<div class="card"><div class="role">${info[0]}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>
     ${me==="cit"?'<div class="word">؟؟؟</div>':`<p class="mut">الكلمة السرية</p><div class="word">${esc(room.word)}</div>`}</div>
     <div class="card">${scene(ids.filter(i=>i!==room.shaib))}</div><div class="card"><div id="timer">3:00</div></div>
     ${isHost()?'<button data-act="got">الكلمة اتجابت ✅</button><button class="alt" data-act="tm">الوقت خلص</button>':""}`;
   }else if(p==="vote"){
     const mine=players[uid]&&players[uid].voteRound===room.rid?players[uid].vote:null;
-    h=`<div class="card">${room.game==="barra"?'<div class="role">مين برا السالفة؟ 🤔</div><p class="mut">صوّت على اللي شاكك فيه</p>':'<div class="role">مين المَلَكَّع؟ 🤔</div><p class="mut">الكلمة اتجابت، بس لسه ممكن يفلت</p>'}
-    <div class="vg">${ids.map(i=>`<button class="vc ${mine===i?"on":""} ${i===uid?"me":""}" ${i===uid?"":`data-act="vote" data-i="${i}"`}>${avatar(players[i].av,56)}<span class="nmv">${pn(i)}${i===uid?" (إنت)":""}</span><span class="vv">${ids.filter(v=>players[v].voteRound===room.rid&&players[v].vote===i).map(v=>`<i>${avatar(players[v].av,20)}</i>`).join("")}</span></button>`).join("")}</div></div>
-    <p class="mut">${ids.filter(i=>players[i].voteRound===room.rid).length} من ${ids.length} صوّتوا</p>`;
+    h=`<div class="card">${room.game==="barra"?'<div class="role">مين برا السالفة؟ 🤔</div>':'<div class="role">مين المَلَكَّع؟ 🤔</div>'}
+    ${selfBox()}<div class="vg">${ids.filter(i=>selfOK()||i!==uid).map(i=>`<button class="vc ${mine===i?"on":""}" data-act="vote" data-i="${i}">${avatar(players[i].av,56)}<span class="nmv">${pn(i)}${i===uid?" (إنت)":""}</span><span class="vv">${ids.filter(v=>players[v].voteRound===room.rid&&players[v].vote===i).map(v=>`<i>${avatar(players[v].av,20)}</i>`).join("")}</span></button>`).join("")}</div></div>
+    <p class="mut">${ids.filter(i=>players[i].voteRound===room.rid).length} من ${ids.length} صوّتوا</p>${guessCard()}`;
   }else if(p==="result"){
     const r=room.result||{},last=room.round>=RN();
     const rank=Object.entries(room.scores||{}).sort((x,y)=>y[1]-x[1]);
@@ -443,7 +398,7 @@ function render(){
   }
   const bar=`<div class="bar"><button class="ic r" data-act="ask" title="اطلع">🚪</button><b>أوضة ${code}</b>${isHost()?'<button class="ic l" data-act="hp" title="تحكّم">👑</button>':""}</div>`;
   const modal=ask?`<div class="modal"><div class="card"><div class="h">تطلع من الأوضة؟</div><p class="mut">${isHost()?"إنت الهوست، التحكم هيروح للاعب تاني. ":""}تقدر ترجع بالكود تاني.</p><button data-act="leave">اطلع</button><button class="alt" data-act="stay">ابقى</button></div></div>`:"";
-  const sp=$(".hpop"),sy=sp?sp.scrollTop:0;a.innerHTML=bar+(hp&&isHost()?hostPop():"")+stage(ids)+h+modal;if(hp){const q=$(".hpop");if(q)q.scrollTop=sy}
+  const sp=$(".hpop"),sy=sp?sp.scrollTop:0;a.innerHTML=bar+(hp&&isHost()?hostPop():"")+h+modal;if(hp){const q=$(".hpop");if(q)q.scrollTop=sy}
   clearInterval(timerId);
   if(p==="play"){
     const tick=()=>{const l=Math.max(0,Math.ceil((room.paused?room.remain:room.endAt-Date.now())/1000));$("#timer").textContent=(room.paused?"⏸ ":"")+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(l<=0&&isHost()&&!room.paused){clearInterval(timerId);timeUp()}};
@@ -460,7 +415,8 @@ async function startRound(cat,skip){
   if(g.id==="barra"){
     const n=Math.min(S("nout"),Math.floor((ids.length-1)/2)),pr=rd(PAIRS[ct]),sw=Math.random()<.5,os={};
     sh.slice(0,n).forEach(i=>os[i]=1);
-    Object.assign(b,{word:sw?pr[1]:pr[0],word2:sw?pr[0]:pr[1],os,mode:S("mode"),order:[...ids].sort(()=>Math.random()-.5)});
+    const w=sw?pr[1]:pr[0],pt=sw?pr[0]:pr[1],oth=PAIRS[ct].flat().filter(z=>z!==w&&z!==pt).sort(()=>Math.random()-.5).slice(0,4);
+    Object.assign(b,{word:w,word2:pt,opts:[w,pt,...oth].sort(()=>Math.random()-.5),os,mode:S("mode"),order:[...ids].sort(()=>Math.random()-.5)});
   }else Object.assign(b,{word:rd(CATS[ct]),mal:sh[0],shaib:sh[1]});
   await rdoc().update(b);
 }
@@ -477,6 +433,7 @@ async function hostCheck(){
   if(!isHost()||!room||room.phase!=="vote"||room._busy)return;
   const ids=Object.keys(players);
   if(!ids.every(i=>players[i].voteRound===room.rid))return;
+  if(room.game==="barra"&&(room.mode==="known"?ids:Object.keys(room.os||{})).some(o=>players[o]&&players[o].guessRound!==room.rid))return;
   room._busy=true;
   if(room.game==="barra")return barraScore(ids);
   const sc={...(room.scores||{})},others=ids.filter(i=>i!==room.mal);
