@@ -99,7 +99,7 @@ button.alt{background:var(--acc2);color:var(--ink)}
 @keyframes bi{to{transform:rotate(360deg)}}
 .seat.ak>svg{filter:drop-shadow(0 0 5px var(--acc))}.seat.tgt .nmv{color:#ffd23f}
 .seat[data-act]{cursor:pointer}.seat[data-act]>svg{outline:2px dashed var(--acc);outline-offset:2px}
-.askb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:18px;padding:16px 12px;margin-bottom:14px}.askb b{color:var(--acc)}
+.qlog .row{align-items:center;gap:10px}.qlog .ya{color:#1a8a4a}.qlog .la{color:#c0392b}.qlog .row:last-child{border-bottom:0}.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qbtns button{margin:0;font-size:22px;padding:16px}.qbtns .no{background:#c0392b}.qbtns .yes{background:#1a8a4a}.askb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;text-align:center;background:var(--acc2);border:3px solid var(--acc);border-radius:18px;padding:16px 12px;margin-bottom:14px}.askb b{color:var(--acc)}
 .catbar{text-align:center;font-weight:800;color:var(--acc);background:var(--acc2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin:0 0 10px}
 
 .fd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -488,6 +488,7 @@ function act(a,i){
   else if(a==="dsz"){drW=+i;drTools()}
   else if(a==="der"){drE=drE?0:1;drTools()}
   else if(a==="fnext"){if(uid===feRef())feNext()}
+  else if(a==="sa"){const[v,k]=i.split(":");if(room.phase==="play"&&room.game==="malakka"&&uid===room.shaib&&(room.qt||0)===+k){const ord=qOrd();if(!ord.length)return;const ak=ord[(room.qt||0)%ord.length];rdoc().update({ql:[...(room.ql||[]),{i:ak,a:+v}],qt:(room.qt||0)+1})}}
   else if(a==="got")toVote(true);
   else if(a==="tm")timeUp();
   else if(a==="nx")(room.game==="feud"||room.game==="draw"||room.game==="iqna"||room.game==="malghoom"||room.game==="jeo"||room.round>=RN())?newGame():toCat();
@@ -572,6 +573,16 @@ function settings(){
 function catView(){
   const h=isHost();
   return `<div class="card"><div class="role">الجولة ${room.round+1} من ${RN()}</div><p class="mut">${h?"اختار تصنيف الجولة":"الهوست بيختار التصنيف..."}</p><div class="cg" style="margin-top:12px">${Object.keys(CATS).map(k=>`<button class="pick" ${h?`data-act="cat" data-i="${k}"`:""}>${CI[k]||""} ${k}</button>`).join("")}</div>${h?'<button data-act="cat" data-i="rnd">🎲 عشوائي</button>':""}</div>`;
+}
+const qOrd=()=>{const o=(room.order&&room.order.length?room.order:Object.keys(players).filter(i=>i!==room.shaib));return o.filter(i=>players[i]&&i!==room.shaib)};
+function qaView(){
+  const ord=qOrd(),qt=room.qt||0,ak=ord.length?ord[qt%ord.length]:null,me=uid===room.shaib,mine=ak===uid;
+  const who=i=>`<span class="pn">${avatar(players[i].av,40)}${pn(i)}</span>`;
+  const banner=ak?`<div class="askb">${who(ak)}<b>${mine?"دورك تسأل الشايب":"دوره يسأل الشايب"}</b></div>`:"";
+  const btns=me&&ak?`<div class="qbtns"><button class="yes" data-act="sa" data-i="1:${qt}">آه ✅</button><button class="no" data-act="sa" data-i="0:${qt}">لأ ❌</button></div>`:"";
+  const ql=(room.ql||[]).filter(x=>players[x.i]);
+  const log=ql.length?`<div class="card qlog"><div class="role" style="font-size:16px">📜 الأسئلة بالترتيب</div>${ql.map((x,k)=>`<div class="row"><span>${k+1}. ${nm(x.i)}</span><b class="${x.a?"ya":"la"}">${x.a?"آه":"لأ"}</b></div>`).join("")}</div>`:"";
+  return {banner,btns,log};
 }
 function barraPlay(){
   const os=room.os||{},isO=!!os[uid],kn=room.mode==="known",bl=isO&&!kn,ord=(room.order||[]).filter(i=>players[i]);
@@ -682,9 +693,10 @@ function render(){
   }else if(p==="play"){
     const me=uid===room.mal?"mal":uid===room.shaib?"shaib":"cit";
     const info={mal:["إنت المَلَكَّع 😈","استخبّى وسط المواطنين ووجّه الأسئلة من غير ما يتقفش"],shaib:["إنت الشايب 👴","جاوب بآه أو لأ بس"],cit:["إنت مواطن 🙂","اسأل الشايب أسئلة آه أو لأ عشان توصل للكلمة"]}[me];
-    h=`<div class="card"><div class="role">${info[0]}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>
+    const qa=qaView();
+    h=`${qa.banner}${me==="shaib"?qa.btns:""}<div class="card"><div class="role">${info[0]}</div><p class="cat">📂 التصنيف: ${esc(room.cat||"")}</p>
     ${me==="cit"?'<div class="word">؟؟؟</div>':`<p class="mut">الكلمة السرية</p><div class="word">${esc(room.word)}</div>`}</div>
-    <div class="card">${scene(ids.filter(i=>i!==room.shaib))}</div><div class="card"><div id="timer">3:00</div></div>
+    ${qa.log}<div class="card">${scene(ids.filter(i=>i!==room.shaib))}</div><div class="card"><div id="timer">3:00</div></div>
     ${isHost()?'<button data-act="got">الكلمة اتجابت ✅</button><button class="alt" data-act="tm">الوقت خلص</button>':""}`;
   }else if(p==="vote"){
     const mine=players[uid]&&players[uid].voteRound===room.rid?players[uid].vote:null;
@@ -921,7 +933,7 @@ async function startRound(cat,skip){
     sh.slice(0,n).forEach(i=>os[i]=1);
     const w=sw?pr[1]:pr[0],pt=sw?pr[0]:pr[1],oth=PAIRS[ct].flat().filter(z=>z!==w&&z!==pt).sort(()=>Math.random()-.5).slice(0,7);
     Object.assign(b,{word:w,word2:pt,opts:[w,pt,...oth].sort(()=>Math.random()-.5),os,mode:S("mode"),order:[...ids].sort(()=>Math.random()-.5)});
-  }else Object.assign(b,{word:rd(CATS[ct]),mal:sh[0],shaib:sh[1]});
+  }else Object.assign(b,{word:rd(CATS[ct]),mal:sh[0],shaib:sh[1],order:[...sh.slice(0)].filter(z=>z!==sh[1]).sort(()=>Math.random()-.5),qt:0,ql:[]});
   await rdoc().update(b);
 }
 async function newGame(){const s={};Object.keys(players).forEach(i=>{s[i]=0;pdoc(i).update({gv:null})});Object.keys(players).forEach(i=>pdoc(i).update({team:null}));await rdoc().update({phase:"pick",game:null,round:0,scores:s,result:null,paused:false,fs:null})}
