@@ -306,6 +306,32 @@ body.jw .jtv{display:none}
 .pdz{position:absolute;top:-8px;right:-4px;font-size:14px;animation:fl 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pdcf i,.pdb i{display:none}}
 .ro .pick{pointer-events:none}.ro .pick:not(.on){opacity:.55}.ro .stp button{opacity:.4;pointer-events:none}
+
+/* ===== full-width game screens ===== */
+body.fw:not(.jw) main{max-width:none;padding:14px clamp(12px,3vw,56px) 40px}
+body.fw .cg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+body.fw .ctg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.fw .vg{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+body.fw .pl{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+body.fw .fd{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+body.fw .dbw{width:min(100%,calc(70vh*1.25));margin-left:auto;margin-right:auto}
+/* ===== bigger Family Feud lists ===== */
+.fb{gap:12px;margin:14px 0}
+.fc{height:84px}
+.fc .f,.fc .k{border-radius:14px;padding:0 16px;font-size:21px}
+.fc .f{font-size:30px}
+.fc .k i{font-size:23px;padding:3px 12px}
+.fc.ref .f{font-size:16px}
+.fq{font-size:24px;padding:18px}
+.sc2{font-size:24px}
+.ftm{font-size:30px}
+.stage{gap:10px}
+.tb{min-height:210px;padding:12px 6px 14px}
+.tt{font-size:17px}
+.mm .nmv,.dd .nmv{font-size:14px}
+.dd{max-width:80px}
+.buzz{height:110px;width:110px;font-size:30px}
+@media(min-width:900px){.fc{height:96px}.fc .f{font-size:34px}.fc .f,.fc .k{font-size:24px}.fc .k i{font-size:26px}.fq{font-size:28px}}
 </style>
 </head>
 <body>
@@ -706,7 +732,7 @@ function feTimerSetup(){
 }
 function render(){
   sfxWatch();enterFx("r:"+room.phase+":"+room.game+":"+((room.fs||{}).st||"")+":"+(room.rid||0)+":"+(room.round||0));$("h1").hidden=true;const a=$("#app"),p=room.phase,ids=Object.keys(players),g=GAMES.find(x=>x.id===room.game);
-  $("#sub").textContent=g?g.name+(room.round?" · جولة "+room.round+" من "+RN():""):"";
+  $("#sub").textContent=g?g.name+(room.round?(room.round>RN()?" · جولة حاسمة ⚔️":" · جولة "+room.round+" من "+RN()):""):"";
   let h="";
   if(p==="pick"){
     h=codeCard()+plist(ids)+catalog(true)+(isHost()?hostStart(ids):'<p class="mut">صوّتوا على اللعبة، والهوست هو اللي بيبدأ</p>');
@@ -790,14 +816,14 @@ function feTeamView(){
 }
 function feBoard(f,ref){
   const A=f.ans||[],rev=f.rev||{},m=feMul(f);
-  return `<div class="fb">${A.map((a,k)=>{const o=!!rev[k];return `<button class="fc ${o?"o":""} ${ref&&!o?"ref":""}" ${ref&&!o?`data-act="freveal" data-i="${k}"`:""}><div><span class="f">${ref&&!o?`<span>${k+1}</span><span style="font-size:12px;font-weight:600">${esc(a[0])} · ${a[1]*m}</span>`:k+1}</span><span class="k"><span>${esc(a[0])}</span><i>${a[1]*m}</i></span></div></button>`}).join("")}</div>`;
+  return `<div class="fb">${A.map((a,k)=>{const o=!!rev[k];return `<button class="fc ${o?"o":""} ${ref&&!o?"ref":""}" ${ref&&!o?`data-act="freveal" data-i="${k}"`:""}><div><span class="f">${ref&&!o?`<span>${k+1}</span><span style="font-size:16px;font-weight:600">${esc(a[0])} · ${a[1]*m}</span>`:k+1}</span><span class="k"><span>${esc(a[0])}</span><i>${a[1]*m}</i></span></div></button>`}).join("")}</div>`;
 }
 const feMul=f=>(f.round||0)>=RN()?2:1;
 const feTimerEl=()=>`<div class="ftm">⏱️ <b id="fet">${S("secs")}</b></div>`;
 function feHead(f){
   const x=t=>`<span class="xs">${[0,1,2].map(k=>(f.x&&f.x[t]||0)>k?"❌":"▫️").join("")}</span>`;
   const m=feMul(f);
-  return (m>1?`<div class="x2">🔥 الجولة الأخيرة — النقط 2x 🔥</div>`:"")+`<div class="sc2"><div class="a">🔵 ${(f.sc||{}).a||0}</div><div class="pot">💰 ${(f.pot||0)*m}</div><div class="b">🔴 ${(f.sc||{}).b||0}</div></div><div class="sc2"><div>${x("a")}</div><div></div><div>${x("b")}</div></div>`;
+  return (m>1?`<div class="x2">${(f.round||0)>RN()?"⚔️ تعادل! جولة حاسمة — النقط 2x ⚔️":"🔥 الجولة الأخيرة — النقط 2x 🔥"}</div>`:"")+`<div class="sc2"><div class="a">🔵 ${(f.sc||{}).a||0}</div><div class="pot">💰 ${(f.pot||0)*m}</div><div class="b">🔴 ${(f.sc||{}).b||0}</div></div><div class="sc2"><div>${x("a")}</div><div></div><div>${x("b")}</div></div>`;
 }
 function fePlay(){
   const f=FE(),ref=feRef(),isR=uid===ref,me=feTeam(uid),st=f.st;
@@ -829,7 +855,7 @@ function fePlay(){
   }
   if(st==="end"){
     const r=f.msg||"";
-    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1])),round:f.round},false)+feStage(f,ref)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(isR?'<button data-act="fnext">'+(f.round>=RN()?"النتيجة النهائية":"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
+    return feHead(f)+q+feBoard({ans:f.ans,rev:Object.fromEntries((f.ans||[]).map((_,k)=>[k,1])),round:f.round},false)+feStage(f,ref)+`<div class="card"><div class="role">${esc(r)}</div></div>`+(f.round>=RN()&&((f.sc||{}).a||0)===((f.sc||{}).b||0)?'<div class="card"><div class="note">🤝 النتيجة تعادل! لازم جولة حاسمة ⚔️</div></div>':"")+(isR?'<button data-act="fnext">'+(f.round>=RN()?(((f.sc||{}).a||0)===((f.sc||{}).b||0)?"⚔️ ابدأ الجولة الحاسمة":"النتيجة النهائية"):"الجولة الجاية")+'</button>':'<p class="mut">مستنيين الحكم...</p>');
   }
   return "";
 }
@@ -837,10 +863,10 @@ function feRefBar(f){return `<p class="mut">الأسئلة: ${(f.used||[]).lengt
 function feStage(f,ref){
   const d=f.st==="duel"?(f.duel||{}):null,inD=d?[d.a,d.b]:[];
   const act=f.st==="turn"?f.pp:f.st==="steal"?f.sp:null;
-  const seat=i=>`<div class="mm${i===act?" on":""}">${avatar(players[i].av,38)}<span class="nmv${i===uid?" me":""}">${pn(i)}</span></div>`;
+  const seat=i=>`<div class="mm${i===act?" on":""}">${avatar(players[i].av,48)}<span class="nmv${i===uid?" me":""}">${pn(i)}</span></div>`;
   const tbl=(t,c,n)=>{const m=feMembers(t).filter(i=>!inD.includes(i));return `<div class="tb ${c}"><div class="tt">${n}</div><div class="tm">${m.map(seat).join("")||'<span class="mut">—</span>'}</div></div>`};
-  const du=(i,c)=>players[i]?`<div class="dd ${c}${d.first===i?" sp":""}">${avatar(players[i].av,46)}<span class="nmv">${pn(i)}</span></div>`:"";
-  const mid=`<div class="cm"><div class="rf">${ref&&players[ref]?avatar(players[ref].av,62):""}<span class="nmv">⚖️ ${ref&&players[ref]?pn(ref):"؟"}</span></div>${d?`<div class="dz">${du(d.a,"a")}<b>⚔️</b>${du(d.b,"b")}</div>`:""}</div>`;
+  const du=(i,c)=>players[i]?`<div class="dd ${c}${d.first===i?" sp":""}">${avatar(players[i].av,56)}<span class="nmv">${pn(i)}</span></div>`:"";
+  const mid=`<div class="cm"><div class="rf">${ref&&players[ref]?avatar(players[ref].av,72):""}<span class="nmv">⚖️ ${ref&&players[ref]?pn(ref):"؟"}</span></div>${d?`<div class="dz">${du(d.a,"a")}<b>⚔️</b>${du(d.b,"b")}</div>`:""}</div>`;
   return `<div class="stage">${tbl("a","a","🔵 الأزرق")}${mid}${tbl("b","b","🔴 الأحمر")}</div>`;
 }
 const FEC={"أكل وشرب":"🍽️","الحياة اليومية":"🏠","مصر والمصريين":"🇪🇬","المدرسة والشغل":"🎒","الكورة والرياضة":"⚽","الموبايل والنت":"📱","الفلوس والسوق":"💰","الجواز والعيلة":"💍","السفر والصيف":"🏖️","رمضان والأعياد":"🌙","حيوانات وطبيعة":"🐾","الخروج والسهرة":"🎉","الجيمينج":"🎮"};
@@ -959,7 +985,7 @@ async function feChoose(i){
 }
 async function feNext(){
   const f=FE();
-  if(f.round>=RN()){return rdoc().update({phase:"result",result:{fe:1},scores:{...(room.scores||{}),a:(f.sc||{}).a||0,b:(f.sc||{}).b||0}})}
+  if(f.round>=RN()&&((f.sc||{}).a||0)!==((f.sc||{}).b||0)){return rdoc().update({phase:"result",result:{fe:1},scores:{...(room.scores||{}),a:(f.sc||{}).a||0,b:(f.sc||{}).b||0}})}
   await rdoc().update({round:f.round+1,fs:{...f,round:f.round+1,st:"pickq",rev:{},ans:[],q:"",pot:0,x:{a:0,b:0}}});
 }
 async function feTeamSet(t){
@@ -1502,7 +1528,7 @@ const sfx=(()=>{
   };
 })();
 ["pointerdown","keydown","touchend"].forEach(e=>addEventListener(e,()=>sfx.unlock(),{passive:true}));
-function syncSB(){document.body.classList.toggle("hc",!!(code&&room&&isHost()));document.body.classList.toggle("jw",!!(code&&room&&room.game==="jeo"&&room.phase==="jp"&&(room.fs||{}).st==="pick"))}
+function syncSB(){document.body.classList.toggle("fw",!!(code&&room&&room.phase&&room.phase!=="lobby"&&room.phase!=="pick"));document.body.classList.toggle("hc",!!(code&&room&&isHost()));document.body.classList.toggle("jw",!!(code&&room&&room.game==="jeo"&&room.phase==="jp"&&(room.fs||{}).st==="pick"))}
 function sbInit(){
   const b=$("#sb"),p=$("#sp"),r=$("#vol"),m=$("#mt"),l=$("#vl");
   const ui=()=>{b.textContent=sfx.muted||!sfx.vol?"🔇":sfx.vol<35?"🔈":sfx.vol<70?"🔉":"🔊";r.value=sfx.vol;l.textContent=sfx.vol+"%";m.textContent=sfx.muted?"🔊 شغّل الصوت":"🔇 كتم الصوت"};
