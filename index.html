@@ -435,6 +435,29 @@ div.bkdbtn{cursor:default}
 .bkbo .dn{border:2px solid var(--line);border-radius:14px;color:var(--mut);font-weight:700}
 .bkbo button small{font-weight:600;opacity:.85}
 .bkcash2{font-weight:800;margin:6px 0}
+/* --- لاعيبة بتتحرك على اللوحة + فلوس فوق على اليمين --- */
+.bkg{position:relative}
+.bktl{position:absolute;inset:0;pointer-events:none;z-index:4}
+.bktk{--sz:max(22px,5.4cqw);position:absolute;width:var(--sz);height:var(--sz);border-radius:50%;border:3px solid var(--c);background:var(--acc2);box-sizing:border-box;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.5);will-change:left,top,transform}
+.bkb.z .bktk{--sz:36px}
+.bktk svg{display:block;width:100%;height:100%}
+.bktk.cur{border-color:#ffd23f;box-shadow:0 0 0 3px var(--c),0 0 14px 4px rgba(255,210,63,.85);z-index:2}
+.bkhud{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:4px 0 8px;pointer-events:none}
+.bkhc{display:flex;align-items:center;gap:6px;background:rgba(34,31,48,.94);border:2px solid var(--pc);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;font-weight:700;color:#f6f1e7;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.bkhc svg{width:26px;height:26px;background:var(--acc2);border-radius:50%;flex:none}
+.bkhc .bkhn{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkhc b{color:#ffd23f;font-variant-numeric:tabular-nums;font-size:15px}
+.bkhc.cur{box-shadow:0 0 0 3px #ffd23f}
+.bkhc.out{opacity:.45}
+.bkhc.me .bkhn{color:var(--acc)}
+.bkhc.up{animation:bkfu .9s}
+.bkhc.dn{animation:bkfd .9s}
+@keyframes bkfu{30%{background:#1f9d55;transform:scale(1.1)}}
+@keyframes bkfd{30%{background:#c0392b;transform:scale(1.1)}}
+.bkn.bkfb{position:fixed;left:0;top:0;z-index:40;pointer-events:none;margin:0;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.bkfl{position:fixed;left:0;top:0;z-index:41;pointer-events:none;font-weight:900;font-size:20px;padding:2px 10px;border-radius:999px;border:2px solid #000;color:#fff;white-space:nowrap}
+.bkfl.m{background:#c0392b}
+.bkfl.p{background:#1f9d55}
 /* ===== Family Feud: fluid sizes (phone = comfortable, big screen = bigger) ===== */
 .fb{gap:clamp(10px,1.4vw,16px)}
 .fc{height:clamp(66px,9vw,106px)}
@@ -1924,14 +1947,13 @@ const bkCol=(f,u)=>BK_PC[Math.max(0,f.ord.indexOf(u))%BK_PC.length];
 const bkFace=n=>"⚀⚁⚂⚃⚄⚅"[n-1];
 function bkMoney(n){let r=n,h="";for(const d of[500,200,100,50,10,5,1]){const c=Math.floor(r/d);r%=d;if(c)h+=`<span class="bkn bkn${d}"><b>×${c}</b></span>`}return h||"—"}
 function bkBoard(f){
-  const cells=BK_SQ.map((s,i)=>{const[r,c]=bkRC(i),o=f.own["s"+i],l=f.bl["s"+i]||0,cn=[0,7,17,24].includes(i),
-    toks=f.ord.filter(u=>!f.out[u]&&f.pos[u]===i).map(u=>`<i class="bkt${u===f.cur?" cur":""}" style="--c:${bkCol(f,u)}"></i>`).join("");
-    return `<div class="bkq${cn?" cn":""}${o?" own":""}${f.mg["s"+i]?" mg":""}${bkSel===i?" sel":""}" style="grid-area:${r}/${c};${o?"--oc:"+bkCol(f,o):""}" data-act="bks" data-i="${i}">${s.g?`<span class="bkcol" style="background:${BK_GC[s.g]}"></span>`:""}<span class="bkf">${s.f}</span><span class="bkn2">${s.n}</span>${s.p?`<b class="bkp">${s.p}</b>`:""}${l?`<em class="bkbl">${["","🅿️","⛺","🏬"][l]}</em>`:""}<div class="bkk">${toks}</div></div>`}).join("");
+  const cells=BK_SQ.map((s,i)=>{const[r,c]=bkRC(i),o=f.own["s"+i],l=f.bl["s"+i]||0,cn=[0,7,17,24].includes(i);
+    return `<div class="bkq${cn?" cn":""}${o?" own":""}${f.mg["s"+i]?" mg":""}${bkSel===i?" sel":""}" style="grid-area:${r}/${c};${o?"--oc:"+bkCol(f,o):""}" data-act="bks" data-i="${i}">${s.g?`<span class="bkcol" style="background:${BK_GC[s.g]}"></span>`:""}<span class="bkf">${s.f}</span><span class="bkn2">${s.n}</span>${s.p?`<b class="bkp">${s.p}</b>`:""}${l?`<em class="bkbl">${["","🅿️","⛺","🏬"][l]}</em>`:""}</div>`}).join("");
   const me=uid,ready=f.st==="roll"&&f.cur===me&&!f.of&&!f.au;
   if(bkSeenRc===null)bkSeenRc=f.rc||0;else if((f.rc||0)!==bkSeenRc){bkSeenRc=f.rc||0;bkAnimUntil=Date.now()+700}
   const face=bkRolling?bkD():(f.d?f.d[0]:6),dieH=`<div class="bkdie d${face}${bkRolling?" roll":Date.now()<bkAnimUntil?" land":""}">${bkPips(face)}</div>`;
   const ctr=`<div class="bkctr"><div class="bkti2">بنك الحظ</div>`+(ready?`<button class="bkdbtn rdy" data-act="bkr" ${bkRolling?"disabled":""}>${dieH}<span class="bkrl">${bkRolling?"...":"اضغط للرمي 🎲"+(f.bs[me]?" ×2 🚌":"")}</span></button>`:`<div class="bkdbtn">${dieH}<span class="bkrl2">${f.st==="over"||!players[f.cur]?"":"⏳ دور "+pn(f.cur)}</span></div>`)+`</div>`;
-  return `<div class="bkb ${S("skin")==="modern"?"bkm":"bkcl"}${bkZ?" z":""}"><div class="bkg">${cells}${ctr}</div></div>`}
+  return `<div class="bkb ${S("skin")==="modern"?"bkm":"bkcl"}${bkZ?" z":""}"><div class="bkg">${cells}${ctr}${bkTokens(f)}</div></div>`}
 function bkDeed(f,i){
   const s=BK_SQ[i],o=f.own["s"+i],col=s.g?BK_GC[s.g]:"#555",lt=s.g==="white"||s.g==="yellow";
   let h=`<div class="modal bkov" data-act="bks" data-i="${i}"><div class="card"><div class="bkdh${lt?" lt":""}" style="background:${col}">${s.f} ${s.n}</div>`;
@@ -1977,6 +1999,77 @@ function bkManage(f){
     const sl=bkSellable(f,me,i);if(sl)b+=`<button class="alt sm" data-act="bkts" data-i="${i}">💱 بيع/مزاد</button>`;
     const tp=bkTs===i&&sl?`<div class="bkts">${stp("bkpr")}${bkAlive(f).filter(u=>u!==me).map(u=>`<button class="sm" data-act="bkof" data-i="${i}|${u}">اعرضها على ${esc(bkNm(u))}</button>`).join("")}<button class="sm alt" data-act="bkau" data-i="${i}">🔨 مزاد سري</button></div>`:"";
     return `<div class="bkmr"><div class="bkmh"><span class="bkcol2" style="background:${s.g?BK_GC[s.g]:"#555"}"></span><b>${s.f} ${s.n}</b><small>${mg?"مرهونة":l?BK_LV[l]:""}</small></div><div class="bkmb">${b}</div>${tp}</div>`}).join("")}
+/* ===== لاعيبة بتتحرك على اللوحة ===== */
+const bkCW=[1.35,1,1,1,1,1,1,1,1,1,1.35],bkRH=[1.5,1,1,1,1,1,1,1.5];
+const bkCen=i=>{const[r,c]=bkRC(i);let x=0,y=0;for(let k=0;k<c-1;k++)x+=bkCW[k];for(let k=0;k<r-1;k++)y+=bkRH[k];return[(x+bkCW[c-1]/2)/11.7*100,(y+bkRH[r-1]/2)/9*100]};
+const bkRingXY=s=>{const n=BK_N,fl=Math.floor(s),a=((fl%n)+n)%n,b=(a+1)%n,t=s-fl,A=bkCen(a),B=bkCen(b);return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]};
+let bkShown={},bkAn={},bkKey="",bkRaf=0,bkCashPrev=null,bkFlash={},bkLastF=null;
+function bkSPos(u){
+  const a=bkAn[u];if(!a)return{s:bkShown[u]||0,hop:0,mv:false};
+  const k=(performance.now()-a.t0)/a.ms;
+  if(k>=a.steps){delete bkAn[u];return{s:a.to,hop:0,mv:false}}
+  const kk=Math.max(0,k);return{s:a.from+a.dir*kk,hop:Math.sin(Math.PI*(kk-Math.floor(kk))),mv:true}}
+function bkPlan(f){
+  bkLastF=f;const key=code+":"+f.ord.join(",");
+  if(key!==bkKey){bkKey=key;bkShown={};bkAn={};bkCashPrev=null;bkFlash={}}
+  f.ord.forEach(u=>{
+    if(f.out[u]){delete bkShown[u];delete bkAn[u];return}
+    const t=f.pos[u]||0;
+    if(bkShown[u]===undefined){bkShown[u]=t;return}
+    if(bkShown[u]===t)return;
+    const from=Math.round(bkSPos(u).s),n=BK_N,fwd=(((t-from)%n)+n)%n,back=(((from-t)%n)+n)%n;
+    let dir=1,steps=fwd;
+    if(fwd>12&&back<=3){dir=-1;steps=back}
+    bkShown[u]=t;
+    if(!steps){delete bkAn[u];return}
+    bkAn[u]={from,to:t,dir,steps,t0:performance.now(),ms:Math.max(55,Math.min(190,1900/steps))}});
+  if(Object.keys(bkAn).length)bkKick()}
+function bkPosCSS(u,p,f){
+  const[x,y]=bkRingXY(p.s);let dx=0,dy=0;
+  if(!p.mv){const g=f.ord.filter(v=>!f.out[v]&&(bkShown[v]||0)===(bkShown[u]||0)&&!bkAn[v]),n=g.length,k=g.indexOf(u);if(n>1){dx=(k-(n-1)/2)*.62;dy=n>2?(k%2?.3:-.3):0}}
+  return{left:x.toFixed(2)+"%",top:y.toFixed(2)+"%",transform:`translate(-50%,-50%) translate(calc(${dx}*var(--sz)),calc(${dy}*var(--sz) - ${(p.hop*9).toFixed(1)}px))`}}
+function bkTokens(f){
+  return `<div class="bktl">`+f.ord.filter(u=>!f.out[u]&&players[u]).map(u=>{const c=bkPosCSS(u,bkSPos(u),f);
+    return `<div class="bktk${u===f.cur&&f.st!=="over"?" cur":""}" data-u="${u}" style="--c:${bkCol(f,u)};left:${c.left};top:${c.top};transform:${c.transform}">${avatar(players[u].av,40)}</div>`}).join("")+`</div>`}
+function bkKick(){if(!bkRaf)bkRaf=requestAnimationFrame(bkFrame)}
+function bkFrame(){
+  bkRaf=0;const f=bkLastF;if(!f)return;
+  document.querySelectorAll(".bktk").forEach(el=>{const u=el.dataset.u;if(!(u in bkShown))return;Object.assign(el.style,bkPosCSS(u,bkSPos(u),f))});
+  if(Object.keys(bkAn).length)bkRaf=requestAnimationFrame(bkFrame)}
+
+/* ===== الفلوس فوق على اليمين + بتطير لنص اللوحة لما حد يدفع ===== */
+function bkHud(f){
+  return `<div class="bkhud">`+f.ord.map(u=>{const p=players[u],fl=bkFlash[u],cls=fl&&Date.now()<fl.t?" "+fl.d:"";
+    return `<div class="bkhc${u===f.cur&&f.st!=="over"?" cur":""}${f.out[u]?" out":""}${u===uid?" me":""}${cls}" data-u="${u}" style="--pc:${bkCol(f,u)}">${p?avatar(p.av,26):""}<span class="bkhn">${p?pn(u):"غايب"}</span><b>${f.out[u]?"مفلس":(f.cash[u]||0)}</b></div>`}).join("")+`</div>`}
+function bkCashFx(f){
+  const cur={};f.ord.forEach(u=>cur[u]=f.cash[u]||0);
+  if(bkCashPrev){let neg=0,pos=0;
+    f.ord.forEach(u=>{const d=cur[u]-(bkCashPrev[u]===undefined?cur[u]:bkCashPrev[u]);if(!d)return;
+      bkFlash[u]={t:Date.now()+900,d:d>0?"up":"dn"};
+      if(d<0)bkFly(u,d,neg++*120);else bkFly(u,d,650+pos++*120)})}
+  bkCashPrev=cur}
+function bkFly(u,d,delay){
+  setTimeout(()=>{
+    if(!document.body||!document.body.animate)return;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const chip=document.querySelector('.bkhc[data-u="'+u+'"]'),ctr=document.querySelector(".bkctr");if(!chip||!ctr)return;
+    const a=chip.getBoundingClientRect(),b=ctr.getBoundingClientRect(),C=[a.left+a.width/2,a.top+a.height/2],M=[b.left+b.width/2,b.top+b.height/2],
+      from=d<0?C:M,to=d<0?M:C,amt=Math.abs(d),bills=[];let r=amt;
+    for(const x of[500,200,100,50,10]){let c=Math.floor(r/x);while(c-->0&&bills.length<4){bills.push(x);r-=x}}
+    if(!bills.length)bills.push(10);
+    sfx.play(d<0?"pop":"join");
+    const P=(q,j,sc,rt,op,off)=>({transform:`translate(${q[0]-37+j[0]}px,${q[1]-16+j[1]}px) rotate(${rt}deg) scale(${sc})`,opacity:op,offset:off});
+    bills.forEach((x,i)=>{
+      const el=document.createElement("span");el.className="bkn bkn"+x+" bkfb";document.body.appendChild(el);
+      const J=[(Math.random()-.5)*70,(Math.random()-.5)*40],R=(Math.random()-.5)*50,Z=[0,0];
+      const fr=d<0?[P(from,Z,.5,-20,0,0),P(from,Z,1,0,1,.12),P(to,J,1,R,1,.55),P(to,J,1,R,1,.8),P(to,J,.8,R,0,1)]
+                  :[P(from,Z,.6,R,0,0),P(from,J,1,R,1,.12),P(to,Z,.85,0,1,.8),P(to,Z,.7,0,0,1)];
+      const an=el.animate(fr,{duration:d<0?1100:1000,delay:i*90,easing:"cubic-bezier(.25,.7,.3,1)",fill:"both"});
+      an.onfinish=()=>el.remove()});
+    const lb=document.createElement("span");lb.className="bkfl "+(d<0?"m":"p");lb.textContent=(d<0?"−":"+")+amt;document.body.appendChild(lb);
+    const T=y=>`translate(${C[0]}px,${C[1]}px) translate(-50%,-50%) translateY(${y}px)`;
+    const la=lb.animate([{transform:T(0),opacity:0},{transform:T(-14),opacity:1,offset:.2},{transform:T(-40),opacity:0}],{duration:1100,easing:"ease-out",fill:"both"});
+    la.onfinish=()=>lb.remove()},delay)}
 const BK_PIP={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[1,3],[3,1],[3,3]],5:[[1,1],[1,3],[2,2],[3,1],[3,3]],6:[[1,1],[2,1],[3,1],[1,3],[2,3],[3,3]]};
 const bkPips=n=>(BK_PIP[n]||[]).map(([r,c])=>`<i style="grid-area:${r}/${c}"></i>`).join("");
 function bkRollAnim(){
@@ -2004,8 +2097,9 @@ function bkBuildMenu(f){
 function bkView(){
   const f=bkCopy();if(!f.ord.length)return`<p class="mut">...</p>`;
   const me=uid,mine=f.cur===me&&["roll","buy","end"].includes(f.st);
+  bkPlan(f);bkCashFx(f);
   let h=`<div class="bkhd"><button class="alt sm" data-act="bkz">🔍 ${bkZ?"صغّر":"كبّر"} اللوحة</button>${isHost()&&f.st!=="over"?`<button class="alt sm" data-act="bkt">🧪 ${bkTest?"اقفل الاختبار":"وضع الاختبار"}</button><button class="alt sm" data-act="bkhs">⏭ تخطي الدور</button><button class="alt sm" data-act="bkfn">🏁 احسب الأغنى</button>`:""}</div>`;
-  h+=bkBoard(f);
+  h+=bkHud(f)+bkBoard(f);
   const ownC=bkOwned(f,me).filter(i=>BK_SQ[i].k==="c"),canMenu=mine&&!(f.of||f.au);
   if(!canMenu&&bkBO){bkBO=false;bkBS=-1}
   if(canMenu&&ownC.length)h+=`<button class="bkbig" data-act="bko">🏗️ ابني</button>`;
