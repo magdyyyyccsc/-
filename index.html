@@ -1966,7 +1966,7 @@ function bkCardCh(f,t,v){
   return[]}
 let bkWasPay=false,bkBA=false,bkVP=null,bkPS={},bkND=0,bkBSel=-1;
 let bkLcK="",bkLcT=0,bkLcOff="",bkLcBusy=0;
-let bkSel=-1,bkTest=false,bkZ=false,bkMg=false,bkTs=-1,bkPr=0,bkBd=0,bkBO=false,bkBS=-1,bkRolling=false,bkSeenRc=null,bkAnimUntil=0;
+let bkBdId=0,bkSel=-1,bkTest=false,bkZ=false,bkMg=false,bkTs=-1,bkPr=0,bkBd=0,bkBO=false,bkBS=-1,bkRolling=false,bkSeenRc=null,bkAnimUntil=0;
 const BKF=()=>room.fs||{};
 const bkShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bkD=()=>1+Math.floor(Math.random()*6);
@@ -2106,9 +2106,12 @@ function bkAcc(){const f=bkCopy(),o=f.of;if(!o||o.to!==uid)return;
   if(f.cash[uid]<o.pr||!bkSellable(f,o.by,o.sq)){f.of=null;bkLog(f,uid,"العرض اتلغى");bkSave(f);return}
   f.cash[uid]-=o.pr;f.cash[o.by]+=o.pr;f.own["s"+o.sq]=uid;bkLog(f,uid,"اشترى "+BK_SQ[o.sq].n+" من "+bkNm(o.by)+" بـ "+o.pr);f.of=null;bkSave(f)}
 function bkDec(){const f=bkCopy(),o=f.of;if(!o||(o.to!==uid&&o.by!==uid))return;f.of=null;bkLog(f,uid,o.by===uid?"سحب العرض":"رفض العرض");bkSave(f)}
-function bkAuc(i){const f=bkCopy();if(!bkOK(f)||!bkSellable(f,uid,i))return;f.au={sq:i,by:uid,bids:{}};bkLog(f,uid,"فتح مزاد على "+BK_SQ[i].n+" 🔨");bkSave(f)}
-function bkBidSet(){const f=BKF();if(!f.au||f.au.by===uid||(f.out&&f.out[uid]))return;rdoc().update({["fs/au/bids/"+uid]:bkBd})}
-function bkAucPick(t){const f=bkCopy(),a=f.au;if(!a||a.by!==uid)return;const b=(a.bids||{})[t];if(!b||f.cash[t]<b||!bkSellable(f,uid,a.sq))return;
+function bkAuc(i){const f=bkCopy();if(!bkOK(f)||!bkSellable(f,uid,i))return;f.au={sq:i,by:uid,bids:{},id:Date.now()};bkLog(f,uid,"فتح مزاد على "+BK_SQ[i].n+" 🔨");bkSave(f)}
+function bkBidSet(){const f=BKF();if(!f.au||f.au.by===uid||(f.out&&f.out[uid]))return;
+  const b=f.au.bids||{};let top=0,tu="";for(const u in b)if(u!==f.au.by&&players[u]&&!(f.out&&f.out[u])&&b[u]>top){top=b[u];tu=u}
+  if(tu===uid||bkBd<=top||bkBd>(f.cash[uid]||0)){render();return}
+  rdoc().update({["fs/au/bids/"+uid]:bkBd})}
+function bkAucPick(t){const f=bkCopy(),a=f.au;if(!a||a.by!==uid)return;const b=(a.bids||{})[t];if(!b||f.cash[t]<b||!bkSellable(f,uid,a.sq))return;if(Object.keys(a.bids).some(u=>u!==uid&&u!==t&&a.bids[u]>b))return;
   f.cash[t]-=b;f.cash[uid]+=b;f.own["s"+a.sq]=t;bkLog(f,uid,"باع "+BK_SQ[a.sq].n+" لـ "+bkNm(t)+" بـ "+b+" في المزاد 🔨");f.au=null;bkSave(f)}
 function bkAucEnd(){const f=bkCopy();if(!f.au||f.au.by!==uid)return;f.au=null;bkLog(f,uid,"لغى المزاد");bkSave(f)}
 function bkHostSkip(){if(!isHost())return;const f=bkCopy();if(f.st==="over")return;bkLog(f,"","الهوست خطّى الدور ⏭");bkNext(f);bkSave(f)}
@@ -2255,10 +2258,16 @@ function bkPanels(f){
     if(o.to===me)h+=`<div class="card"><div class="role">💱 ${esc(bkNm(o.by))} عرض عليك ${BK_SQ[o.sq].n} بـ ${o.pr}</div><button data-act="bkac" ${f.cash[me]<o.pr?"disabled":""}>اشتري ✅</button><button class="alt" data-act="bkdc">ارفض</button></div>`;
     else if(o.by===me)h+=`<div class="card"><p class="mut">مستني رد ${esc(bkNm(o.to))} على عرض ${BK_SQ[o.sq].n}...</p><button class="alt" data-act="bkdc">اسحب العرض</button></div>`;
     else h+=`<p class="mut">💱 ${esc(bkNm(o.by))} عارض ${BK_SQ[o.sq].n} على ${esc(bkNm(o.to))} بـ ${o.pr}</p>`}
-  if(f.au){const a=f.au,bids=a.bids||{};
-    if(a.by===me){const ks=Object.keys(bids).filter(u=>players[u]&&!f.out[u]);
-      h+=`<div class="card"><div class="role">🔨 مزاد على ${BK_SQ[a.sq].n}</div>`+(ks.length?ks.map(u=>`<button class="alt" data-act="bkap" data-i="${u}" ${f.cash[u]<bids[u]?"disabled":""}>بيع لـ ${esc(bkNm(u))} بـ ${bids[u]}</button>`).join(""):`<p class="mut">مستني العروض السرية...</p>`)+`<button class="alt" data-act="bkae">الغي المزاد</button></div>`}
-    else if(!f.out[me]&&players[me]){if(bkBd<10)bkBd=Math.max(10,Math.floor(BK_SQ[a.sq].p/20)*10);h+=`<div class="card"><div class="role">🔨 مزاد على ${BK_SQ[a.sq].n} (${esc(bkNm(a.by))})</div><p class="mut">عرضك سري.${bids[me]?" عرضك الحالي: "+bids[me]:""}</p><div class="bkst"><button class="alt sm" data-act="bkba" data-i="-50">-50</button><button class="alt sm" data-act="bkba" data-i="-10">-10</button><b>${bkBd}</b><button class="alt sm" data-act="bkba" data-i="10">+10</button><button class="alt sm" data-act="bkba" data-i="50">+50</button></div><button data-act="bkbs">قدّم العرض</button></div>`}}
+  if(f.au){const a=f.au,bids=a.bids||{},sq=BK_SQ[a.sq];
+    const live=Object.keys(bids).filter(u=>players[u]&&!f.out[u]&&u!==a.by).sort((x,y)=>bids[y]-bids[x]),top=live[0];
+    const list=live.length?`<div class="bkbl">`+live.slice(0,5).map((u,k)=>`<div class="row"><span>${k?"":"🔝 "}${esc(bkNm(u))}${u===me?" (إنت)":""}</span><b>${bids[u]}</b></div>`).join("")+`</div>`:`<p class="mut">لسه محدش زايد.. ابدأ إنت!</p>`;
+    const topH=top?`<div class="bkcash2">🔝 أعلى عرض: <b>${bids[top]}</b> من ${esc(bkNm(top))}</div>`:"";
+    if(a.by===me)h+=`<div class="card"><div class="role">🔨 مزاد على ${sq.n}</div><p class="mut">الكل بيزايد قدامك.. بيع لما يعجبك الرقم</p>${topH}${list}`+(top?`<button data-act="bkap" data-i="${top}" ${f.cash[top]<bids[top]?"disabled":""}>بيع لـ ${esc(bkNm(top))} بـ ${bids[top]} ✅</button>`:"")+`<button class="alt" data-act="bkae">الغي المزاد</button></div>`;
+    else if(!f.out[me]&&players[me]){
+      if(bkBdId!==a.id){bkBdId=a.id;bkBd=0}
+      const mn=top?bids[top]+10:Math.max(10,Math.floor(sq.p/20)*10);if(bkBd<mn)bkBd=mn;
+      const isTop=top===me,cant=bkBd>(f.cash[me]||0);
+      h+=`<div class="card"><div class="role">🔨 مزاد على ${sq.n} (${esc(bkNm(a.by))})</div>${topH}${isTop?'<p class="note">إنت الأعلى دلوقتي ✅</p>':(top&&bids[me]?'<p class="note">حد زايد عليك! ⚠️</p>':"")}${list}<p class="mut">فلوسك ${f.cash[me]||0}</p>`+(isTop?'<p class="mut">مستني حد يزايد عليك أو صاحب الأرض يبيعلك</p>':`<div class="bkst"><button class="alt sm" data-act="bkba" data-i="-50">-50</button><button class="alt sm" data-act="bkba" data-i="-10">-10</button><b>${bkBd}</b><button class="alt sm" data-act="bkba" data-i="10">+10</button><button class="alt sm" data-act="bkba" data-i="50">+50</button></div><button data-act="bkbs" ${cant?"disabled":""}>زايد بـ ${bkBd} 🔨</button>${cant?'<p class="mut">فلوسك مش كفاية للرقم ده</p>':""}`)+`</div>`}}
   return h}
 function bkManage(f){const list=bkOwned(f,uid);if(!list.length)return`<p class="mut">معندكش أملاك لسه</p>`;return list.map(i=>bkManage1(f,i)).join("")}
 function bkManage1(f,i){
