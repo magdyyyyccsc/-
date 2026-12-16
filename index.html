@@ -1986,11 +1986,11 @@ async function bkStart(){
   const ord=[...ids].sort(()=>Math.random()-.5),f={ord,cur:ord[0],st:"roll",d:null,pos:{},cash:{},own:{},bl:{},mg:{},jl:{},sf:{},bp:{},bs:{},out:{},club:[],dk:{l:bkShuf(BK_LUCK.length),t:bkShuf(BK_TRIAL.length)},lg:[],of:null,au:null,pb:null,win:null,lc:null,sal:S("salary")};
   ids.forEach(u=>{f.pos[u]=0;f.cash[u]=S("cash")});bkLog(f,"","اللعبة بدأت! الترتيب عشوائي 🎡");
   await rdoc().update({phase:"bk",game:"bank",round:1,scores:{},fs:f})}
-function bkRoll(force){
+function bkRoll(force,pre){
   const f=bkCopy(),h=!!force&&isHost(),u=h?f.cur:uid;
   if(f.cur!==u||f.st!=="roll"||f.of||f.au)return;
   f.lc=null;f.rc=(f.rc||0)+1;let a;
-  if(h)a=Math.max(1,Math.min(6,Math.round(+force)||1));else a=bkD();
+  if(h)a=Math.max(1,Math.min(6,Math.round(+force)||1));else a=(pre>=1&&pre<=6)?pre:bkD();
   f.d=[a];let n=a;
   if(f.bs[u]){n*=2;delete f.bs[u];bkLog(f,u,"رمى "+a+" ×2 بالأتوبيس = "+n+" 🚌"+(h?" 🧪":""))}else bkLog(f,u,"رمى "+a+(h?" 🧪":""));
   const p=f.pos[u]+n;if(p>=BK_N){f.cash[u]+=bkSal(f);bkLog(f,u,"عدّى على انطلاق واقبض "+bkSal(f)+" 💰")}
@@ -2236,9 +2236,9 @@ const BK_PIP={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[1,3],[3,
 const bkPips=n=>(BK_PIP[n]||[]).map(([r,c])=>`<i style="grid-area:${r}/${c}"></i>`).join("");
 function bkRollAnim(){
   const f=BKF();if(bkRolling||f.cur!==uid||f.st!=="roll"||f.of||f.au)return;
-  bkRolling=true;sfx.play("bottle");render();
+  const fin=bkD();bkRolling=true;sfx.play("bottle");render();
   const iv=setInterval(()=>{const e=document.querySelector(".bkdie");if(e)e.innerHTML=bkPips(bkD())},90);
-  setTimeout(()=>{clearInterval(iv);bkSeenRc=(f.rc||0)+1;bkRolling=false;bkRoll()},900)}
+  setTimeout(()=>{clearInterval(iv);const e=document.querySelector(".bkdie");if(e){e.className="bkdie d"+fin;e.innerHTML=bkPips(fin)}bkSeenRc=(f.rc||0)+1;bkRolling=false;bkRoll(undefined,fin)},900)}
 function bkBuildMenu(f){
   const me=uid,list=bkOwned(f,me).filter(i=>BK_SQ[i].k==="c");
   if(bkBS>=0&&!list.includes(bkBS))bkBS=-1;
