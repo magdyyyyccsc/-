@@ -537,6 +537,14 @@ div.bkdbtn{cursor:default}
 .bkbank .bkpcb{font-size:15px;padding:12px}
 .bkbank .bkcash2{font-size:20px}
 .bkbank .bkcd,.bkbank .bkmr{max-width:460px;margin-inline:auto}
+.bkg{position:relative}
+.bkbars{position:absolute;inset:0;z-index:8;pointer-events:none;border:8px solid #4a4f57;border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 7%,#3b4048 7%,#c9ced6 8%,#3b4048 9%,transparent 9% 10%);opacity:.75;animation:bkbarsin .6s ease-out}
+.bkbars::before,.bkbars::after{content:"";position:absolute;left:0;right:0;height:2.5%;top:18%;background:linear-gradient(#3b4048,#c9ced6,#3b4048)}
+.bkbars::after{top:80%}
+.bkbars b{position:absolute;top:8%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#111;color:#fff;padding:4px 14px;border-radius:20px;z-index:1}
+@keyframes bkbarsin{from{transform:translateY(-30%);opacity:0}}
+.bk2d{display:flex;gap:10px;direction:ltr}
+.bk2d .bkdie{width:13cqw;height:13cqw;max-width:110px;max-height:110px}
 </style>
 </head>
 <body>
@@ -789,6 +797,8 @@ function act(a,i){
   else if(a==="bksk")bkSkipBuy();
   else if(a==="bkj"){+i?bkAsk(150,"اشتراك في نادي الحظ",()=>bkClub(1)):bkAsk(20,"رسوم نادي الحظ",()=>bkClub(0))}
   else if(a==="bke")bkEnd();
+  else if(a==="bkjp")bkAsk(50,"الخروج من السجن",bkJailPay);
+  else if(a==="bkjr")bkJailRoll();
   else if(a==="bkbd"){const[x,l]=i.split("|").map(Number),f=bkCopy(),inf=bkInfo(x),c=f.bl["s"+x]||0;bkAsk(inf.b[l]-inf.b[c],"بناء "+BK_LV[l]+" في "+BK_SQ[x].n,()=>bkBuild(x,l))}
   else if(a==="bksb")bkSellB(+i);
   else if(a==="bkmo")bkMort(+i);
@@ -1964,13 +1974,13 @@ function bkNext(f){
   for(let k=0;k<n+1;k++){i=(i+1)%n;f.cur=f.ord[i];
     if(f.out[f.cur])continue;
     if(!players[f.cur]){bkBankrupt(f,f.cur,"bank");continue}
-    if(f.jl[f.cur]){delete f.jl[f.cur];bkLog(f,f.cur,"فوّت دوره في السجن 🔒");continue}
     break}
-  f.st="roll";bkCheckWin(f);
+  if(f.jl[f.cur]>=3){delete f.jl[f.cur];bkLog(f,f.cur,"خرج من السجن بعد محاولتين 🔓")}
+  f.st=f.jl[f.cur]?"jail":"roll";bkCheckWin(f);
   if(f.st!=="over"){f.tc=(f.tc||0)+1;const lim=S("lim");if(lim&&f.tc>=lim*f.ord.length){bkLog(f,"","خلصت المدة! الأغنى كسب 🏁");bkRich(f)}}}
 function bkJail(f,u){
   if(f.sf[u]&&f.sf[u].length){const[k,ix]=f.sf[u].pop().split(":");f.dk[k].push(+ix);bkLog(f,u,"استخدم بطاقة الأمان وفلت من السجن 🛡️");return}
-  f.pos[u]=24;f.jl[u]=1;bkLog(f,u,"اتحبس! هيفوّت دوره الجاي 🔒")}
+  f.pos[u]=24;f.jl[u]=1;bkLog(f,u,"اتحبس! 🔒")}
 function bkRent(f,i){const s=BK_SQ[i],o=f.own["s"+i];if(s.k==="gas")return f.mg["s"+i]?10:40;const l=f.bl["s"+i]||0;let r=bkInfo(i).r[l];if(!l&&BK_G[s.g].every(x=>f.own["s"+x]===o))r*=2;if(f.mg["s"+i])r=r/4;return bkR5(r)}
 function bkLand(f,u,i,fc){
   const s=BK_SQ[i];f.st="end";f.pb=null;
@@ -1999,7 +2009,7 @@ function bkCard(f,u,k){
   else if(t==="bank")f.bp[u]=1;
   else if(t==="bus")f.bs[u]=1;
   else if(t==="jail")bkJail(f,u)}
-const bkOK=f=>f.cur===uid&&["roll","buy","end","pay"].includes(f.st)&&!f.of&&!f.au;
+const bkOK=f=>f.cur===uid&&["roll","buy","end","pay","jail"].includes(f.st)&&!f.of&&!f.au;
 async function bkStart(){
   const ids=Object.keys(players);if(ids.length<1||ids.length>6)return;
   const ord=[...ids].sort(()=>Math.random()-.5),f={ord,cur:ord[0],st:"roll",d:null,pos:{},cash:{},own:{},bl:{},mg:{},jl:{},sf:{},bp:{},bs:{},out:{},club:[],dk:{l:bkShuf(BK_LUCK.length),t:bkShuf(BK_TRIAL.length)},lg:[],of:null,au:null,pb:null,win:null,lc:null,sal:S("salary")};
@@ -2056,7 +2066,7 @@ function bkBills(n){const c={};let r=n;BK_D.forEach(d=>{c[d]=Math.floor(r/d);r%=
 const bkSelSum=()=>BK_D.reduce((a,d)=>a+d*(bkPS[d]||0),0);
 function bkAsk(amt,why,fn){
   const f=BKF();
-  if(((f.cash||{})[uid]||0)<amt&&fn!==bkBuy){bkND=1;try{fn()}finally{bkND=0}return}
+  if(((f.cash||{})[uid]||0)<amt&&fn!==bkBuy&&fn!==bkJailPay){bkND=1;try{fn()}finally{bkND=0}return}
   bkVP={amt,why,fn,back:bkBA,bo:bkBO,bs:bkBS,sig:f.cur+"|"+f.st+"|"+(f.of?1:0)};
   bkPS={};bkBA=true;bkBO=false;render()}
 function bkPayAutoSel(amt,cnt){
@@ -2121,14 +2131,27 @@ function bkLcOv(f){
   const n=Date.now()-bkLcT;
   if(key===bkLcOff||n<1500||n>8000)return"";
   return `<div class="bklc" data-act="bklc"><div class="bklh">${f.lc.k==="l"?"🎲 حظك":"⚖️ محاكمة"} · ${esc(bkNm(f.lc.u))}</div><div class="bklt">${esc(f.lc.tx)}</div></div>`}
+function bkJailPay(){const f=bkCopy();if(f.cur!==uid||f.st!=="jail"||f.of||f.au||bkRolling||f.cash[uid]<50)return;
+  f.cash[uid]-=50;delete f.jl[uid];f.st="roll";f.d=null;bkLog(f,uid,"دفع 50 وخرج من السجن 🔓");bkSave(f)}
+function bkJailRoll(){
+  const f=BKF();if(bkRolling||f.cur!==uid||f.st!=="jail"||f.of||f.au)return;
+  const a=bkD(),b=bkD();bkRolling=true;sfx.play("bottle");render();
+  const iv=setInterval(()=>document.querySelectorAll(".bkdie").forEach(e=>e.innerHTML=bkPips(bkD())),90);
+  setTimeout(()=>{clearInterval(iv);bkRolling=false;const g=bkCopy();if(g.cur!==uid||g.st!=="jail"){render();return}
+    g.d=[a,b];g.rc=(g.rc||0)+1;
+    if(a===b){delete g.jl[uid];g.st="roll";bkLog(g,uid,"جاب "+a+" و "+b+" وخرج من السجن 🔓")}
+    else{g.jl[uid]=(g.jl[uid]||1)+1;bkLog(g,uid,"جاب "+a+" و "+b+" وفضل في السجن 🔒");bkNext(g);g.d=[a,b]}
+    bkSave(g)},900)}
 function bkBoard(f){
   const cells=BK_SQ.map((s,i)=>{const[r,c]=bkRC(i),o=f.own["s"+i],l=f.bl["s"+i]||0,cn=[0,7,17,24].includes(i);
     return `<div class="bkq${cn?" cn":""}${o?" own":""}${f.mg["s"+i]?" mg":""}${bkSel===i?" sel":""}" style="grid-area:${r}/${c};${o?"--oc:"+bkCol(f,o):""}" data-act="bks" data-i="${i}">${s.g?`<span class="bkcol" style="background:${BK_GC[s.g]}"></span>`:""}<span class="bkf">${s.f}</span><span class="bkn2">${s.n}</span>${s.p?`<b class="bkp">${s.p}</b>`:""}${l?`<em class="bkbl">${["","🅿️","⛺","🏬"][l]}</em>`:""}</div>`}).join("");
   const me=uid,ready=f.st==="roll"&&f.cur===me&&!f.of&&!f.au;
   if(bkSeenRc===null)bkSeenRc=f.rc||0;else if((f.rc||0)!==bkSeenRc){bkSeenRc=f.rc||0;bkAnimUntil=Date.now()+700}
   const face=bkRolling?bkD():(f.d?f.d[0]:6),dieH=`<div class="bkdie d${face}${bkRolling?" roll":Date.now()<bkAnimUntil?" land":""}">${bkPips(face)}</div>`;
-  const ctr=`<div class="bkctr"><div class="bkti2">بنك الحظ</div>`+(ready?`<button class="bkdbtn rdy" data-act="bkr" ${bkRolling?"disabled":""}>${dieH}<span class="bkrl">${bkRolling?"...":"اضغط للرمي 🎲"+(f.bs[me]?" ×2 🚌":"")}</span></button>`:`<div class="bkdbtn">${dieH}<span class="bkrl2">${f.st==="over"||!players[f.cur]?"":"⏳ دور "+pn(f.cur)}</span></div>`)+(f.st==="end"&&f.cur===me&&!f.of&&!f.au?`<button class="bkendt" data-act="bke">انهي الدور ✅</button>`:"")+`</div>`;
-  return `<div class="bkb ${S("skin")==="modern"?"bkm":"bkcl"}${bkZ?" z":""}"><div class="bkg">${cells}${ctr}${bkTokens(f)}${bkLcOv(f)}</div></div>`}
+  const two=(f.st==="jail"&&f.cur===me)||(f.d&&f.d.length===2),die2=two?(bkRolling?bkD():f.d&&f.d[1]||6):0;
+  const dice=two?`<span class="bk2d">${dieH}<div class="bkdie d${die2}${bkRolling?" roll":""}">${bkPips(die2)}</div></span>`:dieH;
+  const ctr=`<div class="bkctr"><div class="bkti2">بنك الحظ</div>`+(ready?`<button class="bkdbtn rdy" data-act="bkr" ${bkRolling?"disabled":""}>${dice}<span class="bkrl">${bkRolling?"...":"اضغط للرمي 🎲"+(f.bs[me]?" ×2 🚌":"")}</span></button>`:`<div class="bkdbtn">${dice}<span class="bkrl2">${f.st==="over"||!players[f.cur]?"":"⏳ دور "+pn(f.cur)}</span></div>`)+(f.st==="end"&&f.cur===me&&!f.of&&!f.au?`<button class="bkendt" data-act="bke">انهي الدور ✅</button>`:"")+`</div>`;
+  return `<div class="bkb ${S("skin")==="modern"?"bkm":"bkcl"}${bkZ?" z":""}"><div class="bkg">${cells}${ctr}${bkTokens(f)}${bkLcOv(f)}${f.jl[me]&&f.st!=="over"?'<div class="bkbars"><b>🔒 إنت في السجن</b></div>':""}</div></div>`}
 function bkDeedCard(i){
   const s=BK_SQ[i],col=s.g?BK_GC[s.g]:"#555",lt=s.g==="white"||s.g==="yellow";
   if(s.k==="c"){
@@ -2159,6 +2182,7 @@ function bkMain(f){
   if(mine&&!busy){
     if(f.st==="roll")h+=`<p class="mut">🎲 دورك! اضغط على النرد اللي في نص اللوحة</p>`;
     if(f.st==="pay")h+=`<button class="bkbig" data-act="bkbn">💸 ادفع المطلوب</button>`;
+    if(f.st==="jail")h+=`<div class="card"><div class="role">🔒 إنت في السجن</div><div class="bkbs"><button data-act="bkjp" ${bkRolling?"disabled":""}>ادفع 50 واطلع</button><button class="alt" data-act="bkjr" ${bkRolling?"disabled":""}>ارمي الزهرين 🎲🎲</button></div><p class="mut">${f.jl[me]>=2?"المحاولة 2 من 2: لو مطلعتش دبل هتخرج في دورك الجاي":"المحاولة 1 من 2: لو الزهرين زي بعض هتخرج"}</p></div>`;
     if(f.st==="club")h+=`<div class="card"><div class="role">🎩 نادي الحظ</div><p class="mut">اتنين بس يشتركوا بـ 150 مرة واحدة ومبيدفعوش بعدها، أو ادفع 20 دلوقتي</p><button data-act="bkj" data-i="1" ${f.cash[me]<150?"disabled":""}>اشترك بـ 150</button><button class="alt" data-act="bkj" data-i="0">ادفع 20</button></div>`;
   }
   else if(mine&&busy)h+=`<p class="mut">خلّص العرض أو المزاد الأول</p>`;
@@ -2284,7 +2308,7 @@ function bkBuildMenu(f){
   return `<div class="modal bkov"><div class="card">${h}<button class="alt" data-act="bkoc">إغلاق</button></div></div>`}
 function bkView(){
   const f=bkCopy();if(!f.ord.length)return`<p class="mut">...</p>`;
-  const me=uid,mine=f.cur===me&&["roll","buy","end"].includes(f.st);
+  const me=uid,mine=f.cur===me&&["roll","buy","end","jail"].includes(f.st);
   bkPlan(f);bkCashFx(f);
   const sy=document.querySelector(".bkbank")?.scrollTop;if(sy)requestAnimationFrame(()=>{const e=document.querySelector(".bkbank");if(e)e.scrollTop=sy});
   let h=`<div class="bkhd"><button class="alt sm" data-act="bkz">🔍 ${bkZ?"صغّر":"كبّر"} اللوحة</button>${isHost()&&f.st!=="over"?`<button class="alt sm" data-act="bkt">🧪 ${bkTest?"اقفل الاختبار":"وضع الاختبار"}</button><button class="alt sm" data-act="bkhs">⏭ تخطي الدور</button><button class="alt sm" data-act="bkfn">🏁 احسب الأغنى</button>`:""}</div>`;
