@@ -50,7 +50,7 @@ input{border-radius:12px;padding:13px;font-size:16px}
 .modal{position:fixed;inset:0;background:rgba(30,20,10,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.modal .card{width:100%;max-width:340px;margin:0}
 .hero{text-align:center}.ico{font-size:44px}.note{text-align:center;color:var(--acc);font-weight:600}
 .bar{justify-content:center;min-height:44px}
-.ic{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:8;box-shadow:0 2px 8px rgba(60,40,10,.15)}.ic.l{left:12px}.ic.r{right:12px}
+.ic{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:8;box-shadow:0 2px 8px rgba(60,40,10,.15)}.ic.l{left:12px}.ic.r{right:12px}.ic.bkquit{left:64px;background:#d8352a;color:#fff;border-color:#000}
 .cat{text-align:center;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:10px;padding:6px 10px;margin:8px 0}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .sw button{aspect-ratio:1;border-radius:50%;padding:0;margin:0;border:3px solid var(--line);box-shadow:none}
@@ -816,6 +816,9 @@ function act(a,i){
   else if(a==="bkbs")bkBidSet();
   else if(a==="bkap")bkAucPick(i);
   else if(a==="bkae")bkAucEnd();
+  else if(a==="bkq"){bkQ=true;render()}
+  else if(a==="bkqn"){bkQ=false;render()}
+  else if(a==="bkqy")bkQuit();
   else if(a==="bkhs")bkHostSkip();
   else if(a==="bkfn")bkFinish();
   else if(a==="bkn"){if(isHost())newGame()}
@@ -1966,7 +1969,7 @@ function bkCardCh(f,t,v){
   return[]}
 let bkWasPay=false,bkBA=false,bkVP=null,bkPS={},bkND=0,bkBSel=-1;
 let bkLcK="",bkLcT=0,bkLcOff="",bkLcBusy=0;
-let bkBdId=0,bkSel=-1,bkTest=false,bkZ=false,bkMg=false,bkTs=-1,bkPr=0,bkBd=0,bkBO=false,bkBS=-1,bkRolling=false,bkSeenRc=null,bkAnimUntil=0;
+let bkQ=false,bkBdId=0,bkSel=-1,bkTest=false,bkZ=false,bkMg=false,bkTs=-1,bkPr=0,bkBd=0,bkBO=false,bkBS=-1,bkRolling=false,bkSeenRc=null,bkAnimUntil=0;
 const BKF=()=>room.fs||{};
 const bkShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bkD=()=>1+Math.floor(Math.random()*6);
@@ -2113,6 +2116,18 @@ function bkBidSet(){const f=BKF();if(!f.au||f.au.by===uid||(f.out&&f.out[uid]))r
   rdoc().update({["fs/au/bids/"+uid]:bkBd})}
 function bkAucPick(t){const f=bkCopy(),a=f.au;if(!a||a.by!==uid)return;const b=(a.bids||{})[t];if(!b||f.cash[t]<b||!bkSellable(f,uid,a.sq))return;if(Object.keys(a.bids).some(u=>u!==uid&&u!==t&&a.bids[u]>b))return;
   f.cash[t]-=b;f.cash[uid]+=b;f.own["s"+a.sq]=t;bkLog(f,uid,"باع "+BK_SQ[a.sq].n+" لـ "+bkNm(t)+" بـ "+b+" في المزاد 🔨");f.au=null;bkSave(f)}
+function bkQuit(){
+  const f=bkCopy();bkQ=false;
+  if(!f||f.st==="over"||f.out[uid]||f.ord.indexOf(uid)<0){render();return}
+  const wasCur=f.cur===uid;
+  if(f.au){if(f.au.by===uid)f.au=null;else if(f.au.bids)delete f.au.bids[uid]}
+  if(f.of&&(f.of.by===uid||f.of.to===uid))f.of=null;
+  bkBankrupt(f,uid,"bank");
+  const e=f.lg[f.lg.length-1];if(e&&e.u===uid)e.t="انسحب من اللعبة 🏳️ وكل فلوسه وأملاكه راحت";
+  (f.qt=f.qt||{})[uid]=1;
+  if(wasCur){f.lc=null;bkNext(f)}
+  bkCheckWin(f);bkSave(f);render()}
+function bkQuitModal(){return `<div class="modal bkov"><div class="card"><div class="role">⚠️ تحذير</div><p style="margin:12px 0;text-align:center">لو انسحبت هتخسر <b>كل فلوسك وأملاكك ومبانيك وكروتك</b>، وكلهم هيتشالوا من اللعبة ومش هتقدر ترجع تلعب فيها تاني.</p><button style="background:#d8352a" data-act="bkqy">أيوه، انسحب 🏳️</button><button class="alt" data-act="bkqn">لأ، كمّل لعب</button></div></div>`}
 function bkAucEnd(){const f=bkCopy();if(!f.au||f.au.by!==uid)return;f.au=null;bkLog(f,uid,"لغى المزاد");bkSave(f)}
 function bkHostSkip(){if(!isHost())return;const f=bkCopy();if(f.st==="over")return;bkLog(f,"","الهوست خطّى الدور ⏭");bkNext(f);bkSave(f)}
 function bkFinish(){if(!isHost())return;const f=bkCopy();if(f.st==="over")return;bkRich(f);bkLog(f,"","الهوست أنهى اللعبة وحسب الأغنى 🏁");bkSave(f)}
@@ -2234,7 +2249,7 @@ function bkDeed(f,i){
   return h+`<p class="bkhint">اضغط في أي مكان للإغلاق</p></div></div>`}
 function bkPlayers(f){
   return `<div class="bkpls">`+f.ord.map(u=>{const p=players[u],c=f.cash[u]||0,own=bkOwned(f,u);
-    return `<div class="bkpl${u===f.cur&&f.st!=="over"?" cur":""}${f.out[u]?" out":""}" style="--pc:${bkCol(f,u)}"><div class="bkph"><i class="bkt" style="--c:${bkCol(f,u)}"></i>${p?avatar(p.av,28):""}<b>${p?esc(bkNm(u)):"غايب"}</b><span class="bkbd">${f.club.includes(u)?"🎩":""}${f.jl[u]?"🔒":""}${(f.sf[u]||[]).length?"🛡️":""}${f.bs[u]?"🚌":""}${f.bp[u]?"🏦":""}</span><span class="bkcash">${f.out[u]?"مفلس":c}</span></div>${f.out[u]?"":`<div class="bkms">${bkMoney(c)}</div>`}</div>`}).join("")+`</div>`}
+    return `<div class="bkpl${u===f.cur&&f.st!=="over"?" cur":""}${f.out[u]?" out":""}" style="--pc:${bkCol(f,u)}"><div class="bkph"><i class="bkt" style="--c:${bkCol(f,u)}"></i>${p?avatar(p.av,28):""}<b>${p?esc(bkNm(u)):"غايب"}</b><span class="bkbd">${f.club.includes(u)?"🎩":""}${f.jl[u]?"🔒":""}${(f.sf[u]||[]).length?"🛡️":""}${f.bs[u]?"🚌":""}${f.bp[u]?"🏦":""}</span><span class="bkcash">${f.out[u]?(f.qt&&f.qt[u]?"انسحب":"مفلس"):c}</span></div>${f.out[u]?"":`<div class="bkms">${bkMoney(c)}</div>`}</div>`}).join("")+`</div>`}
 function bkBuyBox(f){
   if(f.cur!==uid||f.st!=="buy"||f.of||f.au)return"";
   const s=BK_SQ[f.pb],no=f.cash[uid]<s.p;
@@ -2321,7 +2336,7 @@ function bkFrame(){
 /* ===== الفلوس فوق على اليمين + بتطير لنص اللوحة لما حد يدفع ===== */
 function bkHud(f){
   return `<div class="bkhud">`+f.ord.map(u=>{const p=players[u],fl=bkFlash[u],cls=fl&&Date.now()<fl.t?" "+fl.d:"";
-    return `<div class="bkhc${u===f.cur&&f.st!=="over"?" cur":""}${f.out[u]?" out":""}${u===uid?" me":""}${cls}" data-u="${u}" style="--pc:${bkCol(f,u)}">${p?avatar(p.av,26):""}<span class="bkhn">${p?pn(u):"غايب"}</span><span class="bkbd2">${f.club.includes(u)?"🎩":""}${f.jl[u]?"🔒":""}${(f.sf[u]||[]).length?"🛡️":""}${f.bs[u]?"🚌":""}${f.bp[u]?"🏦":""}</span><b>${f.out[u]?"مفلس":(f.cash[u]||0)}</b></div>`}).join("")+`</div>`}
+    return `<div class="bkhc${u===f.cur&&f.st!=="over"?" cur":""}${f.out[u]?" out":""}${u===uid?" me":""}${cls}" data-u="${u}" style="--pc:${bkCol(f,u)}">${p?avatar(p.av,26):""}<span class="bkhn">${p?pn(u):"غايب"}</span><span class="bkbd2">${f.club.includes(u)?"🎩":""}${f.jl[u]?"🔒":""}${(f.sf[u]||[]).length?"🛡️":""}${f.bs[u]?"🚌":""}${f.bp[u]?"🏦":""}</span><b>${f.out[u]?(f.qt&&f.qt[u]?"انسحب":"مفلس"):(f.cash[u]||0)}</b></div>`}).join("")+`</div>`}
 function bkCashFx(f){
   const cur={};f.ord.forEach(u=>cur[u]=f.cash[u]||0);
   if(bkCashPrev){let neg=0,pos=0;
@@ -2396,6 +2411,10 @@ function bkView(){
   else if(bkVP)pc=bkVP;
   if(pc||bkBA)h+=bkBankModal(f,pc);
   else if(bkBO&&canMenu)h+=bkBuildMenu(f);
+  const alive=!f.out[me]&&f.st!=="over"&&f.ord.includes(me);
+  if(!alive)bkQ=false;
+  if(alive)h+=`<button class="ic bkquit" data-act="bkq" title="انسحاب" aria-label="انسحاب">🏳️</button>`;
+  if(bkQ&&alive)h+=bkQuitModal();
   return h}
 
 init();
