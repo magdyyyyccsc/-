@@ -797,6 +797,7 @@ function act(a,i){
   else if(a==="bksk")bkSkipBuy();
   else if(a==="bkj"){+i?bkAsk(150,"اشتراك في نادي الحظ",()=>bkClub(1)):bkAsk(20,"رسوم نادي الحظ",()=>bkClub(0))}
   else if(a==="bke")bkEnd();
+  else if(a==="bkcok")bkCardOk();
   else if(a==="bkjp")bkAsk(50,"الخروج من السجن",bkJailPay);
   else if(a==="bkjr")bkJailRoll();
   else if(a==="bkbd"){const[x,l]=i.split("|").map(Number),f=bkCopy(),inf=bkInfo(x),c=f.bl["s"+x]||0;bkAsk(inf.b[l]-inf.b[c],"بناء "+BK_LV[l]+" في "+BK_SQ[x].n,()=>bkBuild(x,l))}
@@ -1970,7 +1971,7 @@ function bkPayAuto(f,u,to,amt){
 function bkRich(f){const al=bkAlive(f).sort((a,b)=>bkWorth(f,b)-bkWorth(f,a));f.st="over";f.win=al[0]||null;f.of=null;f.au=null}
 function bkCheckWin(f){const al=bkAlive(f);if(al.length<=(f.ord.length>1?1:0)){f.st="over";f.win=al[0]||null;f.of=null;f.au=null}}
 function bkNext(f){
-  const n=f.ord.length;let i=f.ord.indexOf(f.cur);f.of=null;f.au=null;f.pb=null;f.d=null;f.dbt=[];
+  const n=f.ord.length;let i=f.ord.indexOf(f.cur);f.of=null;f.au=null;f.pb=null;f.cd=null;f.d=null;f.dbt=[];
   for(let k=0;k<n+1;k++){i=(i+1)%n;f.cur=f.ord[i];
     if(f.out[f.cur])continue;
     if(!players[f.cur]){bkBankrupt(f,f.cur,"bank");continue}
@@ -1997,7 +1998,12 @@ function bkTo(f,u,i){if(i<f.pos[u]){f.cash[u]+=bkSal(f);bkLog(f,u,"عدّى عل
 function bkCard(f,u,k){
   const q=f.dk[k],ix=q.shift(),c=(k==="l"?BK_LUCK:BK_TRIAL)[ix],t=c[0],v=c[1];
   f.lc={k,u,tx:c[2]};bkLog(f,u,(k==="l"?"🎲 حظك: ":"⚖️ محاكمة: ")+c[2]);
-  if(t==="safe")(f.sf[u]=f.sf[u]||[]).push(k+":"+ix);else q.push(ix);
+  if(t!=="safe")q.push(ix);
+  f.cd={k,ix};f.st="card"}
+function bkCardOk(){const f=bkCopy();if(f.cur!==uid||f.st!=="card"||!f.cd||Date.now()-bkLcT<1500)return;
+  const u=uid,{k,ix}=f.cd,c=(k==="l"?BK_LUCK:BK_TRIAL)[ix],t=c[0],v=c[1];
+  f.cd=null;f.lc=null;f.st="end";
+  if(t==="safe")(f.sf[u]=f.sf[u]||[]).push(k+":"+ix);
   const others=bkAlive(f).filter(o=>o!==u);
   if(t==="+")f.cash[u]+=v;
   else if(t==="-")bkPay(f,u,"bank",v);
@@ -2008,7 +2014,10 @@ function bkCard(f,u,k){
   else if(t==="back"){f.pos[u]=(f.pos[u]-v+BK_N)%BK_N;bkLand(f,u,f.pos[u],true)}
   else if(t==="bank")f.bp[u]=1;
   else if(t==="bus")f.bs[u]=1;
-  else if(t==="jail")bkJail(f,u)}
+  else if(t==="jail")bkJail(f,u);
+  f.dbt=bkArr(f.dbt);if(f.dbt.length){if(f.out[u]||f.jl[u]||f.st==="over")f.dbt=[];else f.st="pay"}
+  if(f.out[u]||f.jl[u])bkNext(f);else bkCheckWin(f);
+  bkSave(f)}
 const bkOK=f=>f.cur===uid&&["roll","buy","end","pay","jail"].includes(f.st)&&!f.of&&!f.au;
 async function bkStart(){
   const ids=Object.keys(players);if(ids.length<1||ids.length>6)return;
@@ -2129,7 +2138,9 @@ function bkLcOv(f){
   const key=(f.rc||0)+"|"+f.lc.u+"|"+f.lc.tx;
   if(key!==bkLcK){bkLcK=key;bkLcT=Date.now();setTimeout(()=>{if(room&&room.game==="bank")render()},1550);setTimeout(()=>{if(room&&room.game==="bank")render()},8100)}
   const n=Date.now()-bkLcT;
-  if(key===bkLcOff||n<1500||n>8000)return"";
+  const wait=f.st==="card",mine=wait&&f.cur===uid;
+  if(n<1500||(!mine&&(key===bkLcOff||(!wait&&n>8000))))return"";
+  if(mine)return `<div class="modal bkov" data-act="bkcok"><div class="card"><div class="bklh">${f.lc.k==="l"?"🎲 حظك":"⚖️ محاكمة"}</div><div class="bklt" style="font-size:24px;font-weight:900;margin:18px 0">${esc(f.lc.tx)}</div><button>تمام، شفت الكارت ✅</button></div></div>`;
   return `<div class="bklc" data-act="bklc"><div class="bklh">${f.lc.k==="l"?"🎲 حظك":"⚖️ محاكمة"} · ${esc(bkNm(f.lc.u))}</div><div class="bklt">${esc(f.lc.tx)}</div></div>`}
 function bkJailPay(){const f=bkCopy();if(f.cur!==uid||f.st!=="jail"||f.of||f.au||bkRolling||f.cash[uid]<50)return;
   f.cash[uid]-=50;delete f.jl[uid];f.st="roll";f.d=null;bkLog(f,uid,"دفع 50 وخرج من السجن 🔓");bkSave(f)}
@@ -2138,7 +2149,7 @@ function bkJailRoll(){
   const a=bkD(),b=bkD();bkRolling=true;sfx.play("bottle");render();
   const iv=setInterval(()=>document.querySelectorAll(".bkdie").forEach(e=>e.innerHTML=bkPips(bkD())),90);
   setTimeout(()=>{clearInterval(iv);bkRolling=false;const g=bkCopy();if(g.cur!==uid||g.st!=="jail"){render();return}
-    g.d=[a,b];g.rc=(g.rc||0)+1;
+    g.d=[a,b];g.lc=null;g.rc=(g.rc||0)+1;
     if(a===b){delete g.jl[uid];g.st="roll";bkLog(g,uid,"جاب "+a+" و "+b+" وخرج من السجن 🔓")}
     else{g.jl[uid]=(g.jl[uid]||1)+1;bkLog(g,uid,"جاب "+a+" و "+b+" وفضل في السجن 🔒");bkNext(g);g.d=[a,b]}
     bkSave(g)},900)}
@@ -2186,7 +2197,7 @@ function bkMain(f){
     if(f.st==="club")h+=`<div class="card"><div class="role">🎩 نادي الحظ</div><p class="mut">اتنين بس يشتركوا بـ 150 مرة واحدة ومبيدفعوش بعدها، أو ادفع 20 دلوقتي</p><button data-act="bkj" data-i="1" ${f.cash[me]<150?"disabled":""}>اشترك بـ 150</button><button class="alt" data-act="bkj" data-i="0">ادفع 20</button></div>`;
   }
   else if(mine&&busy)h+=`<p class="mut">خلّص العرض أو المزاد الأول</p>`;
-  else h+=`<p class="mut">⏳ دور ${players[cur]?esc(bkNm(cur)):"لاعب"}${f.st==="buy"?" (بيقرر هيشتري ولا لأ)":f.st==="pay"?" (بيدفع)":""}</p>`;
+  else h+=`<p class="mut">⏳ دور ${players[cur]?esc(bkNm(cur)):"لاعب"}${f.st==="buy"?" (بيقرر هيشتري ولا لأ)":f.st==="pay"?" (بيدفع)":f.st==="card"?" (بيشوف الكارت)":""}</p>`;
   if(isHost()&&bkTest&&f.st==="roll"&&!busy)h+=`<div class="card"><div class="role">🧪 وضع الاختبار: حدد رقم الزهر لـ ${players[cur]?esc(bkNm(cur)):"اللاعب"}</div><div class="bkdice">${[1,2,3,4,5,6].map(n=>`<button class="alt sm" data-act="bkrt" data-i="${n}">${n}</button>`).join("")}</div></div>`;
   return h}
 function bkPanels(f){
