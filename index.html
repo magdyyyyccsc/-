@@ -2082,9 +2082,8 @@ function bkLiq(f,u,need){
     if(m==null)break;f.cash[u]+=bkMV(BK_SQ[m].p);f.mg["s"+m]=1;bkLog(f,u,"رهن "+BK_SQ[m].n+" عشان يسدّد")}}
 function bkBankrupt(f,u,to){
   bkOwned(f,u).forEach(i=>{const l=f.bl["s"+i]||0;if(l){f.cash[u]=(f.cash[u]||0)+bkRef(i,l);delete f.bl["s"+i]}});
-  const toP=to!=="bank"&&players[to]&&!f.out[to];
-  if(toP)f.cash[to]=(f.cash[to]||0)+(f.cash[u]||0);f.cash[u]=0;
-  bkOwned(f,u).forEach(i=>{if(toP)f.own["s"+i]=to;else{delete f.own["s"+i];delete f.mg["s"+i]}});
+  f.cash[u]=0;
+  bkOwned(f,u).forEach(i=>{delete f.own["s"+i];delete f.mg["s"+i];delete f.bl["s"+i]});
   f.club=f.club.filter(x=>x!==u);(f.sf[u]||[]).forEach(id=>{const[k,ix]=id.split(":");f.dk[k].push(+ix)});delete f.sf[u];delete f.jl[u];delete f.bp[u];delete f.bs[u];
   f.out[u]=1;bkLog(f,u,"أفلس وخرج من اللعبة 💥")}
 function bkPay(f,u,to,amt){
