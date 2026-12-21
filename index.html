@@ -337,6 +337,8 @@ body.fw .dbw{width:min(100%,760px,max(260px,calc((100vh - 360px)*1.25)));margin-
 .bkq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:1px;min-width:0;overflow:hidden;direction:rtl;text-align:center;font-size:clamp(5px,1.35cqw,12px);line-height:1.1;cursor:pointer;background:var(--q)}
 .bkb.z .bkq{font-size:11px}
 .bkq.own{box-shadow:inset 0 0 0 3px var(--oc)}
+.bkq.own.shr{box-shadow:none}
+.bkq.shr::after{content:"";position:absolute;inset:0;padding:3px;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,var(--oc) var(--ocx),var(--oc2) var(--ocx));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .bkq.mg{filter:grayscale(.85) opacity(.7)}
 .bkq.sel{outline:3px solid #000;outline-offset:-3px}
 .bkcol{position:absolute;top:0;left:0;right:0;height:20%}
@@ -435,7 +437,7 @@ body.fw .dbw{width:min(100%,760px,max(260px,calc((100vh - 360px)*1.25)));margin-
 .bkpcw{display:inline-flex;align-items:center;gap:2px;font-weight:800}
 .bkpcw input{width:72px;font-size:1.1em;text-align:center;padding:8px;border-radius:10px;border:2px solid #000;margin:0 4px}
 .bkstk{margin-top:8px}
-.bksh{position:absolute;top:0;left:0;font-style:normal;font-size:.95em;font-weight:800;background:rgba(0,0,0,.72);color:#fff;border-radius:3px;padding:0 2px;line-height:1.2}
+.bksh{position:absolute;top:0;right:0;font-style:normal;font-size:.95em;font-weight:800;background:rgba(0,0,0,.72);color:#fff;border-radius:3px;padding:0 2px;line-height:1.2}
 .bkbnk .card{animation:bkbp .5s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes bkbp{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .bkpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
@@ -2099,7 +2101,7 @@ const bkAlive=f=>f.ord.filter(u=>!f.out[u]);
 const bkSh=(f,i)=>{const t=(f.sh||{})["s"+i];return t&&f.own["s"+i]&&!f.out[t.u]?t:null};
 const bkClampP=v=>Math.max(0,Math.min(100,Math.round(+v)||0));
 const bkMine=(f,u)=>{const r=[];for(let i=0;i<BK_N;i++){if(f.own["s"+i]===u)r.push(i);else{const t=bkSh(f,i);if(t&&t.u===u)r.push(i)}}return r};
-const bkCellCol=(f,i,o)=>{const t=bkSh(f,i);return t?`color-mix(in srgb,${bkCol(f,t.u)} ${t.p}%,${bkCol(f,o)})`:bkCol(f,o)};
+const bkCellCol=(f,i,o)=>{const t=bkSh(f,i);return t?`${bkCol(f,o)};--oc2:${bkCol(f,t.u)};--ocx:${100-t.p}%`:bkCol(f,o)};
 const bkBld=(f,i,l)=>((f.bb||{})["s"+i]||{})[l]||f.own["s"+i];
 const bkFree=(f,u,i)=>{const t=bkSh(f,i);if(!t)return true;const m=t.u===u?t.p:100-t.p;return m>100-m};
 const bkMortBlk=(f,i)=>(BK_SQ[i].g?BK_G[BK_SQ[i].g]:[i]).some(x=>bkSh(f,x)&&(f.bl["s"+x]||0));
@@ -2521,7 +2523,7 @@ const o={};for(const n in N)o[n]="data:image/svg+xml,"+encodeURIComponent(`<svg 
 function bkBoard(f){
   const old=S("skin")==="old";
   const cells=BK_SQ.map((s,i)=>{const[r,c]=bkRC(i),o=f.own["s"+i],l=f.bl["s"+i]||0,cn=[0,7,17,24].includes(i);
-    return `<div class="bkq ${c===1?"sL":c===11?"sR":r===1?"sT":"sB"} k-${s.k}${cn?" cn":""}${o?" own":""}${f.mg["s"+i]?" mg":""}${bkSel===i?" sel":""}" style="grid-area:${r}/${c};${o?"--oc:"+bkCellCol(f,i,o):""}" data-act="bks" data-i="${i}">${s.g?`<span class="bkcol" style="background:${BK_GC[s.g]}"></span>`:""}${old&&s.k==="c"?`<i class="fl" style='background-image:url("${BK_FL[s.n]}")'></i>`:`<span class="bkf">${s.f}</span>`}<span class="bkn2">${s.n}</span>${s.p?`<b class="bkp">${s.p}${old?" جنيه":""}</b>`:""}${bkSh(f,i)?`<em class="bksh">${bkSh(f,i).p}%</em>`:""}${l?`<em class="bkbl">${["","🅿️","⛺","🏬"][l]}</em>`:""}</div>`}).join("");
+    return `<div class="bkq ${c===1?"sL":c===11?"sR":r===1?"sT":"sB"} k-${s.k}${cn?" cn":""}${o?" own":""}${bkSh(f,i)?" shr":""}${f.mg["s"+i]?" mg":""}${bkSel===i?" sel":""}" style="grid-area:${r}/${c};${o?"--oc:"+bkCellCol(f,i,o):""}" data-act="bks" data-i="${i}">${s.g?`<span class="bkcol" style="background:${BK_GC[s.g]}"></span>`:""}${old&&s.k==="c"?`<i class="fl" style='background-image:url("${BK_FL[s.n]}")'></i>`:`<span class="bkf">${s.f}</span>`}<span class="bkn2">${s.n}</span>${s.p?`<b class="bkp">${s.p}${old?" جنيه":""}</b>`:""}${bkSh(f,i)?`<em class="bksh">${bkSh(f,i).p}%</em>`:""}${l?`<em class="bkbl">${["","🅿️","⛺","🏬"][l]}</em>`:""}</div>`}).join("");
   const me=uid,ready=f.st==="roll"&&f.cur===me&&!f.of&&!f.au;
   if(bkSeenRc===null)bkSeenRc=f.rc||0;else if((f.rc||0)!==bkSeenRc){bkSeenRc=f.rc||0;bkAnimUntil=Date.now()+700}
   const face=bkRolling?bkD():(f.d?f.d[0]:6),dieH=`<div class="bkdie d${face}${bkRolling?" roll":Date.now()<bkAnimUntil?" land":""}">${bkPips(face)}</div>`;
