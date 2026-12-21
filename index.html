@@ -525,6 +525,16 @@ div.bkdbtn{cursor:default}
 .bkfl{position:fixed;left:0;top:0;z-index:41;pointer-events:none;font-weight:900;font-size:20px;padding:2px 10px;border-radius:999px;border:2px solid #000;color:#fff;white-space:nowrap}
 .bkfl.m{background:#c0392b}
 .bkfl.p{background:#1f9d55}
+.bkspl{display:flex;height:30px;border-radius:9px;overflow:hidden;border:2px solid #000;margin:8px 0 2px;background:#555;direction:rtl}
+.bkspl span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px}
+.bkspl .sb{background:#1f9d55}
+.bkspl .ss{background:#e08a00}
+.bkex{font-size:12px;color:var(--mut);margin:2px 0 6px;line-height:1.5}
+.bkstt{font-weight:900;margin-top:6px}
+.bkstk.ro{border:1px dashed rgba(255,255,255,.35);border-radius:12px;padding:6px 8px;margin:8px 0}
+.bkdcard .bkmh{display:none}
+.bkdact{margin-top:10px;text-align:right}
+.bkdcard .bkmb button{flex:1 1 40%;margin:0}
 .bkgv{grid-area:2/2/8/11;z-index:6;align-self:start;justify-self:center;margin-top:3%;padding:2% 4%;background:rgba(24,20,44,.85);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:2px solid rgba(255,255,255,.28);border-radius:14px;color:#fff;text-align:center;font-size:clamp(12px,3.2cqw,20px);line-height:1.5;direction:rtl;animation:bklin .3s both}
 .bkth{text-align:center;margin:2px 0 6px}
 /* ===== Family Feud: fluid sizes (phone = comfortable, big screen = bigger) ===== */
@@ -768,7 +778,7 @@ function init(){
   
   name=LS("mk_name")||"";av=loadAv();
   $("#app").onclick=e=>{const b=e.target.closest("[data-act]");if(b){sfx.tap(b.dataset.act);act(b.dataset.act,b.dataset.i)}};
-  $("#app").oninput=e=>{const t=e.target&&e.target.dataset&&e.target.dataset.pcin;if(t)bkPcSet(t,e.target.value,true)};
+  $("#app").oninput=e=>{const t=e.target&&e.target.dataset&&e.target.dataset.pcin;if(t){bkPcSet(t,e.target.value,true);bkStakeUpd(t,e.target.value)}};
   $("#app").onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="mqa"){e.preventDefault();act("mqs")}};
   sbInit();show();
 }
@@ -1923,7 +1933,7 @@ const sfx=(()=>{
     x2:()=>{A([72,79,84,91],.07,{d:.7,g:.11});W(0,.35,400,4000,.06);A([96,100],.08,{d:.5,g:.05},.3)},
     bottle:()=>{W(0,.85,350,2400,.08);[0,.08,.17,.28,.42,.6,.82].forEach(t=>V(96,t,{d:.05,g:.04,p:[[1,1]]}));V(88,.92,{d:.35,g:.1})}
   };
-  const QUIET=new Set(["freveal","fbuzz","tg","fx","fduelx","cat","fpickq","fchoose","go","fgo","nx","fnext","got","tm","pickg","skip","end"]);
+  const QUIET=new Set(["freveal","fbuzz","tg","fx","fduelx","cat","fpickq","fchoose","go","fgo","nx","fnext","got","tm","pickg","skip","end","bknop"]);
   const SEL=new Set(["ckv","sa","vote","guess","gvote","cont","opt","tab","set","rn","fteam","gcat","fqcat","fqback","rnd","dcol","dsz","der","dpick","djv","dvote","dfj","iqc","iqv"]);
   const sync=()=>{if(master)master.gain.setTargetAtTime(lvl(),ctx.currentTime,.02)};
   return{
@@ -2287,7 +2297,16 @@ function bkAcc(){const f=bkCopy(),o=f.of;if(!o||o.to!==uid)return;
 function bkDec(){const f=bkCopy(),o=f.of;if(!o||(o.to!==uid&&o.by!==uid))return;f.of=null;bkLog(f,uid,o.by===uid?"سحب العرض":"رفض العرض");bkSave(f)}
 /* ===== عرض شراء ومقايضة على أرض لاعب تاني ===== */
 let bkDr=null,bkCt=null,bkNegHide="",bkKp=0;
-const bkStakeH=(t,v)=>`<div class="bkstk"><p class="mut">🤝 شراكة (اختياري): الأرض تتباع وصاحبها الحالي يفضل ياخد نسبة من كل إيجار بتاعها · اكتب النسبة (٠ = من غير شراكة)</p><div class="bkst bkam"><button class="alt sm" data-act="bkpc" data-i="${t}|-10">-10</button><span class="bkpcw"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${v}" data-pcin="${t}">%</span><button class="alt sm" data-act="bkpc" data-i="${t}|10">+10</button></div></div>`;
+const bkWho=(u,d)=>!u?(d||"المشتري"):u===uid?"إنت":esc(bkNm(u));
+const bkStk={};
+function bkStakeBar(v,bn,sn){v=bkClampP(v);
+  return `<div class="bkspl"><span class="sb" style="width:${100-v}%">${100-v?bn+" "+(100-v)+"%":""}</span><span class="ss" style="width:${v}%">${v?sn+" "+v+"%":""}</span></div><p class="bkex">${v?"مثال: لو الإيجار 100 جنيه ← "+bn+" ياخد "+(100-v)+" و "+sn+" ياخد "+v:"من غير شراكة: كل الإيجار بيروح للمشتري"}</p>`}
+function bkStakeUpd(t,v){const c=bkStk[t],w=document.querySelector('.bkstk[data-stk="'+t+'"] .bkspw');if(c&&w)w.innerHTML=bkStakeBar(v,c[0],c[1])}
+const bkStakeH=(t,v,b,s)=>{const bn=bkWho(b),sn=bkWho(s);bkStk[t]=[bn,sn];
+  return `<div class="bkstk" data-stk="${t}"><p class="bkstt">🤝 شراكة (اختياري)</p><p class="mut">اكتب النسبة اللي <b>${sn}</b> هيحتفظ بيها من إيجار الأرض بعد البيع، والباقي بيبقى لـ <b>${bn}</b> · ٠ = بيع كامل من غير شراكة</p><div class="bkst bkam"><button class="alt sm" data-act="bkpc" data-i="${t}|-10">-10</button><span class="bkpcw"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${v}" data-pcin="${t}">%</span><button class="alt sm" data-act="bkpc" data-i="${t}|10">+10</button></div><div class="bkspw">${bkStakeBar(v,bn,sn)}</div></div>`};
+const bkStakeInfo=(b,s,pc,d)=>{pc=bkClampP(pc);if(!pc)return"";
+  return `<div class="bkstk ro"><p class="bkstt">🤝 شراكة بعد الصفقة</p>${bkStakeBar(pc,bkWho(b,d),bkWho(s))}<p class="bkex">صاحب النسبة الأكبر بيبني براحته، والأقل بيطلب موافقة · والرهن ممنوع على الأرض المشتركة</p></div>`};
+function bkShareTx(f,i,me){const sh=bkSh(f,i);if(!sh)return"";const o=f.own["s"+i],nm=(u,p)=>(u===me?"إنت":esc(bkNm(u)))+" "+p+"%";return nm(o,100-sh.p)+" · "+nm(sh.u,sh.p)};
 function bkPcSet(t,v,q){v=bkClampP(v);if(t==="kp")bkKp=v;else if(t==="dr"){if(bkDr)bkDr.pc=v}else{const o=BKF().of;if(o&&o.k)bkNegCur(o).pc=v}if(!q)render()}
 function bkPcStep(i){const[t,d]=i.split("|"),f=BKF(),cur=t==="kp"?bkKp:t==="dr"?(bkDr?bkDr.pc||0:0):(f.of&&f.of.k?bkNegCur(f.of).pc||0:0);bkPcSet(t,cur+(+d))}
 const bkLbl=i=>BK_SQ[i].f+" "+BK_SQ[i].n;
@@ -2323,7 +2342,7 @@ function bkDraftModal(f){
   const d=bkDr;if(!d)return"";
   if(f.own["s"+d.sq]!==d.to||bkNegWhy(f,d.sq)){bkDr=null;return""}
   const swap=d.k==="swap";
-  return `<div class="modal bkov"><div class="card"><div class="role">${swap?"🔁 مقايضة":"💰 عرض شراء"}</div><p>${bkLbl(d.sq)} · بتاعة ${esc(bkNm(d.to))}</p><p class="mut">ثمنها الأصلي ${BK_SQ[d.sq].p} · فلوسك ${f.cash[uid]||0}</p>${swap?bkPickH(f,d,d.give):""}${bkAmtH(d,d.cash)}${swap?"":bkStakeH("dr",d.pc||0)}<button data-act="bkds" ${(swap&&d.give==null)||d.cash>(f.cash[uid]||0)||-d.cash>(f.cash[d.to]||0)?"disabled":""}>ابعت العرض 📨</button>${d.cash>(f.cash[uid]||0)?'<p class="mut">فلوسك مش كفاية للرقم ده</p>':-d.cash>(f.cash[d.to]||0)?`<p class="mut">${esc(bkNm(d.to))} معهوش المبلغ ده</p>`:""}<button class="alt" data-act="bkdx">إلغاء</button></div></div>`}
+  return `<div class="modal bkov"><div class="card"><div class="role">${swap?"🔁 مقايضة":"💰 عرض شراء"}</div><p>${bkLbl(d.sq)} · بتاعة ${esc(bkNm(d.to))}</p><p class="mut">ثمنها الأصلي ${BK_SQ[d.sq].p} · فلوسك ${f.cash[uid]||0}</p>${swap?bkPickH(f,d,d.give):""}${bkAmtH(d,d.cash)}${swap?"":bkStakeH("dr",d.pc||0,d.by,d.to)}<button data-act="bkds" ${(swap&&d.give==null)||d.cash>(f.cash[uid]||0)||-d.cash>(f.cash[d.to]||0)?"disabled":""}>ابعت العرض 📨</button>${d.cash>(f.cash[uid]||0)?'<p class="mut">فلوسك مش كفاية للرقم ده</p>':-d.cash>(f.cash[d.to]||0)?`<p class="mut">${esc(bkNm(d.to))} معهوش المبلغ ده</p>`:""}<button class="alt" data-act="bkdx">إلغاء</button></div></div>`}
 function bkNegCur(o){const k=bkNegKey(o);if(!bkCt||bkCt.key!==k)bkCt={key:k,cash:o.cash,give:o.give,pc:o.pc||0};return bkCt}
 /* شاشة الرد: وافق / غيّر السعر / ارفض */
 function bkNegModal(f){
@@ -2331,10 +2350,10 @@ function bkNegModal(f){
   if(o.k==="build")return bkBuildModal(f,o);
   const c=bkNegCur(o),swap=o.k==="swap",other=uid===o.by?o.to:o.by,changed=c.cash!==o.cash||c.give!==o.give||(c.pc||0)!==(o.pc||0);
   const payer=c.cash>0?o.by:o.to,poor=Math.abs(c.cash)>(f.cash[payer]||0);
-  const head=swap?`<p><b>${bkLbl(o.give)}</b> بتاعة ${esc(bkNm(o.by))}<br>⇅<br><b>${bkLbl(o.sq)}</b> بتاعة ${esc(bkNm(o.to))}</p><p class="bkdir">${bkCashTx(o,o.cash)}</p>`:`<p>${uid===o.to?esc(bkNm(o.by))+" عايز يشتري":esc(bkNm(o.to))+" عايز يبيعلك"} <b>${bkLbl(o.sq)}</b></p><p class="bkdir">بـ ${o.cash}</p>${o.pc?`<p class="mut">🤝 ${esc(bkNm(o.to))} هيفضل شريك بـ ${o.pc}% من إيجارها</p>`:""}`;
-  return `<div class="modal bkov"><div class="card"><div class="role">${o.n?"↩️ رد من "+esc(bkNm(other)):swap?"🔁 عرض مقايضة":"💰 عرض شراء"}</div>${head}<p class="mut">فلوسك ${f.cash[uid]||0}</p><hr><p class="mut">مش عاجبك؟ غيّر وابعتله</p>${swap?bkPickH(f,o,c.give):""}${bkAmtH(o,c.cash)}${swap?"":bkStakeH("ct",c.pc||0)}${poor?`<p class="mut">${payer===uid?"فلوسك":"فلوس "+esc(bkNm(payer))} مش كفاية للرقم ده</p>`:""}${changed?`<button data-act="bknc" ${poor?"disabled":""}>ابعت العرض الجديد 📨</button><button class="alt" data-act="bknr">رجّع زي ما كان</button>`:`<button data-act="bkny" ${poor?"disabled":""}>موافق ✅</button>`}<button class="alt" data-act="bknn">ارفض ❌</button><button class="alt sm" data-act="bknh">👀 أشوف اللوحة الأول</button></div></div>`}
+  const head=swap?`<p><b>${bkLbl(o.give)}</b> بتاعة ${esc(bkNm(o.by))}<br>⇅<br><b>${bkLbl(o.sq)}</b> بتاعة ${esc(bkNm(o.to))}</p><p class="bkdir">${bkCashTx(o,o.cash)}</p>`:`<p>${uid===o.to?esc(bkNm(o.by))+" عايز يشتري":esc(bkNm(o.to))+" عايز يبيعلك"} <b>${bkLbl(o.sq)}</b></p><p class="bkdir">بـ ${o.cash}</p>${bkStakeInfo(o.by,o.to,o.pc)}`;
+  return `<div class="modal bkov"><div class="card"><div class="role">${o.n?"↩️ رد من "+esc(bkNm(other)):swap?"🔁 عرض مقايضة":"💰 عرض شراء"}</div>${head}<p class="mut">فلوسك ${f.cash[uid]||0}</p><hr><p class="mut">مش عاجبك؟ غيّر وابعتله</p>${swap?bkPickH(f,o,c.give):""}${bkAmtH(o,c.cash)}${swap?"":bkStakeH("ct",c.pc||0,o.by,o.to)}${poor?`<p class="mut">${payer===uid?"فلوسك":"فلوس "+esc(bkNm(payer))} مش كفاية للرقم ده</p>`:""}${changed?`<button data-act="bknc" ${poor?"disabled":""}>ابعت العرض الجديد 📨</button><button class="alt" data-act="bknr">رجّع زي ما كان</button>`:`<button data-act="bkny" ${poor?"disabled":""}>موافق ✅</button>`}<button class="alt" data-act="bknn">ارفض ❌</button><button class="alt sm" data-act="bknh">👀 أشوف اللوحة الأول</button></div></div>`}
 function bkNegPanel(o){
-  const sum=(o.k==="build"?"بناء "+BK_LV[o.l]+" في "+bkLbl(o.sq)+" (تكلفة "+o.cash+")":o.k==="swap"?"مقايضة "+bkLbl(o.give)+" ⇄ "+bkLbl(o.sq)+" · "+bkCashTx(o,o.cash):"شراء "+bkLbl(o.sq)+" بـ "+o.cash+(o.pc?" · 🤝 البايع شريك بـ "+o.pc+"%":""));
+  const sum=(o.k==="build"?"بناء "+BK_LV[o.l]+" في "+bkLbl(o.sq)+" (تكلفة "+o.cash+")":o.k==="swap"?"مقايضة "+bkLbl(o.give)+" ⇄ "+bkLbl(o.sq)+" · "+bkCashTx(o,o.cash):"شراء "+bkLbl(o.sq)+" بـ "+o.cash+(o.pc?" · 🤝 "+bkWho(o.by)+" "+(100-o.pc)+"% · "+bkWho(o.to)+" "+o.pc+"%":""));
   if(o.turn===uid)return `<div class="card"><p class="mut">${sum}</p><button data-act="bkns">افتح العرض وردّ عليه</button></div>`;
   if(o.by===uid||o.to===uid)return `<div class="card"><p class="mut">مستني رد ${esc(bkNm(o.turn))}<br>${sum}</p><button class="alt" data-act="bknn">${o.by===uid?"اسحب العرض":"الغي العرض"}</button></div>`;
   return `<p class="mut">🤝 ${esc(bkNm(o.by))} و ${esc(bkNm(o.to))} بيتفاوضوا: ${sum}</p>`}
@@ -2439,7 +2458,7 @@ function bkMyCards(f){
     let h=`<div class="bkcash2">🏘️ بطايقك</div>`;
     if(own.length){
       h+=`<div class="bkpcs">`+own.map(i=>{const s=BK_SQ[i],l=f.bl["s"+i]||0,mg=f.mg["s"+i],col=s.g?BK_GC[s.g]:"#555",lt=s.g==="white"||s.g==="yellow",rent=s.k==="c"?bkRent(f,i):(mg?10:40),shh=bkSh(f,i);
-        return `<div class="bkpc${bkBSel===i?" sel":""}" data-act="bkpm" data-i="${i}"><div class="bkpch${lt?" lt":""}" style="background:${col}">${s.f} ${esc(s.n)}</div><div class="bkpcb"><span>ثمن ${s.p}</span><span>مرور ${rent}</span>${l?`<span>${BK_LV[l]}</span>`:""}${mg?'<span class="bkmgt">مرهونة</span>':""}${shh?`<span class="bkmgt" style="background:#1f9d55">🤝 ${shh.u===me?"شريك بـ "+shh.p+"%":esc(bkNm(shh.u))+" "+shh.p+"%"}</span>`:""}</div></div>`}).join("")+`</div>`;
+        return `<div class="bkpc${bkBSel===i?" sel":""}" data-act="bkpm" data-i="${i}"><div class="bkpch${lt?" lt":""}" style="background:${col}">${s.f} ${esc(s.n)}</div><div class="bkpcb"><span>ثمن ${s.p}</span><span>مرور ${rent}</span>${l?`<span>${BK_LV[l]}</span>`:""}${mg?'<span class="bkmgt">مرهونة</span>':""}${shh?`<span class="bkmgt" style="background:#1f9d55">🤝 ${bkShareTx(f,i,me)}</span>`:""}</div></div>`}).join("")+`</div>`;
       if(bkBSel>=0&&own.includes(bkBSel))h+=bkDeedCard(bkBSel)+(bkOK(f)?bkManage1(f,bkBSel):`<p class="mut">البناء والرهن والبيع بيكونوا في دورك بس</p>`);
       else h+=`<p class="bkhint">اضغط على أي بطاقة عشان تدير الأرض دي</p>`}
     else h+=`<p class="mut">معندكش بطايق لسه</p>`;
@@ -2520,13 +2539,22 @@ function bkDeedCard(i){
   if(s.k==="club")return `<div class="bkcd"><div class="bkcdh" style="background:#1f9d55">🎩 ${s.n}</div><div class="bkcdy">اشتراك لاتنين بس بـ <b>150</b> جنيه<br>ويحق لحامله الوقوف بالنادي مجانًا</div></div>`;
   return "";
 }
+function bkDeedAct(f,i){
+  const o=f.own["s"+i],me=uid;
+  if(f.st==="over"||!o||f.out[me]||f.ord.indexOf(me)<0)return{act:false,html:""};
+  const sh=bkSh(f,i),mine=o===me||(sh&&sh.u===me),mate=!!(f.tm&&bkMate(f,me,o)&&bkCanB(f,me,i));
+  if(!mine&&!mate)return{act:false,html:""};
+  if(!bkOK(f))return{act:false,html:'<p class="bkhint">البناء والرهن والبيع وفك الرهن بيكونوا في دورك بس</p>'};
+  return{act:true,html:`<div class="bkdact"><div class="bkstt">⚙️ إدارة الأرض</div>${bkManage1(f,i)}</div>`}}
 function bkDeed(f,i){
   const s=BK_SQ[i],o=f.own["s"+i],col=s.g?BK_GC[s.g]:"#555",lt=s.g==="white"||s.g==="yellow";
   let h=`<div class="modal bkov" data-act="bks" data-i="${i}"><div class="card"><div class="bkdh${lt?" lt":""}" style="background:${col}">${s.f} ${s.n}</div>`;
   if(s.k==="c"||s.k==="gas"||s.k==="club")h=`<div class="modal bkov" data-act="bks" data-i="${i}"><div class="card bkdcard">`+bkDeedCard(i);
   else{const T={start:"كل ما تعدّي على انطلاق تقبض "+bkSal(f),club:"اتنين بس يشتركوا بـ 150 مرة واحدة، والباقي بيدفع 20 كل مرة",bus:"رمية الزهر الجاية بتتضاعف",jail:"بتفوّت دور وبعدها تكمّل عادي",luck:"اسحب كارت حظك",trial:"اسحب كارت محاكمة",lt:"اسحب حظك أو محاكمة"};h+=`<p style="margin:12px 0">${T[s.k]||""}</p>`}
-  if(o)h+=`<p class="mut">صاحبها: ${esc(bkNm(o))}${o!==uid&&bkMate(f,uid,o)?" (زميلك 🤝 مفيش إيجار عليك)":""}${f.mg["s"+i]?" · مرهونة":""}${bkSh(f,i)?` · 🤝 شريك: ${esc(bkNm(bkSh(f,i).u))} (${bkSh(f,i).p}%)`:""}</p>`;
-  return h+bkDeedBtns(f,i)+`<p class="bkhint">اضغط في أي مكان للإغلاق</p></div></div>`}
+  if(o)h+=`<p class="mut">صاحبها: ${esc(bkNm(o))}${o!==uid&&bkMate(f,uid,o)?" (زميلك 🤝 مفيش إيجار عليك)":""}${f.mg["s"+i]?" · مرهونة":""}${bkSh(f,i)?` · 🤝 ${bkShareTx(f,i,uid)}`:""}</p>`;
+  const ma=bkDeedAct(f,i);
+  if(ma.act)h=h.replace('<div class="card','<div data-act="bknop" class="card');
+  return h+bkDeedBtns(f,i)+ma.html+(ma.act?`<button class="alt sm" data-act="bks" data-i="${i}">إغلاق</button>`:'<p class="bkhint">اضغط في أي مكان للإغلاق</p>')+`</div></div>`}
 function bkPlayers(f){
   return `<div class="bkpls">`+f.ord.map(u=>{const p=players[u],c=f.cash[u]||0,own=bkOwned(f,u);
     return `<div class="bkpl${u===f.cur&&f.st!=="over"?" cur":""}${f.out[u]?" out":""}" style="--pc:${bkCol(f,u)}"><div class="bkph"><i class="bkt" style="--c:${bkCol(f,u)}"></i>${p?avatar(p.av,28):""}<b>${p?esc(bkNm(u)):"غايب"}</b><span class="bkbd">${f.club.includes(u)?"🎩":""}${f.jl[u]?"🔒":""}${(f.sf[u]||[]).length?"🛡️":""}${f.bs[u]?"🚌":""}${f.bp[u]?"🏦":""}</span><span class="bkcash">${f.out[u]?(f.qt&&f.qt[u]?"انسحب":"مفلس"):c}</span></div>${f.out[u]?"":`<div class="bkms">${bkMoney(c)}</div>`}</div>`}).join("")+`</div>`}
@@ -2551,19 +2579,19 @@ function bkPanels(f){
   const me=uid;let h="";
   if(f.of&&f.of.k)h+=bkNegPanel(f.of);
   else if(f.of){const o=f.of;
-    if(o.to===me)h+=`<div class="card"><div class="role">💱 ${esc(bkNm(o.by))} عرض عليك ${BK_SQ[o.sq].n} بـ ${o.pr}</div>${o.pc?`<p class="mut">🤝 وهيفضل شريك بـ ${o.pc}% من إيجارها</p>`:""}<button data-act="bkac" ${f.cash[me]<o.pr?"disabled":""}>اشتري ✅</button><button class="alt" data-act="bkdc">ارفض</button></div>`;
+    if(o.to===me)h+=`<div class="card"><div class="role">💱 ${esc(bkNm(o.by))} عرض عليك ${BK_SQ[o.sq].n} بـ ${o.pr}</div>${bkStakeInfo(o.to,o.by,o.pc)}<button data-act="bkac" ${f.cash[me]<o.pr?"disabled":""}>اشتري ✅</button><button class="alt" data-act="bkdc">ارفض</button></div>`;
     else if(o.by===me)h+=`<div class="card"><p class="mut">مستني رد ${esc(bkNm(o.to))} على عرض ${BK_SQ[o.sq].n}...</p><button class="alt" data-act="bkdc">اسحب العرض</button></div>`;
     else h+=`<p class="mut">💱 ${esc(bkNm(o.by))} عارض ${BK_SQ[o.sq].n} على ${esc(bkNm(o.to))} بـ ${o.pr}</p>`}
   if(f.au){const a=f.au,bids=a.bids||{},sq=BK_SQ[a.sq];
     const live=Object.keys(bids).filter(u=>players[u]&&!f.out[u]&&u!==a.by).sort((x,y)=>bids[y]-bids[x]),top=live[0];
     const list=live.length?`<div class="bkbl">`+live.slice(0,5).map((u,k)=>`<div class="row"><span>${k?"":"🔝 "}${esc(bkNm(u))}${u===me?" (إنت)":""}</span><b>${bids[u]}</b></div>`).join("")+`</div>`:`<p class="mut">لسه محدش زايد.. ابدأ إنت!</p>`;
     const topH=top?`<div class="bkcash2">🔝 أعلى عرض: <b>${bids[top]}</b> من ${esc(bkNm(top))}</div>`:"";
-    if(a.by===me)h+=`<div class="card"><div class="role">🔨 مزاد على ${sq.n}</div><p class="mut">الكل بيزايد قدامك.. بيع لما يعجبك الرقم</p>${a.pc?`<p class="mut">🤝 هتفضل شريك بـ ${a.pc}%</p>`:""}${topH}${list}`+(top?`<button data-act="bkap" data-i="${top}" ${f.cash[top]<bids[top]?"disabled":""}>بيع لـ ${esc(bkNm(top))} بـ ${bids[top]} ✅</button>`:"")+`<button class="alt" data-act="bkae">الغي المزاد</button></div>`;
+    if(a.by===me)h+=`<div class="card"><div class="role">🔨 مزاد على ${sq.n}</div><p class="mut">الكل بيزايد قدامك.. بيع لما يعجبك الرقم</p>${bkStakeInfo("",a.by,a.pc,"اللي هيكسب المزاد")}${topH}${list}`+(top?`<button data-act="bkap" data-i="${top}" ${f.cash[top]<bids[top]?"disabled":""}>بيع لـ ${esc(bkNm(top))} بـ ${bids[top]} ✅</button>`:"")+`<button class="alt" data-act="bkae">الغي المزاد</button></div>`;
     else if(!f.out[me]&&players[me]){
       if(bkBdId!==a.id){bkBdId=a.id;bkBd=0}
       const mn=top?bids[top]+10:Math.max(10,Math.floor(sq.p/20)*10);if(bkBd<mn)bkBd=mn;
       const isTop=top===me,cant=bkBd>(f.cash[me]||0);
-      h+=`<div class="card"><div class="role">🔨 مزاد على ${sq.n} (${esc(bkNm(a.by))})</div>${a.pc?`<p class="mut">🤝 ${esc(bkNm(a.by))} هيفضل شريك بـ ${a.pc}% من إيجارها</p>`:""}${topH}${isTop?'<p class="note">إنت الأعلى دلوقتي ✅</p>':(top&&bids[me]?'<p class="note">حد زايد عليك! ⚠️</p>':"")}${list}<p class="mut">فلوسك ${f.cash[me]||0}</p>`+(isTop?'<p class="mut">مستني حد يزايد عليك أو صاحب الأرض يبيعلك</p>':`<div class="bkst"><button class="alt sm" data-act="bkba" data-i="-50">-50</button><button class="alt sm" data-act="bkba" data-i="-10">-10</button><b>${bkBd}</b><button class="alt sm" data-act="bkba" data-i="10">+10</button><button class="alt sm" data-act="bkba" data-i="50">+50</button></div><button data-act="bkbs" ${cant?"disabled":""}>زايد بـ ${bkBd} 🔨</button>${cant?'<p class="mut">فلوسك مش كفاية للرقم ده</p>':""}`)+`</div>`}}
+      h+=`<div class="card"><div class="role">🔨 مزاد على ${sq.n} (${esc(bkNm(a.by))})</div>${bkStakeInfo(me,a.by,a.pc)}${topH}${isTop?'<p class="note">إنت الأعلى دلوقتي ✅</p>':(top&&bids[me]?'<p class="note">حد زايد عليك! ⚠️</p>':"")}${list}<p class="mut">فلوسك ${f.cash[me]||0}</p>`+(isTop?'<p class="mut">مستني حد يزايد عليك أو صاحب الأرض يبيعلك</p>':`<div class="bkst"><button class="alt sm" data-act="bkba" data-i="-50">-50</button><button class="alt sm" data-act="bkba" data-i="-10">-10</button><b>${bkBd}</b><button class="alt sm" data-act="bkba" data-i="10">+10</button><button class="alt sm" data-act="bkba" data-i="50">+50</button></div><button data-act="bkbs" ${cant?"disabled":""}>زايد بـ ${bkBd} 🔨</button>${cant?'<p class="mut">فلوسك مش كفاية للرقم ده</p>':""}`)+`</div>`}}
   return h}
 function bkManage(f){const list=bkOwned(f,uid);if(!list.length)return`<p class="mut">معندكش أملاك لسه</p>`;return list.map(i=>bkManage1(f,i)).join("")}
 function bkManage1(f,i){
@@ -2575,8 +2603,8 @@ function bkManage1(f,i){
       else for(let n=1;n<=l;n++){if(sh?bkBld(f,i,l-n+1)!==me:!own)break;const nm=[];for(let k=l;k>l-n;k--)nm.push(BK_LV[k]);b+=`<button class="alt sm" data-act="bksb" data-i="${i}|${n}">بيع ${nm.join(" + ")} +${bkRef(i,l)-bkRef(i,l-n)}</button>`}}
     if(own)b+=mg?f.st==="pay"?"":`<button class="alt sm" data-act="bkum" data-i="${i}" ${f.cash[me]<bkUnCost(i)?"disabled":""}>فك الرهن ${bkUnCost(i)}</button>`:(sh||bkMortBlk(f,i)?"":`<button class="alt sm" data-act="bkmo" data-i="${i}">رهن +${bkMV(s.p)}</button>`);
     const sl=own&&bkSellable(f,me,i);if(sl)b+=`<button class="alt sm" data-act="bkts" data-i="${i}">💱 بيع/مزاد</button>`;
-    const tp=bkTs===i&&sl?`<div class="bkts">${stp("bkpr")}${bkStakeH("kp",bkKp)}${bkAlive(f).filter(u=>u!==me).map(u=>`<button class="sm" data-act="bkof" data-i="${i}|${u}">اعرضها على ${esc(bkNm(u))}</button>`).join("")}<button class="sm alt" data-act="bkau" data-i="${i}">🔨 مزاد سري</button></div>`:"";
-    return `<div class="bkmr"><div class="bkmh"><span class="bkcol2" style="background:${s.g?BK_GC[s.g]:"#555"}"></span><b>${s.f} ${s.n}</b><small>${mg?"مرهونة":l?BK_LV[l]:""}</small></div>${sh?`<small>🤝 ${own?esc(bkNm(sh.u))+" شريك بـ "+sh.p+"%":"إنت شريك بـ "+sh.p+"% (الصك مع "+esc(bkNm(f.own["s"+i]))+")"} · الإيجار بيتقسم · الرهن ممنوع · صاحب النسبة الأكبر بيبني براحته والأقل بيطلب الموافقة · المبنى مبيعهوش غير اللي بناه</small>`:""}<div class="bkmb">${b}</div>${tp}</div>`}}
+    const tp=bkTs===i&&sl?`<div class="bkts">${stp("bkpr")}${bkStakeH("kp",bkKp,"",me)}${bkAlive(f).filter(u=>u!==me).map(u=>`<button class="sm" data-act="bkof" data-i="${i}|${u}">اعرضها على ${esc(bkNm(u))}</button>`).join("")}<button class="sm alt" data-act="bkau" data-i="${i}">🔨 مزاد سري</button></div>`:"";
+    return `<div class="bkmr"><div class="bkmh"><span class="bkcol2" style="background:${s.g?BK_GC[s.g]:"#555"}"></span><b>${s.f} ${s.n}</b><small>${mg?"مرهونة":l?BK_LV[l]:""}</small></div>${sh?`<small>🤝 شراكة في الإيجار: ${bkShareTx(f,i,me)} · الرهن ممنوع · صاحب النسبة الأكبر بيبني براحته والأقل بيطلب موافقة · المبنى مبيعهوش غير اللي بناه</small>`:""}<div class="bkmb">${b}</div>${tp}</div>`}}
 /* ===== لاعيبة بتتحرك على اللوحة ===== */
 const bkCW=[1.35,1,1,1,1,1,1,1,1,1,1.35],bkRH=[1.5,1,1,1,1,1,1,1.5];
 const bkCen=i=>{const[r,c]=bkRC(i);let x=0,y=0;for(let k=0;k<c-1;k++)x+=bkCW[k];for(let k=0;k<r-1;k++)y+=bkRH[k];return[(x+bkCW[c-1]/2)/11.7*100,(y+bkRH[r-1]/2)/9*100]};
